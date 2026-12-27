@@ -1,82 +1,206 @@
-use std::error::Error;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use liver::desktop::{Desktop as DesktopTarget, DesktopEvent};
+use liver::{AppResult, Desktop, DesktopEvent, Pause};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
+use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowId};
 
 const FRAME_INTERVAL: Duration = Duration::from_nanos(1_000_000_000_u64.div_ceil(30));
-const RETRY_INTERVAL: Duration = Duration::from_secs(1);
+const CONTROL_SIZE: LogicalSize<u32> = LogicalSize::new(530, 72);
 
-struct Desktop {
-    target: DesktopTarget,
-    instance: wgpu::Instance,
-    control: Arc<Window>,
-    window: Arc<Window>,
-    next_frame: Instant,
-    next_attach: Instant,
+fn retry_delay(failures: u32, bounded: bool) -> Option<Duration> {
+    if bounded && failures >= 6 {
+        return None;
+    }
+    Some(Duration::from_millis(250 << failures.min(4)))
 }
 
-impl Desktop {
-    fn new(event_loop: &ActiveEventLoop) -> Result<Self, Box<dyn Error>> {
-        let control = Arc::new(
-            event_loop.create_window(
-                Window::default_attributes()
-                    .with_title("LiveR · Space to pause · Esc to exit")
-                    .with_inner_size(LogicalSize::new(960, 540)),
-            )?,
-        );
-        let window = Arc::new(
-            event_loop.create_window(
-                Window::default_attributes()
-                    .with_visible(false)
-                    .with_decorations(false)
-                    .with_inner_size(LogicalSize::new(960, 540)),
-            )?,
-        );
+struct Session {
+    desktop: Desktop,
+    instance: wgpu::Instance,
+    control: Arc<Window>,
+    preview: bool,
+    retry_at: Option<Instant>,
+    failures: u32,
+    next_frame: Instant,
+    start: Instant,
+    frames: u64,
+    first_frame: bool,
+}
+
+impl Session {
+    fn new(
+        event_loop: &ActiveEventLoop,
+        proxy: EventLoopProxy<()>,
+        pending: Arc<AtomicBool>,
+    ) -> AppResult<Self> {
+        let attributes = Window::default_attributes()
+            .with_title("LiveR")
+            .with_active(false)
+            .with_inner_size(CONTROL_SIZE)
+            .with_resizable(false);
+        #[cfg(target_os = "linux")]
+        let attributes = {
+            use winit::platform::wayland::WindowAttributesExtWayland;
+            attributes.with_name("liver", "liver")
+        };
+        let control = Arc::new(event_loop.create_window(attributes)?);
         let instance = wgpu::Instance::default();
-        let mut target = DesktopTarget::new(Arc::clone(&window), None);
-        target.set_games(vec!["game.exe".into(), "com.example.game".into()]);
-        target.attach(&instance)?;
-        target.refresh()?;
-        Ok(Self {
-            target,
+        let games = vec![
+            "game.exe".into(),
+            "com.example.game".into(),
+            "liver-test-game".into(),
+        ];
+        let mut desktop = Desktop::new(control.clone(), games, move || {
+            if !pending.swap(true, Ordering::Relaxed) {
+                let _ = proxy.send_event(());
+            }
+        });
+
+        // A Wayland control window needs an initial buffer to be mapped.
+        desktop.preview(&instance)?;
+        desktop.render()?;
+        desktop.detach();
+        let mut session = Self {
+            desktop,
             instance,
             control,
-            window,
+            preview: false,
+            retry_at: None,
+            failures: 0,
             next_frame: Instant::now(),
-            next_attach: Instant::now(),
-        })
+            start: Instant::now(),
+            frames: 0,
+            first_frame: true,
+        };
+        session.connect();
+        Ok(session)
+    }
+
+    fn connect(&mut self) {
+        self.retry_at = None;
+        let result = if self.preview {
+            self.desktop.preview(&self.instance)
+        } else {
+            self.desktop.attach(&self.instance)
+        };
+        match result {
+            Ok(()) => {
+                self.next_frame = Instant::now();
+                self.first_frame = true;
+                self.status();
+            }
+            Err(error) => self.lost(error),
+        }
+    }
+
+    fn lost(&mut self, error: Box<dyn std::error::Error>) {
+        self.desktop.detach();
+        let delay = retry_delay(self.failures, cfg!(windows) || self.preview);
+        self.failures = self.failures.saturating_add(1);
+        self.retry_at = delay.map(|delay| Instant::now() + delay);
+        if self.failures == 1 || delay.is_none() {
+            eprintln!("LiveR: {error}. Press R to retry or P for preview.");
+        }
+        self.status();
+    }
+
+    fn status(&mut self) {
+        let pause = *self.desktop.pause();
+        let state = match pause {
+            Pause {
+                target_lost: true, ..
+            } if self.retry_at.is_none() => "Unavailable",
+            Pause {
+                target_lost: true, ..
+            } => "Reconnecting",
+            Pause { manual: true, .. } => "Paused",
+            Pause {
+                listed_game: true, ..
+            } => "Game",
+            Pause {
+                fullscreen: true, ..
+            } => "Fullscreen",
+            _ if self.preview => "Preview",
+            _ => "Playing",
+        };
+        let mode = if self.preview { "desktop" } else { "preview" };
+        self.control.set_title(&format!(
+            "LiveR · {state} · Space pause/resume · P {mode} · R retry · Esc quit"
+        ));
+        eprintln!(
+            "{:.3}s {state} frames={}",
+            self.start.elapsed().as_secs_f64(),
+            self.frames
+        );
+        if !pause.paused() {
+            self.first_frame = true;
+        }
     }
 
     fn refresh(&mut self) {
-        let now = Instant::now();
-        let event = self.target.refresh().ok();
-        let lost = event == Some(DesktopEvent::TargetLost)
-            || (event.is_none() && self.target.pause().target_lost);
-        if lost && now >= self.next_attach {
-            self.next_attach = Instant::now() + RETRY_INTERVAL;
-            let _ = self.target.attach(&self.instance);
+        let before = *self.desktop.pause();
+        if before.target_lost || self.preview {
+            return;
         }
+        match self.desktop.refresh() {
+            Ok(DesktopEvent::TargetLost) => self.lost("desktop target lost".into()),
+            Err(error) => self.lost(error),
+            Ok(_) if self.desktop.pause() != &before => self.status(),
+            _ => {}
+        }
+    }
+
+    fn tick(&mut self, event_loop: &ActiveEventLoop) {
+        let now = Instant::now();
+        if self.retry_at.is_some_and(|at| at <= now) {
+            self.connect();
+        }
+        let paused = self.desktop.pause().paused();
+        let hidden = self.preview && self.control.is_minimized() == Some(true);
+        if !paused && !hidden && Instant::now() >= self.next_frame {
+            self.next_frame = Instant::now() + FRAME_INTERVAL;
+            match self.desktop.render() {
+                Ok(true) => {
+                    self.frames += 1;
+                    self.failures = 0;
+                    if self.first_frame {
+                        eprintln!(
+                            "{:.3}s presented frames={}",
+                            self.start.elapsed().as_secs_f64(),
+                            self.frames
+                        );
+                        self.first_frame = false;
+                    }
+                }
+                Ok(false) => {}
+                Err(error) => self.lost(error),
+            }
+        }
+        let deadline = self
+            .retry_at
+            .or_else(|| (!self.desktop.pause().paused() && !hidden).then_some(self.next_frame));
+        event_loop.set_control_flow(deadline.map_or(ControlFlow::Wait, ControlFlow::WaitUntil));
     }
 }
 
-#[derive(Default)]
 struct App {
-    desktop: Option<Desktop>,
-    error: Option<Box<dyn Error>>,
+    proxy: EventLoopProxy<()>,
+    pending: Arc<AtomicBool>,
+    session: Option<Session>,
+    error: Option<Box<dyn std::error::Error>>,
 }
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if self.desktop.is_none() {
-            match Desktop::new(event_loop) {
-                Ok(desktop) => self.desktop = Some(desktop),
+        if self.session.is_none() {
+            match Session::new(event_loop, self.proxy.clone(), self.pending.clone()) {
+                Ok(session) => self.session = Some(session),
                 Err(error) => {
                     self.error = Some(error);
                     event_loop.exit();
@@ -85,45 +209,46 @@ impl ApplicationHandler for App {
         }
     }
 
+    fn user_event(&mut self, _: &ActiveEventLoop, (): ()) {
+        self.pending.store(false, Ordering::Relaxed);
+        if let Some(session) = &mut self.session {
+            session.refresh();
+        }
+    }
+
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
-        let Some(desktop) = self.desktop.as_mut() else {
+        let Some(session) = self.session.as_mut().filter(|s| s.control.id() == id) else {
             return;
         };
-        if id != desktop.control.id() && id != desktop.window.id() {
-            return;
-        }
-
         match event {
-            WindowEvent::CloseRequested => {
-                desktop.target.detach();
-                event_loop.exit();
-            }
+            WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::KeyboardInput { event, .. }
-                if id == desktop.control.id()
-                    && event.state == ElementState::Pressed
-                    && !event.repeat =>
+                if event.state == ElementState::Pressed && !event.repeat =>
             {
                 match event.logical_key {
+                    Key::Named(NamedKey::Escape) => event_loop.exit(),
                     Key::Named(NamedKey::Space) => {
-                        let paused = !desktop.target.pause().manual;
-                        desktop.target.set_manual_pause(paused);
+                        session
+                            .desktop
+                            .set_manual_pause(!session.desktop.pause().manual);
+                        session.status();
                     }
-                    Key::Named(NamedKey::Escape) => {
-                        desktop.target.detach();
-                        event_loop.exit();
+                    Key::Character(key) if key.eq_ignore_ascii_case("p") => {
+                        session.preview = !session.preview;
+                        let size = if session.preview {
+                            LogicalSize::new(960, 540)
+                        } else {
+                            CONTROL_SIZE
+                        };
+                        let _ = session.control.request_inner_size(size);
+                        session.failures = 0;
+                        session.connect();
+                    }
+                    Key::Character(key) if key.eq_ignore_ascii_case("r") => {
+                        session.failures = 0;
+                        session.connect();
                     }
                     _ => {}
-                }
-            }
-            WindowEvent::RedrawRequested if id == desktop.window.id() => {
-                desktop.refresh();
-                let now = Instant::now();
-                if !desktop.target.pause().paused() && now >= desktop.next_frame {
-                    desktop.next_frame = now + FRAME_INTERVAL;
-                    if let Err(error) = desktop.target.render() {
-                        self.error = Some(error);
-                        event_loop.exit();
-                    }
                 }
             }
             _ => {}
@@ -131,26 +256,46 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        event_loop.set_control_flow(ControlFlow::Wait);
-        let Some(desktop) = &self.desktop else { return };
-        if desktop.target.pause().paused() && !desktop.target.pause().target_lost {
-            return;
+        if let Some(session) = &mut self.session {
+            session.tick(event_loop);
         }
-        let next = if desktop.target.pause().target_lost {
-            desktop.next_attach
-        } else {
-            desktop.next_frame
-        };
-        if Instant::now() >= next {
-            desktop.window.request_redraw();
-        } else {
-            event_loop.set_control_flow(ControlFlow::WaitUntil(next));
+    }
+
+    fn exiting(&mut self, _: &ActiveEventLoop) {
+        if let Some(mut session) = self.session.take() {
+            session.desktop.detach();
+            eprintln!(
+                "{:.3}s detached frames={}",
+                session.start.elapsed().as_secs_f64(),
+                session.frames
+            );
         }
     }
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
-    let mut app = App::default();
-    EventLoop::new()?.run_app(&mut app)?;
+fn main() -> AppResult<()> {
+    let event_loop = EventLoop::new()?;
+    let mut app = App {
+        proxy: event_loop.create_proxy(),
+        pending: Arc::new(AtomicBool::new(false)),
+        session: None,
+        error: None,
+    };
+    event_loop.run_app(&mut app)?;
     app.error.map_or(Ok(()), Err)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn retries_back_off_and_stop_on_windows() {
+        assert_eq!(retry_delay(0, true), Some(Duration::from_millis(250)));
+        assert_eq!(retry_delay(1, true), Some(Duration::from_millis(500)));
+        assert_eq!(retry_delay(2, true), Some(Duration::from_secs(1)));
+        assert_eq!(retry_delay(5, true), Some(Duration::from_secs(4)));
+        assert_eq!(retry_delay(6, true), None);
+        assert_eq!(retry_delay(u32::MAX, false), Some(Duration::from_secs(4)));
+    }
 }

@@ -88,10 +88,22 @@ impl<'window> Renderer<'window> {
         self.clock.set_paused(paused, Instant::now());
     }
 
-    /// Draws one frame at the current window size, if visible and running.
-    pub fn render(&mut self, size: [u32; 2]) -> Result<(), gpu::SurfaceError> {
+    pub(crate) fn freeze(&mut self) -> Duration {
+        self.set_paused(true);
+        self.clock.elapsed_before_resume
+    }
+
+    pub(crate) fn restore(&mut self, elapsed: Duration, paused: bool) {
+        self.clock = AnimationClock {
+            elapsed_before_resume: elapsed,
+            resumed_at: (!paused).then(Instant::now),
+        };
+    }
+
+    /// Returns true only when a new frame was submitted for presentation.
+    pub fn render(&mut self, size: [u32; 2]) -> Result<bool, gpu::SurfaceError> {
         if self.clock.resumed_at.is_none() || size.contains(&0) {
-            return Ok(());
+            return Ok(false);
         }
         if size != [self.config.width, self.config.height] {
             [self.config.width, self.config.height] = size;
@@ -99,11 +111,11 @@ impl<'window> Renderer<'window> {
         }
         let frame = match self.surface.get_current_texture() {
             Ok(frame) => frame,
-            Err(gpu::SurfaceError::Lost | gpu::SurfaceError::Outdated) => {
+            Err(gpu::SurfaceError::Outdated) => {
                 self.surface.configure(&self.device, &self.config);
-                return Ok(());
+                return Ok(false);
             }
-            Err(gpu::SurfaceError::Timeout) => return Ok(()),
+            Err(gpu::SurfaceError::Timeout) => return Ok(false),
             Err(error) => return Err(error),
         };
         let time = self.clock.elapsed(Instant::now()).as_secs_f32();
@@ -130,7 +142,7 @@ impl<'window> Renderer<'window> {
         }
         self.queue.submit([encoder.finish()]);
         frame.present();
-        Ok(())
+        Ok(true)
     }
 }
 

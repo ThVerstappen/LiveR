@@ -1,86 +1,114 @@
-use liver::desktop::{DesktopEvent, ForegroundWindow, Rect, foreground_matrix};
+use liver::{DesktopEvent, Pause, desktop::Rect};
 
-fn target() -> Rect {
-    // Physical desktop coordinates after a 150% scale can have a negative origin.
-    Rect::new(-1920.0, 0.0, 1920.0, 1080.0)
-}
-
-fn window(frame: Rect, app_id: &str) -> ForegroundWindow {
-    ForegroundWindow {
-        frame,
-        app_id: Some(app_id.into()),
-        is_desktop: false,
-        is_liver: false,
-        fullscreen: false,
+#[test]
+fn foreground_matrix() {
+    // A 1280 × 720 logical display, to the left of the primary at 150% DPI.
+    let scale = 1.5;
+    let target = Rect::new(-1280. * scale, -120. * scale, 1280. * scale, 720. * scale);
+    let window = Rect::new(-1800., -140., 800., 600.);
+    let apps = ["liver-test-game".into()];
+    let cases = [
+        (
+            "work area",
+            Some(Rect::new(-1920., -180., 1920., 1020.)),
+            Some("editor"),
+            false,
+            false,
+        ),
+        ("ordinary", Some(window), Some("other"), false, false),
+        ("fullscreen", Some(target), Some("movie"), true, false),
+        ("missing identifier", Some(target), None, true, false),
+        (
+            "windowed game",
+            Some(window),
+            Some("liver-test-game"),
+            false,
+            true,
+        ),
+        (
+            "listed fullscreen",
+            Some(target),
+            Some("liver-test-game"),
+            true,
+            true,
+        ),
+        ("desktop or LiveR", None, None, false, false),
+        (
+            "another display",
+            Some(Rect::new(0., 0., 1920., 1080.)),
+            Some("movie"),
+            false,
+            false,
+        ),
+        (
+            "offset one pixel",
+            Some(Rect::new(-1921., -180., 1920., 1080.)),
+            None,
+            false,
+            false,
+        ),
+        (
+            "overscan",
+            Some(Rect::new(-2000., -190., 2100., 1200.)),
+            None,
+            true,
+            false,
+        ),
+    ];
+    let mut pause = Pause::default();
+    for (label, frame, id, fullscreen, listed) in cases {
+        let event = DesktopEvent::foreground(target, frame, id.map(str::to_owned));
+        event.apply(&mut pause, &apps);
+        assert_eq!(
+            (pause.fullscreen, pause.listed_game),
+            (fullscreen, listed),
+            "{label}"
+        );
+        assert_eq!(pause.paused(), fullscreen || listed, "{label}");
     }
+    assert!(!target.covers(Rect::new(-1920., -180., 0., 1080.)));
 }
 
 #[test]
-fn work_area_window_does_not_cover_negative_origin_target() {
-    let event = foreground_matrix(
-        target(),
-        Some(window(
-            Rect::new(-1920.0, 0.0, 1920.0, 1040.0),
-            "editor.exe",
-        )),
-        &["game.exe".into()],
-    );
-    assert_eq!(
-        event,
-        DesktopEvent::Foreground {
-            covers_target: false,
-            app_id: Some("editor.exe".into()),
-        }
-    );
+fn manual_game_and_target_loss_remain_independent() {
+    let mut state = Pause {
+        manual: true,
+        ..Pause::default()
+    };
+    let games = ["game".into()];
+    let game = DesktopEvent::Foreground {
+        covers_target: true,
+        app_id: Some("game".into()),
+    };
+    game.apply(&mut state, &games);
+    DesktopEvent::idle().apply(&mut state, &games);
+    assert!(state.manual && state.paused());
+    game.apply(&mut state, &games);
+    state.manual = false;
+    assert!(state.fullscreen && state.listed_game && state.paused());
+
+    DesktopEvent::TargetLost.apply(&mut state, &games);
+    DesktopEvent::idle().apply(&mut state, &games);
+    assert!(state.target_lost && state.paused());
+    game.apply(&mut state, &games);
+    DesktopEvent::TargetReady.apply(&mut state, &games);
+    assert!(!state.target_lost && state.fullscreen && state.listed_game && state.paused());
+    DesktopEvent::idle().apply(&mut state, &games);
+    assert!(!state.paused());
 }
 
+#[cfg(windows)]
 #[test]
-fn full_screen_window_covers_target() {
-    let event = foreground_matrix(
-        target(),
-        Some(window(Rect::new(-1920.0, 0.0, 1920.0, 1080.0), "movie.exe")),
-        &[],
-    );
-    assert_eq!(
-        event,
-        DesktopEvent::Foreground {
-            covers_target: true,
-            app_id: Some("movie.exe".into()),
-        }
-    );
-}
-
-#[test]
-fn listed_game_pauses_even_when_windowed() {
-    let event = foreground_matrix(
-        target(),
-        Some(window(Rect::new(-1800.0, 40.0, 800.0, 600.0), "game.exe")),
-        &["game.exe".into()],
-    );
-    assert!(matches!(
-        &event,
-        DesktopEvent::Foreground {
-            covers_target: false,
-            ..
-        }
-    ));
-    assert!(event.pauses_for(&["game.exe".into()]));
-}
-
-#[test]
-fn desktop_window_is_ignored() {
-    let mut desktop = window(target(), "desktop");
-    desktop.is_desktop = true;
-    assert_eq!(
-        foreground_matrix(target(), Some(desktop), &[]),
-        DesktopEvent::TargetReady
-    );
-}
-
-#[test]
-fn missing_window_is_target_ready_until_native_reports_loss() {
-    assert_eq!(
-        foreground_matrix(target(), None, &[]),
-        DesktopEvent::TargetReady
-    );
+fn windows_matches_executable_names_or_explicit_paths() {
+    let mut state = Pause::default();
+    let game = DesktopEvent::Foreground {
+        covers_target: false,
+        app_id: Some(r"C:\Games\Demo\Game.EXE".into()),
+    };
+    game.apply(&mut state, &["game.exe".into()]);
+    assert!(state.listed_game && !state.fullscreen);
+    game.apply(&mut state, &[r"c:\games\demo\game.exe".into()]);
+    assert!(state.listed_game);
+    game.apply(&mut state, &[r"D:\Other\Game.exe".into()]);
+    assert!(!state.paused());
 }

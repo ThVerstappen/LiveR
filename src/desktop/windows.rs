@@ -26,9 +26,7 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForMonitor, GetDpiForWindow, MDT_EFFECTIVE_DPI};
-use windows_sys::Win32::UI::Shell::{
-    DefSubclassProc, GetWindowSubclass, RemoveWindowSubclass, SetWindowSubclass,
-};
+use windows_sys::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use windows_sys::w;
 
@@ -499,10 +497,9 @@ impl Native {
     }
 
     unsafe fn owns_child(&self) -> bool {
-        let mut data = 0;
         GetWindowThreadProcessId(self.child, null_mut()) == GetCurrentThreadId()
-            && GetWindowSubclass(self.child, Some(window_proc), 1, &mut data) != 0
-            && data == 0
+            && class_name(self.child).eq_ignore_ascii_case("Static")
+            && GetParent(self.child) == self.layer.parent()
     }
 
     unsafe fn valid(&self) -> bool {
@@ -512,7 +509,6 @@ impl Native {
         let layer = &self.layer;
         self.owns_child()
             && layer.valid()
-            && GetParent(self.child) == layer.parent()
             && (!layer.nested() || GetWindow(self.child, GW_HWNDPREV) == layer.icons)
             && (!self.shown || IsWindowVisible(self.child) != 0)
             && Monitor::read(monitor.handle, Some(self.target()))
@@ -598,7 +594,10 @@ impl Drop for Native {
                 UnhookWinEvent(hook);
             }
             RemoveWindowSubclass(self.control, Some(window_proc), 1);
-            if self.owns_child() {
+            // An HWND can be recycled after Explorer exits. Only destroy our subclass.
+            if GetWindowThreadProcessId(self.child, null_mut()) == GetCurrentThreadId()
+                && RemoveWindowSubclass(self.child, Some(window_proc), 1) != 0
+            {
                 DestroyWindow(self.child);
             }
         }

@@ -6,6 +6,9 @@ use std::pin::pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake as TaskWake, Waker};
 use std::thread;
+use std::time::Duration;
+
+use winit::window::Window;
 
 use crate::{Pause, Renderer};
 
@@ -24,9 +27,9 @@ use sway::Native;
 use windows::Native;
 
 pub type AppResult<T> = Result<T, Box<dyn Error>>;
-pub type Wake = Arc<dyn Fn() + Send + Sync>;
+type Wake = Arc<dyn Fn() + Send + Sync>;
 
-/// A rectangle in the desktop's physical coordinate space.
+/// Window and target must use the same coordinates (physical on Windows, logical on Sway).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rect {
     pub x: f64,
@@ -46,7 +49,9 @@ impl Rect {
     }
 
     pub fn covers(self, target: Self) -> bool {
-        self.width >= target.width
+        target.width > 0.0
+            && target.height > 0.0
+            && self.width >= target.width
             && self.height >= target.height
             && self.x <= target.x
             && self.y <= target.y
@@ -67,184 +72,205 @@ pub enum DesktopEvent {
 
 impl DesktopEvent {
     pub const fn idle() -> Self {
-        Self::TargetReady
+        Self::Foreground {
+            covers_target: false,
+            app_id: None,
+        }
     }
 
-    pub fn pauses_for(&self, listed_games: &[String]) -> bool {
+    pub fn foreground(target: Rect, frame: Option<Rect>, app_id: Option<String>) -> Self {
+        Self::Foreground {
+            covers_target: frame.is_some_and(|rect| rect.covers(target)),
+            app_id,
+        }
+    }
+
+    pub fn apply(&self, pause: &mut Pause, games: &[String]) {
         match self {
+            Self::TargetReady => pause.target_lost = false,
+            Self::TargetLost => pause.target_lost = true,
             Self::Foreground {
                 covers_target,
                 app_id,
             } => {
-                *covers_target
-                    || app_id.as_deref().is_some_and(|id| {
-                        listed_games
-                            .iter()
-                            .any(|game| game.eq_ignore_ascii_case(id))
-                    })
+                pause.fullscreen = *covers_target;
+                pause.listed_game = app_id.as_deref().is_some_and(|id| {
+                    !id.is_empty() && games.iter().any(|game| game_id_matches(id, game))
+                });
             }
-            Self::TargetReady | Self::TargetLost => false,
         }
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct ForegroundWindow {
-    pub frame: Rect,
-    pub app_id: Option<String>,
-    pub is_desktop: bool,
-    pub is_liver: bool,
-    pub fullscreen: bool,
+#[cfg(windows)]
+fn game_id_matches(id: &str, game: &str) -> bool {
+    id.eq_ignore_ascii_case(game)
+        || std::path::Path::new(id)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.eq_ignore_ascii_case(game))
 }
 
-/// Converts one foreground snapshot to the policy event consumed by the app.
-pub fn foreground_matrix(
-    target: Rect,
-    foreground: Option<ForegroundWindow>,
-    _listed_games: &[String],
-) -> DesktopEvent {
-    let Some(window) = foreground else {
-        return DesktopEvent::TargetReady;
-    };
-    if window.is_desktop || window.is_liver {
-        return DesktopEvent::TargetReady;
-    }
-    DesktopEvent::Foreground {
-        covers_target: window.fullscreen || window.frame.covers(target),
-        app_id: window.app_id,
-    }
+#[cfg(not(windows))]
+fn game_id_matches(id: &str, game: &str) -> bool {
+    id == game
 }
 
-/// Owns the control window, platform target and renderer as one lifecycle.
-/// Detach always drops the renderer before the native target.
-pub struct Desktop {
-    control: Arc<winit::window::Window>,
-    target: Option<String>,
+// Rust drops fields in order. The surface must be released before its native handles.
+struct Attached {
+    renderer: Renderer<'static>,
     native: Option<Native>,
-    renderer: Option<Renderer<'static>>,
+    shown: bool,
+}
+
+/// A single wallpaper or an explicitly requested preview on the control window.
+pub struct Desktop {
+    attached: Option<Attached>,
+    control: Arc<Window>,
+    wake: Wake,
+    target: Option<String>,
+    games: Vec<String>,
     pause: Pause,
-    listed_games: Vec<String>,
+    elapsed: Duration,
 }
 
 impl Desktop {
-    pub fn new(control: Arc<winit::window::Window>, target: Option<String>) -> Self {
+    pub fn new(
+        control: Arc<Window>,
+        games: Vec<String>,
+        wake: impl Fn() + Send + Sync + 'static,
+    ) -> Self {
         Self {
+            attached: None,
             control,
-            target,
-            native: None,
-            renderer: None,
+            wake: Arc::new(wake),
+            target: None,
+            games,
             pause: Pause {
-                manual: false,
-                fullscreen: false,
-                listed_game: false,
-                target_lost: false,
+                target_lost: true,
+                ..Pause::default()
             },
-            listed_games: Vec::new(),
+            elapsed: Duration::ZERO,
         }
     }
 
-    pub fn set_games(&mut self, games: Vec<String>) {
-        self.listed_games = games;
+    pub fn pause(&self) -> &Pause {
+        &self.pause
     }
 
     pub fn set_manual_pause(&mut self, paused: bool) {
         self.pause.manual = paused;
-        if let Some(renderer) = self.renderer.as_mut() {
-            renderer.set_paused(self.pause.paused());
+        self.sync_clock();
+    }
+
+    fn sync_clock(&mut self) {
+        if let Some(attached) = &mut self.attached {
+            attached.renderer.set_paused(self.pause.paused());
         }
     }
 
     pub fn attach(&mut self, instance: &wgpu::Instance) -> AppResult<()> {
         self.detach();
-        let control = Arc::clone(&self.control);
-        let wake: Wake = Arc::new(move || control.request_redraw());
-        let native = Native::attach(&*self.control, wake, self.target.as_deref())?;
+        let mut native = Native::attach(&*self.control, self.wake.clone(), self.target.as_deref())?;
+        self.target = Some(native.target().to_owned());
         let (raw_display_handle, raw_window_handle) = native.handles()?;
-        let surface: wgpu::Surface<'static> = unsafe {
+        // SAFETY: Native owns both handles through renderer initialization and
+        // is dropped after the surface on every success or error path.
+        let surface = unsafe {
             instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
                 raw_display_handle,
                 raw_window_handle,
             })?
         };
         let renderer = block_on(Renderer::new(instance, surface))?;
-        self.native = Some(native);
-        self.renderer = Some(renderer);
-        self.pause.target_lost = false;
-        if let Some(renderer) = self.renderer.as_mut() {
-            renderer.set_paused(self.pause.paused());
+        let event = native.refresh()?;
+        if event == DesktopEvent::TargetLost || native.size().contains(&0) {
+            return Err("desktop target lost during attachment".into());
         }
-        self.refresh()?;
-        if !self.pause.paused() {
-            if let Err(error) = self.render() {
-                self.detach();
-                return Err(error);
+        self.start(renderer, Some(native), event);
+        Ok(())
+    }
+
+    pub fn preview(&mut self, instance: &wgpu::Instance) -> AppResult<()> {
+        self.detach();
+        let surface = instance.create_surface(self.control.clone())?;
+        let renderer = block_on(Renderer::new(instance, surface))?;
+        self.start(renderer, None, DesktopEvent::idle());
+        Ok(())
+    }
+
+    fn start(
+        &mut self,
+        mut renderer: Renderer<'static>,
+        native: Option<Native>,
+        event: DesktopEvent,
+    ) {
+        event.apply(&mut self.pause, &self.games);
+        DesktopEvent::TargetReady.apply(&mut self.pause, &self.games);
+        renderer.restore(self.elapsed, self.pause.paused());
+        self.attached = Some(Attached {
+            renderer,
+            native,
+            shown: false,
+        });
+    }
+
+    pub fn detach(&mut self) {
+        DesktopEvent::TargetLost.apply(&mut self.pause, &self.games);
+        if let Some(mut attached) = self.attached.take() {
+            self.elapsed = attached.renderer.freeze();
+        }
+    }
+
+    /// Called only after a platform notification, independently of the frame timer.
+    pub fn refresh(&mut self) -> AppResult<DesktopEvent> {
+        let Some(attached) = &mut self.attached else {
+            return Ok(DesktopEvent::TargetLost);
+        };
+        let Some(native) = &mut attached.native else {
+            return Ok(DesktopEvent::idle());
+        };
+        match native.refresh() {
+            Ok(event @ DesktopEvent::Foreground { .. }) => {
+                event.apply(&mut self.pause, &self.games);
+                self.sync_clock();
+                Ok(event)
             }
-            if let Err(error) = self
-                .native
-                .as_mut()
-                .expect("native target assigned above")
-                .show()
+            Ok(DesktopEvent::TargetReady) => Ok(DesktopEvent::TargetReady),
+            lost => {
+                self.detach();
+                lost
+            }
+        }
+    }
+
+    pub fn render(&mut self) -> AppResult<bool> {
+        if self.pause.paused() {
+            return Ok(false);
+        }
+        let Some(attached) = &mut self.attached else {
+            return Ok(false);
+        };
+        let size = attached
+            .native
+            .as_ref()
+            .map_or_else(|| self.control.inner_size().into(), Native::size);
+        let result = attached.renderer.render(size);
+        if let Err(error) = result {
+            self.detach();
+            return Err(error.into());
+        }
+        let presented = result?;
+        if presented && !attached.shown {
+            if let Some(native) = &mut attached.native
+                && let Err(error) = native.show()
             {
                 self.detach();
                 return Err(error);
             }
+            attached.shown = true;
         }
-        Ok(())
-    }
-
-    pub fn detach(&mut self) {
-        self.renderer.take();
-        self.native.take();
-        self.pause.target_lost = true;
-    }
-
-    pub fn refresh(&mut self) -> AppResult<DesktopEvent> {
-        let event = self
-            .native
-            .as_mut()
-            .ok_or_else(|| "desktop target is not attached".to_string())?
-            .refresh()?;
-        match &event {
-            DesktopEvent::TargetReady => {
-                self.pause.fullscreen = false;
-                self.pause.listed_game = false;
-                self.pause.target_lost = false;
-            }
-            DesktopEvent::TargetLost => self.pause.target_lost = true,
-            DesktopEvent::Foreground {
-                covers_target,
-                app_id,
-            } => {
-                self.pause.fullscreen = *covers_target;
-                self.pause.listed_game = app_id.as_deref().is_some_and(|id| {
-                    self.listed_games
-                        .iter()
-                        .any(|game| game.eq_ignore_ascii_case(id))
-                });
-                self.pause.target_lost = false;
-            }
-        }
-        if let Some(renderer) = self.renderer.as_mut() {
-            renderer.set_paused(self.pause.paused());
-        }
-        Ok(event)
-    }
-
-    pub fn render(&mut self) -> AppResult<()> {
-        if self.pause.paused() {
-            return Ok(());
-        }
-        let Some(native) = self.native.as_ref() else {
-            return Ok(());
-        };
-        if let Some(renderer) = self.renderer.as_mut() {
-            renderer.render(native.size())?;
-        }
-        Ok(())
-    }
-
-    pub fn pause(&self) -> &Pause {
-        &self.pause
+        Ok(presented)
     }
 }
 

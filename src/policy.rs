@@ -1,3 +1,4 @@
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Pause {
     pub manual: bool,
     pub fullscreen: bool,
