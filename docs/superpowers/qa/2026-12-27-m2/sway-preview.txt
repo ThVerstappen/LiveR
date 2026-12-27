@@ -1,0 +1,13 @@
+LiveR: SWAYSOCK is missing, Sway IPC is required. Press R to retry or P for preview.
+0.000s Reconnecting frames=0
+0.250s Reconnecting frames=0
+0.750s Reconnecting frames=0
+1.077s Preview frames=0
+1.085s presented frames=1
+1.819s Paused frames=23
+2.684s Preview frames=23
+2.686s presented frames=24
+LiveR: SWAYSOCK is missing, Sway IPC is required. Press R to retry or P for preview.
+3.354s Reconnecting frames=43
+3.605s Reconnecting frames=43
+3.932s detached frames=43

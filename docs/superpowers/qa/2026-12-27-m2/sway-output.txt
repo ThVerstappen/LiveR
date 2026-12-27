@@ -1,0 +1,40 @@
+[3632872.063]  -> zwlr_layer_shell_v1#4.get_layer_surface(new id zwlr_layer_surface_v1#11, wl_surface#10, wl_output#5, 1, "liver")
+[3632872.068]  -> wl_surface#10.set_buffer_scale(2)
+[3632872.073]  -> wl_surface#10.set_input_region(wl_region#12)
+[3632872.077]  -> zwlr_layer_surface_v1#11.set_anchor(15)
+[3632872.078]  -> zwlr_layer_surface_v1#11.set_exclusive_zone(-1)
+[3632872.084]  -> zwlr_layer_surface_v1#11.set_keyboard_interactivity(0)
+[3632872.086]  -> zwlr_layer_surface_v1#11.set_size(0, 0)
+[3632872.111]  -> wl_region#12.destroy()
+[3632872.270] zwlr_layer_surface_v1#11.configure(272, 1280, 720)
+[3632872.277]  -> wl_surface#10.set_buffer_scale(2)
+[3632872.282]  -> zwlr_layer_surface_v1#11.ack_configure(272)
+0.024s Playing frames=0
+0.049s presented frames=1
+[3632923.659] zwlr_layer_surface_v1#11.configure(275, 1280, 720)
+[3632923.671]  -> zwlr_layer_surface_v1#11.ack_configure(275)
+1.868s Fullscreen frames=55
+2.579s Playing frames=55
+2.593s presented frames=56
+[3636069.360]  -> zwlr_layer_surface_v1#11.destroy()
+LiveR: desktop target lost. Press R to retry or P for preview.
+3.199s Reconnecting frames=74
+3.449s Reconnecting frames=74
+3.950s Reconnecting frames=74
+[3637821.563]  -> zwlr_layer_shell_v1#4.get_layer_surface(new id zwlr_layer_surface_v1#11, wl_surface#10, wl_output#6, 1, "liver")
+[3637821.569]  -> wl_surface#10.set_buffer_scale(2)
+[3637821.574]  -> wl_surface#10.set_input_region(wl_region#12)
+[3637821.576]  -> zwlr_layer_surface_v1#11.set_anchor(15)
+[3637821.578]  -> zwlr_layer_surface_v1#11.set_exclusive_zone(-1)
+[3637821.580]  -> zwlr_layer_surface_v1#11.set_keyboard_interactivity(0)
+[3637821.582]  -> zwlr_layer_surface_v1#11.set_size(0, 0)
+[3637821.603]  -> wl_region#12.destroy()
+[3637821.781] zwlr_layer_surface_v1#11.configure(315, 1280, 720)
+[3637821.786]  -> wl_surface#10.set_buffer_scale(2)
+[3637821.789]  -> zwlr_layer_surface_v1#11.ack_configure(315)
+4.971s Playing frames=74
+4.993s presented frames=75
+[3637867.649] zwlr_layer_surface_v1#11.configure(318, 1280, 720)
+[3637867.664]  -> zwlr_layer_surface_v1#11.ack_configure(318)
+[3639677.838]  -> zwlr_layer_surface_v1#11.destroy()
+6.807s detached frames=129

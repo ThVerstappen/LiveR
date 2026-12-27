@@ -1,0 +1,6 @@
+0.019s Playing frames=0
+0.028s presented frames=1
+1.152s Game frames=34
+331.879s Playing frames=34
+331.885s presented frames=35
+332.588s detached frames=56

@@ -1,0 +1,52 @@
+LiveR · Playing · Space pause/resume · P preview · R retry · Esc quit
+1 Playing 25ms foreground=True rect=270,170,670,460 dwm=0
+2 Fullscreen 1ms foreground=True rect=0,0,1920,1080 dwm=0
+3 Playing 4ms foreground=True rect=0,0,1920,1007 dwm=0
+4 Fullscreen 1ms foreground=True rect=0,0,1920,1080 dwm=0
+5 Playing 3ms foreground=True rect=0,0,1920,1007 dwm=0
+6 Fullscreen 15ms foreground=True rect=0,0,1920,1080 dwm=0
+7 Playing 15ms foreground=True rect=0,0,1920,1007 dwm=0
+8 Fullscreen 1ms foreground=True rect=0,0,1920,1080 dwm=0
+9 Playing 1ms foreground=True rect=0,0,1920,1007 dwm=0
+10 Fullscreen 1ms foreground=True rect=0,0,1920,1080 dwm=0
+11 Playing 2ms foreground=True rect=0,0,1920,1007 dwm=0
+12 Paused 14ms foreground=True rect=0,0,1920,1007 dwm=0
+13 Paused 0ms foreground=True rect=0,0,1920,1080 dwm=0
+14 Paused 1ms foreground=True rect=0,0,1920,1007 dwm=0
+15 Playing 15ms foreground=True rect=0,0,1920,1007 dwm=0
+PASS
+After ordinary LiveR · Playing · Space pause/resume · P preview · R retry · Esc quit
+1 Game 23ms foreground=True rect=270,170,670,460 dwm=0
+2 Paused 14ms foreground=True rect=270,170,670,460 dwm=0
+3 Game 1ms foreground=True rect=270,170,670,460 dwm=0
+PASS
+After game LiveR · Playing · Space pause/resume · P preview · R retry · Esc quit
+exit=0 remaining=0
+0.405s Playing frames=0
+0.421s presented frames=1
+0.803s Fullscreen frames=12
+0.958s Playing frames=12
+0.964s presented frames=13
+1.113s Fullscreen frames=17
+1.272s Playing frames=17
+1.277s presented frames=18
+1.428s Fullscreen frames=22
+1.600s Playing frames=22
+1.604s presented frames=23
+1.775s Fullscreen frames=28
+1.931s Playing frames=28
+1.937s presented frames=29
+2.089s Fullscreen frames=33
+2.246s Playing frames=33
+2.251s presented frames=34
+2.405s Paused frames=38
+2.575s Paused frames=38
+2.959s Paused frames=38
+3.347s Playing frames=38
+3.352s presented frames=39
+4.114s Game frames=61
+4.326s Paused frames=61
+4.497s Game frames=61
+5.115s Playing frames=61
+5.120s presented frames=62
+5.635s detached frames=76

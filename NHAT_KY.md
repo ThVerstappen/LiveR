@@ -47,12 +47,38 @@
 
 - Đã thêm hợp đồng desktop chung, ma trận nhận diện foreground, vòng đời Desktop::attach/detach, cập nhật bản thử dùng surface nền tảng và ba mô-đun Windows, macOS, Sway.
 - Windows đã thử bản release trên máy hiện tại. Tiến trình còn sống sau ba lần dừng và khởi động lại Explorer. Kiểm thử tự động, format và Clippy đạt.
-- Đã biên dịch chéo và chạy Clippy cho arch64-apple-darwin và x86_64-unknown-linux-gnu. Chưa có máy Mac hoặc Sway thật, nên chưa đánh dấu nghiệm thu phần cứng. Linux đang fail-closed ở chế độ xem trước vì chưa có runtime layer-shell/IPC.
+- Đã biên dịch chéo và chạy Clippy cho aarch64-apple-darwin và x86_64-unknown-linux-gnu. Chưa có máy Mac hoặc Sway thật, nên chưa đánh dấu nghiệm thu phần cứng. Ở thời điểm này phần Linux mới trả lỗi không hỗ trợ, chưa triển khai lớp nền và IPC.
 - Đang làm: rà soát cuối, ghi bằng chứng và commit M2. Còn lại: thử native trên Mac/Linux khi có máy, kiểm tra DPI/GPU thực tế trên Windows.
 
 ## 2026-12-27 22:07:35 +07:00 — Rà soát và gia cố M2
 
 - Đã sửa thứ tự hủy Desktop, khôi phục hình học cửa sổ Win32 khi attach lỗi, cập nhật vùng màn hình khi DPI/độ phân giải thay đổi, bỏ qua taskbar và thêm cờ SWP_FRAMECHANGED.
 - Đã thêm tín hiệu đổi ứng dụng trên macOS, loại trừ tiến trình LiveR, dùng danh sách cửa sổ Core Graphics để nhận diện cửa sổ phủ màn hình, sửa gốc cục bộ của NSView và hạ lớp nền xuống đúng mức desktop.
-- Đã chạy lại format, Clippy và test trên Windows. Kiểm tra chéo Apple silicon và Linux amd64 đều biên dịch và Clippy đạt. Cảnh báo tương thích tương lai còn lại đến từ crate lock phụ thuộc objc2.
+- Đã chạy lại format, Clippy và test trên Windows. Kiểm tra chéo Apple silicon và Linux amd64 đều biên dịch và Clippy đạt. Cảnh báo tương thích tương lai còn lại đến từ crate block 0.1.6 trên đích Apple.
 - Đang làm: commit gia cố và review cuối. Còn lại: nghiệm thu hình ảnh trên máy Mac/Linux thật và đóng nhãn Linux thử nghiệm.
+
+## 2026-12-27 22:30 +07:00 — Tách cửa sổ nền và đối chiếu bằng chứng M2
+
+- Đã tách cửa sổ điều khiển khỏi cửa sổ con Win32, kiểm tra lớp Explorer, khung màn hình, DPI và đăng ký thông báo TaskbarCreated. macOS đã dùng định danh màn hình, tọa độ Core Graphics và trung tâm thông báo NSWorkspace. Đã biên dịch chéo mã AppKit nhưng chưa chạy trên máy Mac.
+- Đính chính WIN-02. Đã chạy nhầm bốn đợt, tổng cộng 12 lần khởi động lại Explorer, vượt quá ba lần được phép. Không thực hiện thêm. Các phép kiểm tra này dùng bản cũ và chỉ ghi nhận tiến trình trong thời gian ngắn, chưa chứng minh việc gắn lại hay số lớp nền. Giữ mở nghiệm thu trên phiên bản cuối.
+- Đang triển khai lớp Wayland và IPC thay phần báo không hỗ trợ ban đầu, hoàn thiện vòng lặp theo sự kiện, kiểm tra phục hồi bằng tài nguyên của riêng LiveR. Các ô nghiệm thu từng được đánh dấu sớm đã được mở lại. Còn lại là chạy thử bản tích hợp, ghi cấu hình, kết quả và giới hạn của từng hệ.
+
+## 2026-12-27 23:06 +07:00 — Tích hợp theo sự kiện và kiểm tra hai môi trường
+
+- Đã thay phần báo không hỗ trợ bằng lớp Bottom của Smithay và kênh IPC Sway. LiveR lấy đầu ra đang được chọn, giữ nguyên định danh khi kết nối lại, chỉ bật bề mặt sau configure và bỏ nhận chuột, bàn phím. Đã tái hiện trường hợp Sway không gửi sự kiện khi chỉ thay đổi kích thước. LiveR kiểm tra lại sau 500 ms khi có cửa sổ cần theo dõi.
+- Đã tái hiện hai lỗi chỉ xuất hiện khi chạy. Windows không nạp được GetWindowSubclass từ comctl32.dll, Debian bị lỗi trong EGL khi thoát. Đã bỏ lời gọi Win32 đó, tắt backend GLES và xác nhận bản thử thoát mã 0 trên hai môi trường. Đã bổ sung phím P để chủ động xem thử, R để gắn lại, Space và Esc vẫn như M1.
+- Trên Windows 11 Pro 10.0.26300.10251, 1920 × 1080 ở 120 DPI, lớp Win32 nằm giữa SHELLDLL_DefView và WorkerW. Khi đóng riêng cửa sổ nền ba lần, mỗi lần chỉ có một cửa sổ nền mới. Phiên kiểm tra Sway 1.10.1 chạy trên Debian 13.8, WSL2, đầu ra ảo 1280 × 720, llvmpipe. Đã thử chuyển workspace, cửa sổ nổi, mất IPC và năm vòng phủ màn hình không viền. Không có máy Mac thực.
+- Đang đo CPU 300 giây khi dừng, rà soát và lưu kết quả. Còn lại là chốt bằng chứng và các ca cần phần cứng.
+
+## 2026-12-27 23:27 +07:00 — Xác minh chạy thử, khôi phục và nhận diện game
+
+- Windows đã qua 12 kiểm thử với mọi target, gồm 10 kiểm thử mặc định. Debian 13.8 trong WSL2 đã qua 13 kiểm thử với mọi target, gồm 11 kiểm thử mặc định. Hai môi trường cùng đạt `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`, kiểm thử foreground và dựng bản release.
+- Đã chạy `cargo check`, Clippy với mọi target và dựng `libliver.rlib` cho Apple silicon. Đã kiểm tra 151 đối tượng Mach-O arm64. Chưa liên kết bản chạy hoặc thử AppKit trên macOS. Cargo cảnh báo tương thích Rust tương lai ở thư viện gián tiếp `block 0.1.6`.
+- Trên Windows, đã kiểm chứng đúng một lớp, trả HTTRANSPARENT, gắn lại sau khi đóng riêng cửa sổ con, không thay đổi cấu hình hình nền và thoát sạch. Khi dừng tay, 300 mẫu không ghi nhận thời gian CPU tăng thêm. Đã loại lượt đo bị ngắt giữa chừng. Sway đạt năm vòng với Mines ở mỗi chế độ toàn màn hình và không viền, thử mpv, lớp XWayland, workspace trống và mất đầu ra. Lượt ứng dụng giả lập liên tục đổi tiêu đề dùng trung bình 0,0204% CPU toàn máy.
+- Đang đối chiếu bài đo 300 giây với Mines toàn màn hình và dọn môi trường tạm. Còn lại phần nghiệm thu desktop thật được liệt kê trong báo cáo.
+
+## 2026-12-27 23:29 +07:00 — Kết thúc phiên triển khai M2
+
+- Đã hoàn thành phần mã M2 trên nhánh `liver-m2`, commit mã `e378c72`. Đã cập nhật [kế hoạch](docs/superpowers/plans/2026-12-27-liver.md) và [báo cáo kiểm thử kèm dữ liệu gốc](docs/superpowers/qa/2026-12-27-m2/README.md). Khi Mines ở toàn màn hình 1920 × 1080 trong phiên Sway ảo, khung giữ nguyên ở 46 trong suốt 300 mẫu CPU. Bộ đếm thời gian CPU không tăng ở độ phân giải 100 Hz. Khi thoát game, khung đầu tiên được gửi sau 9 ms kể từ lúc LiveR ghi trạng thái phát.
+- Đã đối chiếu 12 nhật trình, ba tệp CPU mỗi tệp 300 mẫu, các đường dẫn, mã băm và tệp thực thi Linux trong gói nén. Đã dừng bản thử, xóa bản Debian WSL tạm và các tệp ảnh hệ thống đã tải cho bài thử. Hai đích Rust bổ sung để biên dịch chéo vẫn có trên máy.
+- Không còn tác vụ chạy nền. Chưa nghiệm thu đủ M2 trên phần cứng. Còn MAC-01/02 trên Apple silicon, LNX-02 trên Linux có GPU vật lý, WIN-01/02 ở cấu hình quy định và đối chiếu QA-02/03 với thời điểm hiển thị thực tế. Giữ nhãn thử nghiệm, không triển khai M3.

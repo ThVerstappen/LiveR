@@ -1,0 +1,113 @@
+ready Playing after 91ms
+{
+  "rect": {
+    "x": 373,
+    "y": 337,
+    "width": 534,
+    "height": 74
+  },
+  "visible": true,
+  "focused": true,
+  "pid": 10988
+}
+ready Paused after 3ms
+ready Paused after 5ms
+ready Playing after 3ms
+ready Fullscreen after 4ms
+ready Playing after 12ms
+ready Fullscreen after 3ms
+ready Playing after 6ms
+ready Fullscreen after 4ms
+ready Playing after 4ms
+ready Fullscreen after 6ms
+ready Playing after 12ms
+ready Fullscreen after 4ms
+ready Playing after 4ms
+ready Fullscreen after 3ms
+ready Playing after 6ms
+ready Fullscreen after 5ms
+ready Playing after 7ms
+ready Fullscreen after 4ms
+ready Playing after 5ms
+ready Fullscreen after 4ms
+ready Playing after 5ms
+ready Fullscreen after 5ms
+ready Playing after 5ms
+ready Fullscreen after 307ms
+{"rect":{"x":0,"y":0,"width":1280,"height":720},"fullscreen_mode":0,"visible":true,"focused":true}
+ready Playing after 392ms
+ready Fullscreen after 353ms
+{"rect":{"x":0,"y":0,"width":1280,"height":720},"fullscreen_mode":0,"visible":true,"focused":true}
+ready Playing after 349ms
+ready Fullscreen after 352ms
+{"rect":{"x":0,"y":0,"width":1280,"height":720},"fullscreen_mode":0,"visible":true,"focused":true}
+ready Playing after 393ms
+ready Fullscreen after 320ms
+{"rect":{"x":0,"y":0,"width":1280,"height":720},"fullscreen_mode":0,"visible":true,"focused":true}
+ready Playing after 410ms
+ready Fullscreen after 306ms
+{"rect":{"x":0,"y":0,"width":1280,"height":720},"fullscreen_mode":0,"visible":true,"focused":true}
+ready Playing after 414ms
+ready Game after 48ms
+ready Playing after 7ms
+exit=0 layers created:
+1
+0.018s Playing frames=0
+0.027s presented frames=1
+0.597s Paused frames=18
+1.212s Paused frames=18
+1.615s Paused frames=18
+1.918s Paused frames=18
+2.220s Paused frames=18
+2.631s Playing frames=18
+2.635s presented frames=19
+3.116s Fullscreen frames=33
+3.268s Playing frames=33
+3.277s presented frames=34
+3.475s Fullscreen frames=40
+3.623s Playing frames=40
+3.628s presented frames=41
+3.823s Fullscreen frames=46
+3.973s Playing frames=46
+3.976s presented frames=47
+4.172s Fullscreen frames=52
+4.327s Playing frames=52
+4.339s presented frames=53
+4.537s Fullscreen frames=59
+4.685s Playing frames=59
+4.690s presented frames=60
+4.884s Fullscreen frames=65
+5.032s Playing frames=65
+5.038s presented frames=66
+5.233s Fullscreen frames=71
+5.383s Playing frames=71
+5.389s presented frames=72
+5.588s Fullscreen frames=78
+5.734s Playing frames=78
+5.738s presented frames=79
+5.933s Fullscreen frames=84
+6.082s Playing frames=84
+6.087s presented frames=85
+6.281s Fullscreen frames=90
+6.429s Playing frames=90
+6.434s presented frames=91
+6.930s Fullscreen frames=105
+7.431s Playing frames=105
+7.435s presented frames=106
+7.932s Fullscreen frames=120
+8.432s Playing frames=120
+8.436s presented frames=121
+8.933s Fullscreen frames=135
+9.435s Playing frames=135
+9.450s presented frames=136
+9.936s Fullscreen frames=150
+10.437s Playing frames=150
+10.440s presented frames=151
+10.937s Fullscreen frames=165
+11.438s Playing frames=165
+11.446s presented frames=166
+11.902s Game frames=179
+12.292s Playing frames=179
+12.298s presented frames=180
+12.772s detached frames=194
+no submissions while paused

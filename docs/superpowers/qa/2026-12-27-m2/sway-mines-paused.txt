@@ -1,0 +1,11 @@
+{"type":"floating_con","app_id":"sgt-mines","rect":{"x":0,"y":0,"width":1920,"height":1080},"focused":true,"visible":true,"fullscreen_mode":1}
+Warming up: 45
+samples=300 duration=300.000 normalized_cpu_pct=0.000000 cpu_ticks=0 hz=100 cpus=8
+{"type":"floating_con","app_id":"sgt-mines","rect":{"x":0,"y":0,"width":1920,"height":1080},"focused":true,"visible":true,"fullscreen_mode":1}
+0.018s Playing frames=0
+0.030s presented frames=1
+1.533s Fullscreen frames=46
+332.295s Playing frames=46
+332.304s presented frames=47
+332.989s detached frames=67
+clean exit and paused counter stayed fixed

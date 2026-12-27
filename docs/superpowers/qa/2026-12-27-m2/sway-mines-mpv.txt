@@ -1,0 +1,126 @@
+ready Playing at check 6
+{
+  "rect": {
+    "x": 693,
+    "y": 517,
+    "width": 534,
+    "height": 74
+  },
+  "visible": true,
+  "focused": true,
+  "pid": 1867
+}
+Mines / ordinary application ID
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":838,"y":400,"width":244,"height":306}}
+ready Playing at check 1
+ready Fullscreen at check 2
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":1,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+ready Fullscreen at check 1
+ready Playing at check 1
+Mines / borderless
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+ready Fullscreen at check 6
+ready Playing at check 9
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+ready Fullscreen at check 7
+ready Playing at check 8
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+ready Fullscreen at check 6
+ready Playing at check 9
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+ready Fullscreen at check 7
+ready Playing at check 8
+{"app_id":"sgt-mines","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+ready Fullscreen at check 7
+ready Playing at check 9
+Manual pause and listed Mines
+ready Paused at check 1
+{"app_id":"liver-test-game","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":838,"y":400,"width":244,"height":306}}
+ready Paused at check 1
+ready Paused at check 1
+ready Playing at check 1
+ready Game at check 5
+{"app_id":"liver-test-game","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":838,"y":400,"width":244,"height":306}}
+ready Playing at check 1
+mpv / silent generated 24 fps video
+ready Fullscreen at check 5
+{"app_id":"mpv","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":1,"rect":{"x":0,"y":0,"width":640,"height":360}}
+ready Playing at check 1
+exit=0
+0.017s Playing frames=0
+0.030s presented frames=1
+0.850s Fullscreen frames=25
+1.032s Playing frames=25
+1.045s presented frames=26
+1.190s Fullscreen frames=30
+1.326s Playing frames=30
+1.335s presented frames=31
+1.483s Fullscreen frames=35
+1.619s Playing frames=35
+1.628s presented frames=36
+1.776s Fullscreen frames=40
+1.911s Playing frames=40
+1.920s presented frames=41
+2.067s Fullscreen frames=45
+2.204s Playing frames=45
+2.214s presented frames=46
+2.362s Fullscreen frames=50
+2.498s Playing frames=50
+2.508s presented frames=51
+2.655s Fullscreen frames=55
+2.792s Playing frames=55
+2.802s presented frames=56
+2.950s Fullscreen frames=60
+3.086s Playing frames=60
+3.095s presented frames=61
+3.243s Fullscreen frames=65
+3.380s Playing frames=65
+3.389s presented frames=66
+3.537s Fullscreen frames=70
+3.672s Playing frames=70
+3.680s presented frames=71
+4.173s Fullscreen frames=85
+4.673s Playing frames=85
+4.681s presented frames=86
+5.174s Fullscreen frames=100
+5.675s Playing frames=100
+5.682s presented frames=101
+6.177s Fullscreen frames=115
+6.678s Playing frames=115
+6.684s presented frames=116
+7.178s Fullscreen frames=130
+7.679s Playing frames=130
+7.685s presented frames=131
+8.180s Fullscreen frames=145
+8.680s Playing frames=145
+8.687s presented frames=146
+9.370s Paused frames=166
+9.637s Paused frames=166
+9.889s Paused frames=166
+10.417s Playing frames=166
+10.425s presented frames=167
+10.693s Game frames=175
+11.079s Playing frames=175
+11.086s presented frames=176
+11.542s Fullscreen frames=189
+12.393s Playing frames=189
+12.400s presented frames=190
+13.179s detached frames=213
+passed counter checks

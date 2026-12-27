@@ -1,0 +1,37 @@
+HWND=853434 class=Window Class visible=True parent= previous=IME next=Winit Thread Event Target rect=224,224 681x137 dpi=120 style=16CB0000 ex=40110
+HWND=1115052 class=Static visible=True parent=Progman previous=SHELLDLL_DefView next=WorkerW rect=0,0 1920x1080 dpi=120 style=50000000 ex=80800A0
+startup_ms=1729
+hit_test=-1
+recovery=1 removed_ms=42 restored_ms=911 HWND=1180588 class=Static visible=True parent=Progman previous=SHELLDLL_DefView next=WorkerW rect=0,0 1920x1080 dpi=120 style=50000000 ex=80800A0
+recovery=2 removed_ms=42 restored_ms=890 HWND=1246124 class=Static visible=True parent=Progman previous=SHELLDLL_DefView next=WorkerW rect=0,0 1920x1080 dpi=120 style=50000000 ex=80800A0
+recovery=3 removed_ms=45 restored_ms=883 HWND=1311660 class=Static visible=True parent=Progman previous=SHELLDLL_DefView next=WorkerW rect=0,0 1920x1080 dpi=120 style=50000000 ex=80800A0
+paused_ms=10013 normalized_cpu_pct=0
+resumed_after_paused_loss_ms=46
+preview_roundtrip_ms=996
+exit=0 remaining=0
+wallpaper_setting_preserved=True
+0.413s Playing frames=0
+0.434s presented frames=1
+LiveR: desktop target lost. Press R to retry or P for preview.
+0.514s Reconnecting frames=3
+1.392s Playing frames=3
+1.407s presented frames=4
+LiveR: desktop target lost. Press R to retry or P for preview.
+1.470s Reconnecting frames=5
+2.340s Playing frames=5
+2.356s presented frames=6
+LiveR: desktop target lost. Press R to retry or P for preview.
+2.407s Reconnecting frames=7
+3.291s Playing frames=7
+3.304s presented frames=8
+3.320s Paused frames=8
+LiveR: desktop target lost. Press R to retry or P for preview.
+13.770s Reconnecting frames=8
+14.881s Paused frames=8
+15.306s Playing frames=8
+15.322s presented frames=9
+15.897s Preview frames=10
+15.912s presented frames=11
+16.955s Playing frames=17
+16.969s presented frames=18
+17.026s detached frames=19

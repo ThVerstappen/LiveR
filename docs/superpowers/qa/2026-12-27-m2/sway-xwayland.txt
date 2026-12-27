@@ -1,0 +1,10 @@
+xwayland display=:0
+{"app_id":null,"wm_class":"ordinary","type":"con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":0,"y":26,"width":1920,"height":1054}}
+{"app_id":null,"wm_class":"liver-test-game","type":"floating_con","visible":true,"focused":true,"fullscreen_mode":0,"rect":{"x":838,"y":400,"width":244,"height":306}}
+0.019s Playing frames=0
+0.032s presented frames=1
+1.610s Game frames=48
+2.406s Playing frames=48
+2.413s presented frames=49
+2.859s detached frames=62
+exit 0

@@ -1,0 +1,4 @@
+0.016s Fullscreen frames=0
+0.916s Playing frames=0
+0.942s presented frames=1
+1.341s detached frames=13

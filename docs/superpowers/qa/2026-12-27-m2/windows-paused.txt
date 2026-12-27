@@ -1,0 +1,6 @@
+0.383s Playing frames=0
+0.401s presented frames=1
+0.455s Paused frames=2
+331.036s Playing frames=2
+331.044s presented frames=3
+331.681s detached frames=21
