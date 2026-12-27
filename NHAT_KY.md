@@ -29,3 +29,10 @@
 - Đã tạo thư viện Rust `liver`, khóa phiên bản `wgpu` và `winit`, triển khai API tạm dừng và tính vùng cắt ảnh ở giữa.
 - Trên Windows, kiểm tra định dạng, hai bài kiểm thử policy và Clippy đều trả mã thành công. Clippy cảnh báo `wgpu` và `winit` chưa có chỗ dùng trong mã nguồn.
 - Phần policy đã hoàn thành. Phần cửa sổ và dựng cảnh M1 còn lại. Các kiểm tra trên macOS và Linux đang chờ môi trường tương ứng.
+
+## 2026-12-27 21:26 +07:00 — Hoàn thành nguyên mẫu dựng cảnh M1 trên Windows
+
+- Đã thêm renderer wgpu với shader WGSL tích hợp, đồng hồ hoạt ảnh tạm dừng được và ví dụ cửa sổ winit 30 FPS. Space đổi cờ tạm dừng thủ công, Esc thoát.
+- Đã chạy `cargo fmt --check`, `cargo test --locked` và `cargo clippy --locked --all-targets -- -D warnings` trên Windows 11 x64 với mã trả về 0. Bản release đã biên dịch và mở cửa sổ thật. Lần tự động hóa release đầu tiên kết thúc với `0xc0000409` sau Space; bản debug sau đó giữ tiến trình khi Space và thoát sạch với Esc.
+- Phạm vi kiểm tra của mốc này chỉ có Windows. Chưa kiểm tra macOS, Linux, nhiều màn hình hoặc backend GPU khác.
+- Đã hoàn thành phần render/example của M1. Còn lại là tích hợp desktop ở M2 và các phép đo hiệu năng ở M3–M5.
