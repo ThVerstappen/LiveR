@@ -13,7 +13,9 @@ use objc2_app_kit::{
     NSBackingStoreType, NSScreen, NSView, NSWindow, NSWindowCollectionBehavior, NSWindowStyleMask,
     NSWorkspace,
 };
-use objc2_foundation::{MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, is_main_thread};
+use objc2_foundation::{
+    MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, is_main_thread,
+};
 use wgpu::rwh::{
     AppKitDisplayHandle, AppKitWindowHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
 };
@@ -103,6 +105,7 @@ impl Native {
         Ok(native)
     }
 
+    #[allow(dead_code)]
     pub(super) fn target(&self) -> &str {
         &self.target
     }
@@ -209,10 +212,10 @@ fn select_screen(
         return Err("macOS reported no active screens".into());
     }
     if let Some(target) = target {
-        if let Ok(index) = target.parse::<usize>() {
-            if let Some(screen) = screens.get(index) {
-                return Ok((retain_screen(screen), index.to_string()));
-            }
+        if let Ok(index) = target.parse::<usize>()
+            && let Some(screen) = screens.get(index)
+        {
+            return Ok((retain_screen(screen), index.to_string()));
         }
         for index in 0..screens.len() {
             let screen = screens.get(index).expect("screen index from NSArray");
