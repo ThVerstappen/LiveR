@@ -23,7 +23,7 @@ use windows_sys::Win32::Graphics::Dwm::{
     DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute,
 };
 use windows_sys::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MapWindowPoints, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MONITORINFOEXW,
+    GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MONITORINFOEXW, MapWindowPoints,
     MonitorFromWindow,
 };
 use windows_sys::Win32::System::Threading::{
@@ -274,6 +274,9 @@ impl Native {
             );
             SetLayeredWindowAttributes(hwnd, 0, u8::MAX, LWA_ALPHA);
             if SetParent(hwnd, shell.parent).is_null() && GetParent(hwnd) != shell.parent {
+                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
+                restore_position(hwnd, parent_before, rect_before);
                 return Err(win_error("SetParent"));
             }
             let parent_frame = window_frame(shell.parent)
@@ -292,6 +295,10 @@ impl Native {
                 SWP_NOACTIVATE | SWP_NOOWNERZORDER,
             ) == 0
             {
+                SetParent(hwnd, parent_before);
+                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
+                restore_position(hwnd, parent_before, rect_before);
                 return Err(win_error("SetWindowPos"));
             }
         }
