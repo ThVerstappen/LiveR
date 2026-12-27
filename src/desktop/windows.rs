@@ -264,8 +264,9 @@ impl Native {
             SetWindowLongPtrW(
                 hwnd,
                 GWL_EXSTYLE,
-                ex_style_before | (WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize,
+                ex_style_before | (WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize,
             );
+            SetLayeredWindowAttributes(hwnd, 0, u8::MAX, LWA_ALPHA);
             if SetParent(hwnd, shell.parent).is_null() && GetParent(hwnd) != shell.parent {
                 return Err(win_error("SetParent"));
             }
