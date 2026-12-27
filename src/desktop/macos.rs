@@ -14,7 +14,8 @@ use objc2_app_kit::{
     NSWindowCollectionBehavior, NSWindowStyleMask, NSWorkspace,
 };
 use objc2_foundation::{
-    MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, is_main_thread,
+    MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, NSPoint, NSRect,
+    is_main_thread,
 };
 use wgpu::rwh::{
     AppKitDisplayHandle, AppKitWindowHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
@@ -62,7 +63,8 @@ impl Native {
         let mtm = MainThreadMarker::new().ok_or("AppKit main-thread marker unavailable")?;
         let (screen, target_name) = select_screen(mtm, target)?;
         let frame = screen.frame();
-        let view = unsafe { NSView::initWithFrame(mtm.alloc(), frame) };
+        let content_frame = NSRect::new(NSPoint::new(0., 0.), frame.size);
+        let view = unsafe { NSView::initWithFrame(mtm.alloc(), content_frame) };
         view.setWantsLayer(true);
         let window = unsafe {
             NSWindow::initWithContentRect_styleMask_backing_defer(
@@ -147,14 +149,15 @@ impl Native {
             .as_ref()
             .and_then(|app| unsafe { app.bundleIdentifier() });
         let app_id = app_id.map(|id| id.to_string());
-        // Finder, Dock and this process are desktop owners.  Any other frontmost app
-        // is a conservative stop signal until the controller has a game list.
-        let covers_target = app_id.as_deref().is_some_and(|id| {
-            !app_is_self && id != "com.apple.finder" && id != "com.apple.dock" && !id.is_empty()
-        });
+        // Window bounds are unavailable without a Core Graphics window-list
+        // snapshot. Fail closed here and leave listed-game matching to policy.
+        let is_desktop_owner = app_is_self
+            || app_id
+                .as_deref()
+                .is_some_and(|id| id == "com.apple.finder" || id == "com.apple.dock");
         Ok(match app_id {
-            Some(app_id) if covers_target => DesktopEvent::Foreground {
-                covers_target,
+            Some(app_id) if !is_desktop_owner => DesktopEvent::Foreground {
+                covers_target: false,
                 app_id: Some(app_id),
             },
             _ => DesktopEvent::idle(),
