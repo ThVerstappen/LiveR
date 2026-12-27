@@ -1,165 +1,235 @@
-//! Win32 desktop integration.
-//!
-//! The shell hierarchy used for the wallpaper layer is an Explorer implementation detail.  The
-//! lookup below accepts both the classic top-level `WorkerW` and the Windows 11 24H2 child layout.
+//! Explorer's desktop hierarchy is undocumented. Accept only the classic WorkerW behind
+//! the icon host, or the Windows 11 layout with icons and WorkerW under Progman.
 
 #![cfg(windows)]
 #![allow(unsafe_op_in_unsafe_fn)]
 
 use super::{AppResult, DesktopEvent, Rect, Wake};
-use std::ffi::OsString;
+use std::cell::RefCell;
 use std::mem::size_of;
 use std::num::NonZeroIsize;
-use std::os::windows::ffi::OsStringExt;
-use std::path::Path;
 use std::ptr::{null, null_mut};
-use std::sync::{Mutex, OnceLock};
 use wgpu::rwh::{
     HasWindowHandle, RawDisplayHandle, RawWindowHandle, Win32WindowHandle, WindowsDisplayHandle,
 };
-
-use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, POINT, RECT};
+use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{
     DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute,
 };
 use windows_sys::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MONITORINFOEXW, MapWindowPoints,
-    MonitorFromWindow,
+    ClientToScreen, EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW,
+    ScreenToClient, ValidateRect,
 };
 use windows_sys::Win32::System::Threading::{
-    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    GetCurrentThreadId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    QueryFullProcessImageNameW,
 };
 use windows_sys::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
+use windows_sys::Win32::UI::HiDpi::{GetDpiForMonitor, GetDpiForWindow, MDT_EFFECTIVE_DPI};
+use windows_sys::Win32::UI::Shell::{
+    DefSubclassProc, GetWindowSubclass, RemoveWindowSubclass, SetWindowSubclass,
+};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
-
-const WM_SPAWN_WORKER: u32 = 0x052c;
-const EVENT_OBJECT_LOCATIONCHANGE: u32 = 0x800b;
-const EVENT_OBJECT_DESTROY: u32 = 0x8001;
-
-static WAKE: OnceLock<Mutex<Option<Wake>>> = OnceLock::new();
-
-fn wake_slot() -> &'static Mutex<Option<Wake>> {
-    WAKE.get_or_init(|| Mutex::new(None))
-}
+use windows_sys::w;
 
 fn win_error(operation: &str) -> Box<dyn std::error::Error> {
     std::io::Error::other(format!("{operation}: {}", std::io::Error::last_os_error())).into()
 }
 
-unsafe extern "system" fn win_event_callback(
-    _hook: HWINEVENTHOOK,
-    _event: u32,
-    _hwnd: HWND,
-    _object: i32,
-    _child: i32,
-    _thread: u32,
-    _time: u32,
-) {
-    if let Ok(wake) = wake_slot().lock()
-        && let Some(wake) = wake.as_ref()
-    {
+struct Listener {
+    wake: Wake,
+    foreground: HWND,
+    watched: [HWND; 5],
+}
+
+// Out-of-context WinEvents and both subclasses run on the installing UI thread.
+thread_local! {
+    static LISTENER: RefCell<Option<Listener>> = const { RefCell::new(None) };
+}
+
+fn relevant_event(
+    event: u32,
+    hwnd: HWND,
+    object: i32,
+    child: i32,
+    foreground: HWND,
+    watched: &[HWND],
+) -> bool {
+    event == EVENT_SYSTEM_FOREGROUND
+        || (!hwnd.is_null()
+            && object == OBJID_WINDOW
+            && child == CHILDID_SELF as i32
+            && (hwnd == foreground || watched.contains(&hwnd)))
+}
+
+fn notify(filter: impl FnOnce(&Listener) -> bool) {
+    let wake = LISTENER.with_borrow(|slot| {
+        slot.as_ref()
+            .filter(|listener| filter(listener))
+            .map(|listener| listener.wake.clone())
+    });
+    if let Some(wake) = wake {
         wake();
     }
 }
 
-struct ShellLayer {
-    parent: HWND,
-    insert_after: HWND,
+unsafe extern "system" fn win_event_callback(
+    _: HWINEVENTHOOK,
+    event: u32,
+    hwnd: HWND,
+    object: i32,
+    child: i32,
+    _: u32,
+    _: u32,
+) {
+    notify(|listener| {
+        relevant_event(
+            event,
+            hwnd,
+            object,
+            child,
+            listener.foreground,
+            &listener.watched,
+        )
+    });
 }
 
-unsafe fn shell_layer() -> AppResult<ShellLayer> {
-    let progman = FindWindowW(wide("Progman").as_ptr(), null());
-    if progman.is_null() {
-        return Err(win_error("FindWindowW(Progman)"));
-    }
-    let mut result = 0usize;
-    SendMessageTimeoutW(
-        progman,
-        WM_SPAWN_WORKER,
-        0,
-        0,
-        SMTO_NORMAL,
-        250,
-        &mut result,
-    );
-
-    let shell_class = wide("SHELLDLL_DefView");
-    let worker_class = wide("WorkerW");
-    let shell = FindWindowExW(progman, null_mut(), shell_class.as_ptr(), null());
-    let worker = FindWindowExW(progman, null_mut(), worker_class.as_ptr(), null());
-    if !shell.is_null() && !worker.is_null() {
-        return Ok(ShellLayer {
-            // On 24H2 both windows are children of Progman.  In that layout inserting directly
-            // below the icon view avoids placing a swap chain behind the compositor's wallpaper.
-            parent: progman,
-            insert_after: shell,
-        });
-    }
-
-    let mut search = SearchWindows {
-        shell: null_mut(),
-        worker: null_mut(),
-    };
-    EnumWindows(Some(find_shell_worker), &mut search as *mut _ as LPARAM);
-    if search.shell.is_null() || search.worker.is_null() {
-        return Err(win_error("locate Explorer desktop layer"));
-    }
-    Ok(ShellLayer {
-        parent: search.worker,
-        insert_after: null_mut(),
-    })
-}
-
-struct SearchWindows {
-    shell: HWND,
-    worker: HWND,
-}
-
-unsafe extern "system" fn find_shell_worker(hwnd: HWND, data: LPARAM) -> i32 {
-    let search = &mut *(data as *mut SearchWindows);
-    let shell_class = wide("SHELLDLL_DefView");
-    let worker_class = wide("WorkerW");
-    let shell = FindWindowExW(hwnd, null_mut(), shell_class.as_ptr(), null());
-    if shell.is_null() {
-        return 1;
-    }
-    search.shell = shell;
-    search.worker = FindWindowExW(hwnd, null_mut(), worker_class.as_ptr(), null());
-    if search.worker.is_null() {
-        search.worker = FindWindowExW(null_mut(), hwnd, worker_class.as_ptr(), null());
-    }
-    0
-}
-
-fn wide(value: &str) -> Vec<u16> {
-    value.encode_utf16().chain(std::iter::once(0)).collect()
-}
-
-unsafe fn monitor_rect(hwnd: HWND, target: Option<&str>) -> AppResult<Rect> {
-    let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
-    if monitor.is_null() {
-        return Err(win_error("MonitorFromWindow"));
-    }
-    let mut info = MONITORINFOEXW::default();
-    info.monitorInfo.cbSize = size_of::<MONITORINFO>() as u32;
-    if GetMonitorInfoW(monitor, &mut info.monitorInfo) == 0 {
-        return Err(win_error("GetMonitorInfoW"));
-    }
-    if let Some(target) = target.filter(|target| !target.is_empty()) {
-        let length = info
-            .szDevice
-            .iter()
-            .position(|&unit| unit == 0)
-            .unwrap_or(info.szDevice.len());
-        let device = String::from_utf16_lossy(&info.szDevice[..length]);
-        if !device.eq_ignore_ascii_case(target) {
-            return Err(format!(
-                "target monitor {target} is not the control window monitor {device}"
-            )
-            .into());
+unsafe extern "system" fn window_proc(
+    hwnd: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    id: usize,
+    taskbar_created: usize,
+) -> LRESULT {
+    if message == WM_NCDESTROY {
+        RemoveWindowSubclass(hwnd, Some(window_proc), id);
+        notify(|_| true);
+    } else if message == WM_DISPLAYCHANGE
+        || message == WM_DPICHANGED
+        || message == WM_DPICHANGED_AFTERPARENT
+        || (taskbar_created != 0 && message as usize == taskbar_created)
+    {
+        notify(|_| true);
+    } else if taskbar_created == 0 {
+        match message {
+            WM_NCHITTEST => return HTTRANSPARENT as LRESULT,
+            WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
+            WM_ERASEBKGND => return 1,
+            WM_PAINT => {
+                // The swap chain paints this client area, never the STATIC brush.
+                ValidateRect(hwnd, null());
+                return 0;
+            }
+            _ => {}
         }
     }
-    Ok(rect(info.monitorInfo.rcMonitor))
+    DefSubclassProc(hwnd, message, wparam, lparam)
+}
+
+unsafe fn pid(hwnd: HWND) -> u32 {
+    let mut pid = 0;
+    GetWindowThreadProcessId(hwnd, &mut pid);
+    pid
+}
+
+unsafe fn class_name(hwnd: HWND) -> String {
+    let mut name = [0u16; 64];
+    let length = GetClassNameW(hwnd, name.as_mut_ptr(), name.len() as i32);
+    String::from_utf16_lossy(&name[..length as usize])
+}
+
+struct ShellLayer {
+    root: HWND,
+    host: HWND,
+    icons: HWND,
+    worker: HWND,
+    explorer: u32,
+}
+
+impl ShellLayer {
+    unsafe fn locate() -> AppResult<Self> {
+        let root = GetShellWindow();
+        let explorer = pid(root);
+        if explorer == 0 || class_name(root) != "Progman" {
+            return Err("Explorer desktop is unavailable".into());
+        }
+        for attempt in 0..2 {
+            let mut host = root;
+            loop {
+                if pid(host) == explorer {
+                    let icons = FindWindowExW(host, null_mut(), w!("SHELLDLL_DefView"), null());
+                    if !icons.is_null() {
+                        let mut worker = FindWindowExW(host, icons, w!("WorkerW"), null());
+                        if host != root || worker.is_null() {
+                            worker = FindWindowExW(null_mut(), host, w!("WorkerW"), null());
+                        }
+                        let layer = Self {
+                            root,
+                            host,
+                            icons,
+                            worker,
+                            explorer,
+                        };
+                        if layer.valid() {
+                            return Ok(layer);
+                        }
+                    }
+                }
+                host = FindWindowExW(
+                    null_mut(),
+                    if host == root { null_mut() } else { host },
+                    w!("WorkerW"),
+                    null(),
+                );
+                if host.is_null() {
+                    break;
+                }
+            }
+            if attempt == 0 {
+                const WM_SPAWN_WORKER: u32 = 0x052c;
+                SendMessageTimeoutW(
+                    root,
+                    WM_SPAWN_WORKER,
+                    0xd,
+                    1,
+                    SMTO_ABORTIFHUNG,
+                    250,
+                    null_mut(),
+                );
+            }
+        }
+        Err("cannot validate Explorer desktop layers".into())
+    }
+
+    unsafe fn nested(&self) -> bool {
+        GetAncestor(self.worker, GA_PARENT) == self.root
+    }
+
+    unsafe fn parent(&self) -> HWND {
+        if self.nested() {
+            self.root
+        } else {
+            self.worker
+        }
+    }
+
+    unsafe fn valid(&self) -> bool {
+        GetShellWindow() == self.root
+            && [self.root, self.host, self.icons, self.worker]
+                .into_iter()
+                .all(|hwnd| pid(hwnd) == self.explorer)
+            && GetParent(self.icons) == self.host
+            && class_name(self.icons) == "SHELLDLL_DefView"
+            && class_name(self.worker) == "WorkerW"
+            && if self.nested() {
+                self.host == self.root
+                    && FindWindowExW(self.root, self.icons, w!("WorkerW"), null()) == self.worker
+            } else {
+                GetAncestor(self.worker, GA_ROOT) == self.worker
+                    && FindWindowExW(null_mut(), self.host, w!("WorkerW"), null()) == self.worker
+            }
+    }
 }
 
 fn rect(value: RECT) -> Rect {
@@ -171,12 +241,77 @@ fn rect(value: RECT) -> Rect {
     )
 }
 
+fn monitor_matches(target: Option<&str>, device: &str, primary: bool) -> bool {
+    target.map_or(primary, |name| name.eq_ignore_ascii_case(device))
+}
+
+struct Monitor {
+    handle: HMONITOR,
+    name: String,
+    frame: Rect,
+    dpi: u32,
+}
+
+impl Monitor {
+    unsafe fn read(handle: HMONITOR, target: Option<&str>) -> Option<Self> {
+        let mut info = MONITORINFOEXW::default();
+        info.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+        if GetMonitorInfoW(handle, &mut info.monitorInfo) == 0 {
+            return None;
+        }
+        let end = info.szDevice.iter().position(|&c| c == 0)?;
+        let name = String::from_utf16_lossy(&info.szDevice[..end]);
+        let primary = info.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0;
+        let (mut dpi, mut y) = (0, 0);
+        if name.is_empty()
+            || !monitor_matches(target, &name, primary)
+            || GetDpiForMonitor(handle, MDT_EFFECTIVE_DPI, &mut dpi, &mut y) < 0
+            || dpi == 0
+            || dpi != y
+        {
+            return None;
+        }
+        Some(Self {
+            handle,
+            name,
+            frame: rect(info.monitorInfo.rcMonitor),
+            dpi,
+        })
+    }
+
+    unsafe fn select(target: Option<&str>) -> AppResult<Self> {
+        unsafe extern "system" fn collect(
+            handle: HMONITOR,
+            _: HDC,
+            _: *mut RECT,
+            data: LPARAM,
+        ) -> i32 {
+            (*(data as *mut Vec<HMONITOR>)).push(handle);
+            1
+        }
+        let mut monitors = Vec::<HMONITOR>::new();
+        if EnumDisplayMonitors(
+            null_mut(),
+            null(),
+            Some(collect),
+            (&mut monitors as *mut _) as LPARAM,
+        ) == 0
+        {
+            return Err(win_error("EnumDisplayMonitors"));
+        }
+        monitors
+            .into_iter()
+            .find_map(|handle| Self::read(handle, target))
+            .ok_or_else(|| "target monitor or DPI is unavailable".into())
+    }
+}
+
 unsafe fn window_frame(hwnd: HWND) -> Option<Rect> {
     let mut frame = RECT::default();
     let status = DwmGetWindowAttribute(
         hwnd,
         DWMWA_EXTENDED_FRAME_BOUNDS as u32,
-        &mut frame as *mut _ as *mut _,
+        (&mut frame as *mut RECT).cast(),
         size_of::<RECT>() as u32,
     );
     if status < 0 && GetWindowRect(hwnd, &mut frame) == 0 {
@@ -185,51 +320,57 @@ unsafe fn window_frame(hwnd: HWND) -> Option<Rect> {
     Some(rect(frame))
 }
 
-unsafe fn process_name(hwnd: HWND) -> Option<String> {
-    let mut pid = 0u32;
-    if GetWindowThreadProcessId(hwnd, &mut pid) == 0 || pid == 0 {
-        return None;
-    }
+unsafe fn process_path(pid: u32) -> Option<String> {
     let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
     if process.is_null() {
         return None;
     }
-    let mut path = [0u16; 1024];
+    let mut path = vec![0u16; 32768];
     let mut length = path.len() as u32;
     let found =
-        QueryFullProcessImageNameW(process, PROCESS_NAME_WIN32, path.as_mut_ptr(), &mut length)
-            != 0;
+        QueryFullProcessImageNameW(process, PROCESS_NAME_WIN32, path.as_mut_ptr(), &mut length);
     CloseHandle(process);
-    if !found {
-        return None;
-    }
-    let path = OsString::from_wide(&path[..length as usize]);
-    Path::new(&path)
-        .file_name()
-        .map(|name| name.to_string_lossy().to_ascii_lowercase())
+    (found != 0).then(|| String::from_utf16_lossy(&path[..length as usize]))
 }
 
-unsafe fn class_name(hwnd: HWND) -> Option<String> {
-    let mut name = [0u16; 64];
-    let length = GetClassNameW(hwnd, name.as_mut_ptr(), name.len() as i32);
-    if length <= 0 {
-        None
-    } else {
-        Some(String::from_utf16_lossy(&name[..length as usize]))
+unsafe fn foreground_event(hwnd: HWND, target: Rect) -> DesktopEvent {
+    let owner = pid(hwnd);
+    if owner == 0
+        || owner == std::process::id()
+        || IsWindowVisible(hwnd) == 0
+        || IsIconic(hwnd) != 0
+        || hwnd == GetShellWindow()
+        || hwnd == GetDesktopWindow()
+        || matches!(
+            class_name(hwnd).as_str(),
+            "Progman" | "WorkerW" | "SHELLDLL_DefView" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd"
+        )
+    {
+        return DesktopEvent::idle();
+    }
+    let mut cloaked = 0u32;
+    if DwmGetWindowAttribute(
+        hwnd,
+        DWMWA_CLOAKED as u32,
+        (&mut cloaked as *mut u32).cast(),
+        size_of::<u32>() as u32,
+    ) >= 0
+        && cloaked != 0
+    {
+        return DesktopEvent::idle();
+    }
+    DesktopEvent::Foreground {
+        covers_target: window_frame(hwnd).is_some_and(|frame| frame.covers(target)),
+        app_id: process_path(owner),
     }
 }
 
 pub(super) struct Native {
-    hwnd: HWND,
-    parent_before: HWND,
-    rect_before: RECT,
-    style_before: isize,
-    ex_style_before: isize,
-    parent: HWND,
-    #[allow(dead_code)]
-    target: String,
-    target_rect: Rect,
-    hooks: [HWINEVENTHOOK; 2],
+    control: HWND,
+    child: HWND,
+    layer: ShellLayer,
+    monitor: Monitor,
+    hooks: Vec<HWINEVENTHOOK>,
     shown: bool,
 }
 
@@ -239,146 +380,159 @@ impl Native {
         wake: Wake,
         target: Option<&str>,
     ) -> AppResult<Self> {
-        let handle = control
-            .window_handle()
-            .map_err(|error| format!("window handle: {error:?}"))?
-            .as_raw();
-        let RawWindowHandle::Win32(handle) = handle else {
+        let RawWindowHandle::Win32(handle) = control.window_handle()?.as_raw() else {
             return Err("Windows desktop integration needs a Win32 window handle".into());
         };
-        let hwnd = handle.hwnd.get() as HWND;
-        if hwnd.is_null() || unsafe { IsWindow(hwnd) } == 0 {
-            return Err("control window is not a valid HWND".into());
-        }
-        let target_rect = unsafe { monitor_rect(hwnd, target) }?;
-        let shell = unsafe { shell_layer() }?;
-        let parent_before = unsafe { GetParent(hwnd) };
-        let mut rect_before = RECT::default();
-        if unsafe { GetWindowRect(hwnd, &mut rect_before) } == 0 {
-            return Err(win_error("GetWindowRect(control)"));
-        }
-        let style_before = unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) };
-        let ex_style_before = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) };
-
+        let control = handle.hwnd.get() as HWND;
         unsafe {
-            SetWindowLongPtrW(
-                hwnd,
-                GWL_STYLE,
-                (style_before as u32 & !(WS_OVERLAPPEDWINDOW | WS_POPUP)) as isize
-                    | WS_CHILD as isize,
-            );
-            SetWindowLongPtrW(
-                hwnd,
-                GWL_EXSTYLE,
-                ex_style_before | (WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize,
-            );
-            SetWindowPos(
-                hwnd,
-                null_mut(),
-                0,
-                0,
-                0,
-                0,
-                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER,
-            );
-            SetLayeredWindowAttributes(hwnd, 0, u8::MAX, LWA_ALPHA);
-            if SetParent(hwnd, shell.parent).is_null() && GetParent(hwnd) != shell.parent {
-                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
-                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
-                restore_position(hwnd, parent_before, rect_before);
-                return Err(win_error("SetParent"));
-            }
-            let Some(parent_frame) = window_frame(shell.parent) else {
-                SetParent(hwnd, parent_before);
-                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
-                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
-                restore_position(hwnd, parent_before, rect_before);
-                return Err(win_error("GetWindowRect(shell layer)"));
-            };
-            let width = target_rect.width as i32;
-            let height = target_rect.height as i32;
-            let x = (target_rect.x - parent_frame.x) as i32;
-            let y = (target_rect.y - parent_frame.y) as i32;
-            if SetWindowPos(
-                hwnd,
-                shell.insert_after,
-                x,
-                y,
-                width,
-                height,
-                SWP_NOACTIVATE | SWP_NOOWNERZORDER,
-            ) == 0
+            if GetWindowThreadProcessId(control, null_mut()) != GetCurrentThreadId()
+                || GetAncestor(control, GA_ROOT) != control
+                || LISTENER.with_borrow(Option::is_some)
             {
-                SetParent(hwnd, parent_before);
-                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
-                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
-                restore_position(hwnd, parent_before, rect_before);
-                return Err(win_error("SetWindowPos"));
+                return Err("expected one top-level control window on this UI thread".into());
             }
-        }
-
-        let mut hooks = [null_mut(); 2];
-        unsafe {
-            hooks[0] = SetWinEventHook(
-                EVENT_SYSTEM_FOREGROUND,
-                EVENT_SYSTEM_FOREGROUND,
+            let monitor = Monitor::select(target)?;
+            let layer = ShellLayer::locate()?;
+            let frame = monitor.frame;
+            let parent = layer.parent();
+            let mut origin = POINT {
+                x: frame.x as i32,
+                y: frame.y as i32,
+            };
+            if ScreenToClient(parent, &mut origin) == 0 {
+                return Err(win_error("ScreenToClient"));
+            }
+            let child = CreateWindowExW(
+                WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT,
+                w!("STATIC"),
+                null(),
+                WS_CHILD,
+                origin.x,
+                origin.y,
+                frame.width as i32,
+                frame.height as i32,
+                parent,
                 null_mut(),
-                Some(win_event_callback),
-                0,
-                0,
-                WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
-            );
-            hooks[1] = SetWinEventHook(
-                EVENT_OBJECT_DESTROY,
-                EVENT_OBJECT_LOCATIONCHANGE,
                 null_mut(),
-                Some(win_event_callback),
-                0,
-                0,
-                WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+                null(),
             );
-        }
-        if hooks.iter().any(|hook| hook.is_null()) {
-            unsafe {
-                for hook in hooks {
-                    if !hook.is_null() {
-                        UnhookWinEvent(hook);
-                    }
+            if child.is_null() {
+                return Err(win_error("CreateWindowExW(wallpaper)"));
+            }
+            if SetWindowSubclass(child, Some(window_proc), 1, 0) == 0 {
+                let error = win_error("SetWindowSubclass(wallpaper)");
+                if GetWindowThreadProcessId(child, null_mut()) == GetCurrentThreadId()
+                    && GetParent(child) == parent
+                    && class_name(child).eq_ignore_ascii_case("Static")
+                {
+                    DestroyWindow(child);
                 }
-                SetParent(hwnd, parent_before);
-                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
-                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
-                restore_position(hwnd, parent_before, rect_before);
+                return Err(error);
             }
-            return Err(win_error("SetWinEventHook"));
+            let mut native = Self {
+                control,
+                child,
+                layer,
+                monitor,
+                hooks: Vec::new(),
+                shown: false,
+            };
+            let layer = &native.layer;
+            LISTENER.replace(Some(Listener {
+                wake,
+                foreground: null_mut(),
+                watched: [layer.root, layer.host, layer.icons, layer.worker, child],
+            }));
+            let taskbar = RegisterWindowMessageW(w!("TaskbarCreated"));
+            if taskbar == 0
+                || SetWindowSubclass(control, Some(window_proc), 1, taskbar as usize) == 0
+            {
+                return Err(win_error("register control shell notifications"));
+            }
+            let after = if layer.nested() {
+                layer.icons
+            } else {
+                HWND_TOP
+            };
+            if SetLayeredWindowAttributes(child, 0, u8::MAX, LWA_ALPHA) == 0
+                || SetWindowPos(
+                    child,
+                    after,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
+                ) == 0
+            {
+                return Err(win_error("position wallpaper"));
+            }
+            for (first, last) in [
+                (EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND),
+                (EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE),
+                (EVENT_OBJECT_DESTROY, EVENT_OBJECT_HIDE),
+                (EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED),
+            ] {
+                let hook = SetWinEventHook(
+                    first,
+                    last,
+                    null_mut(),
+                    Some(win_event_callback),
+                    0,
+                    0,
+                    WINEVENT_OUTOFCONTEXT,
+                );
+                if hook.is_null() {
+                    return Err(win_error("SetWinEventHook"));
+                }
+                native.hooks.push(hook);
+            }
+            if !native.valid() {
+                return Err("wallpaper layer, client coordinates or DPI did not validate".into());
+            }
+            Ok(native)
         }
-        *wake_slot()
-            .lock()
-            .map_err(|_| "wake callback mutex poisoned")? = Some(wake);
-        Ok(Self {
-            hwnd,
-            parent_before,
-            rect_before,
-            style_before,
-            ex_style_before,
-            parent: shell.parent,
-            target: target.unwrap_or_default().to_owned(),
-            target_rect,
-            hooks,
-            shown: false,
-        })
     }
 
-    #[allow(dead_code)]
     pub(super) fn target(&self) -> &str {
-        &self.target
+        &self.monitor.name
+    }
+
+    unsafe fn owns_child(&self) -> bool {
+        let mut data = 0;
+        GetWindowThreadProcessId(self.child, null_mut()) == GetCurrentThreadId()
+            && GetWindowSubclass(self.child, Some(window_proc), 1, &mut data) != 0
+            && data == 0
+    }
+
+    unsafe fn valid(&self) -> bool {
+        let mut origin = POINT::default();
+        let mut client = RECT::default();
+        let monitor = &self.monitor;
+        let layer = &self.layer;
+        self.owns_child()
+            && layer.valid()
+            && GetParent(self.child) == layer.parent()
+            && (!layer.nested() || GetWindow(self.child, GW_HWNDPREV) == layer.icons)
+            && (!self.shown || IsWindowVisible(self.child) != 0)
+            && Monitor::read(monitor.handle, Some(self.target()))
+                .is_some_and(|current| current.frame == monitor.frame && current.dpi == monitor.dpi)
+            && GetDpiForWindow(self.child) == monitor.dpi
+            && GetClientRect(self.child, &mut client) != 0
+            && ClientToScreen(self.child, &mut origin) != 0
+            && Rect::new(
+                origin.x as f64,
+                origin.y as f64,
+                client.right as f64,
+                client.bottom as f64,
+            ) == monitor.frame
     }
 
     pub(super) fn handles(&self) -> AppResult<(RawDisplayHandle, RawWindowHandle)> {
-        if unsafe { IsWindow(self.hwnd) } == 0 {
-            return Err("control window was destroyed".into());
+        if !unsafe { self.owns_child() } {
+            return Err("wallpaper window was destroyed".into());
         }
-        let hwnd = NonZeroIsize::new(self.hwnd as isize).ok_or("invalid HWND")?;
+        let hwnd = NonZeroIsize::new(self.child as isize).ok_or("invalid HWND")?;
         Ok((
             RawDisplayHandle::Windows(WindowsDisplayHandle::new()),
             RawWindowHandle::Win32(Win32WindowHandle::new(hwnd)),
@@ -387,90 +541,23 @@ impl Native {
 
     pub(super) fn size(&self) -> [u32; 2] {
         [
-            self.target_rect.width as u32,
-            self.target_rect.height as u32,
+            self.monitor.frame.width as u32,
+            self.monitor.frame.height as u32,
         ]
     }
 
     pub(super) fn refresh(&mut self) -> AppResult<DesktopEvent> {
         unsafe {
-            if IsWindow(self.hwnd) == 0 || IsWindow(self.parent) == 0 {
+            if !self.valid() {
                 return Ok(DesktopEvent::TargetLost);
             }
-            let target = (!self.target.is_empty()).then_some(self.target.as_str());
-            let target_rect = match monitor_rect(self.hwnd, target) {
-                Ok(rect) => rect,
-                Err(_) => return Ok(DesktopEvent::TargetLost),
-            };
-            if target_rect != self.target_rect {
-                let parent_frame = match window_frame(self.parent) {
-                    Some(frame) => frame,
-                    None => return Ok(DesktopEvent::TargetLost),
-                };
-                let x = (target_rect.x - parent_frame.x) as i32;
-                let y = (target_rect.y - parent_frame.y) as i32;
-                if SetWindowPos(
-                    self.hwnd,
-                    null_mut(),
-                    x,
-                    y,
-                    target_rect.width as i32,
-                    target_rect.height as i32,
-                    SWP_NOACTIVATE | SWP_NOZORDER,
-                ) == 0
-                {
-                    return Ok(DesktopEvent::TargetLost);
-                }
-                self.target_rect = target_rect;
-            }
             let foreground = GetForegroundWindow();
-            if foreground.is_null() || IsWindowVisible(foreground) == 0 || IsIconic(foreground) != 0
-            {
-                return Ok(DesktopEvent::Foreground {
-                    covers_target: false,
-                    app_id: None,
-                });
-            }
-            let mut cloaked = 0u32;
-            if DwmGetWindowAttribute(
-                foreground,
-                DWMWA_CLOAKED as u32,
-                &mut cloaked as *mut _ as *mut _,
-                size_of::<u32>() as u32,
-            ) >= 0
-                && cloaked != 0
-            {
-                return Ok(DesktopEvent::Foreground {
-                    covers_target: false,
-                    app_id: None,
-                });
-            }
-            let shell = GetShellWindow();
-            let class = class_name(foreground).unwrap_or_default();
-            if foreground == shell
-                || matches!(
-                    class.as_str(),
-                    "Progman" | "WorkerW" | "SHELLDLL_DefView" | "Shell_TrayWnd"
-                )
-            {
-                return Ok(DesktopEvent::Foreground {
-                    covers_target: false,
-                    app_id: None,
-                });
-            }
-            let frame = window_frame(foreground).ok_or_else(|| win_error("window frame"))?;
-            let mut foreground_pid = 0u32;
-            let mut control_pid = 0u32;
-            GetWindowThreadProcessId(foreground, &mut foreground_pid);
-            GetWindowThreadProcessId(self.hwnd, &mut control_pid);
-            Ok(DesktopEvent::Foreground {
-                covers_target: frame.covers(self.target_rect),
-                app_id: if foreground_pid == control_pid {
-                    None
-                } else {
-                    process_name(foreground)
-                },
-            })
+            LISTENER.with_borrow_mut(|slot| {
+                if let Some(listener) = slot {
+                    listener.foreground = foreground;
+                }
+            });
+            Ok(foreground_event(foreground, self.monitor.frame))
         }
     }
 
@@ -479,65 +566,74 @@ impl Native {
             return Ok(());
         }
         unsafe {
-            if IsWindow(self.hwnd) == 0
-                || ShowWindow(self.hwnd, SW_SHOWNOACTIVATE) == 0 && IsWindowVisible(self.hwnd) == 0
+            if !self.valid() {
+                return Err("wallpaper target changed before first frame".into());
+            }
+            if SetWindowPos(
+                self.child,
+                null_mut(),
+                0,
+                0,
+                0,
+                0,
+                SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE,
+            ) == 0
             {
-                return Err(win_error("ShowWindow"));
+                return Err(win_error("show wallpaper"));
+            }
+            self.shown = true;
+            if !self.valid() {
+                return Err("wallpaper is hidden or incorrectly positioned".into());
             }
         }
-        self.shown = true;
         Ok(())
     }
 }
 
 impl Drop for Native {
     fn drop(&mut self) {
+        LISTENER.take();
         unsafe {
-            for hook in self.hooks {
-                if !hook.is_null() {
-                    UnhookWinEvent(hook);
-                }
+            for hook in self.hooks.drain(..) {
+                UnhookWinEvent(hook);
             }
-            if let Ok(mut wake) = wake_slot().lock() {
-                *wake = None;
-            }
-            if IsWindow(self.hwnd) != 0 {
-                ShowWindow(self.hwnd, SW_HIDE);
-                SetParent(self.hwnd, self.parent_before);
-                SetWindowLongPtrW(self.hwnd, GWL_STYLE, self.style_before);
-                SetWindowLongPtrW(self.hwnd, GWL_EXSTYLE, self.ex_style_before);
-                restore_position(self.hwnd, self.parent_before, self.rect_before);
+            RemoveWindowSubclass(self.control, Some(window_proc), 1);
+            if self.owns_child() {
+                DestroyWindow(self.child);
             }
         }
     }
 }
 
-unsafe fn restore_position(hwnd: HWND, parent: HWND, frame: RECT) {
-    let mut points = [
-        POINT {
-            x: frame.left,
-            y: frame.top,
-        },
-        POINT {
-            x: frame.right,
-            y: frame.bottom,
-        },
-    ];
-    MapWindowPoints(null_mut(), parent, points.as_mut_ptr(), 2);
-    SetWindowPos(
-        hwnd,
-        null_mut(),
-        points[0].x,
-        points[0].y,
-        points[1].x - points[0].x,
-        points[1].y - points[0].y,
-        SWP_NOACTIVATE | SWP_NOZORDER,
-    );
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn monitor_selection_tracks_the_initial_device_after_primary_changes() {
+        assert!(monitor_matches(None, "DISPLAY1", true));
+        assert!(!monitor_matches(None, "DISPLAY2", false));
+        assert!(monitor_matches(Some("display1"), "DISPLAY1", false));
+        assert!(!monitor_matches(Some("DISPLAY1"), "DISPLAY2", true));
+    }
+
+    #[test]
+    fn only_relevant_events_wake_the_renderer() {
+        let foreground = 1usize as HWND;
+        let parent = 2usize as HWND;
+        let other = 3usize as HWND;
+        let relevant = |event, hwnd, object, child| {
+            relevant_event(event, hwnd, object, child, foreground, &[parent])
+        };
+        assert!(relevant(EVENT_SYSTEM_FOREGROUND, other, 0, 0));
+        assert!(relevant(EVENT_OBJECT_LOCATIONCHANGE, foreground, 0, 0));
+        assert!(!relevant(EVENT_OBJECT_LOCATIONCHANGE, foreground, -4, 0));
+        assert!(!relevant(EVENT_OBJECT_LOCATIONCHANGE, foreground, 0, 1));
+        assert!(!relevant(EVENT_OBJECT_LOCATIONCHANGE, other, 0, 0));
+        assert!(relevant(EVENT_OBJECT_DESTROY, parent, 0, 0));
+        assert!(relevant(EVENT_OBJECT_DESTROY, foreground, 0, 0));
+        assert!(!relevant(EVENT_OBJECT_DESTROY, other, 0, 0));
+    }
 
     #[test]
     fn rectangle_uses_physical_coordinates() {
