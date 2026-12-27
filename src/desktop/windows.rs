@@ -18,12 +18,13 @@ use wgpu::rwh::{
     HasWindowHandle, RawDisplayHandle, RawWindowHandle, Win32WindowHandle, WindowsDisplayHandle,
 };
 
-use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
+use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, POINT, RECT};
 use windows_sys::Win32::Graphics::Dwm::{
     DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute,
 };
 use windows_sys::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MONITORINFOEXW, MonitorFromWindow,
+    GetMonitorInfoW, MapWindowPoints, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MONITORINFOEXW,
+    MonitorFromWindow,
 };
 use windows_sys::Win32::System::Threading::{
     OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
@@ -221,6 +222,7 @@ unsafe fn class_name(hwnd: HWND) -> Option<String> {
 pub(super) struct Native {
     hwnd: HWND,
     parent_before: HWND,
+    rect_before: RECT,
     style_before: isize,
     ex_style_before: isize,
     parent: HWND,
@@ -251,6 +253,10 @@ impl Native {
         let target_rect = unsafe { monitor_rect(hwnd, target) }?;
         let shell = unsafe { shell_layer() }?;
         let parent_before = unsafe { GetParent(hwnd) };
+        let mut rect_before = RECT::default();
+        if unsafe { GetWindowRect(hwnd, &mut rect_before) } == 0 {
+            return Err(win_error("GetWindowRect(control)"));
+        }
         let style_before = unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) };
         let ex_style_before = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) };
 
@@ -321,6 +327,7 @@ impl Native {
                 SetParent(hwnd, parent_before);
                 SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
                 SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
+                restore_position(hwnd, parent_before, rect_before);
             }
             return Err(win_error("SetWinEventHook"));
         }
@@ -330,6 +337,7 @@ impl Native {
         Ok(Self {
             hwnd,
             parent_before,
+            rect_before,
             style_before,
             ex_style_before,
             parent: shell.parent,
@@ -448,9 +456,33 @@ impl Drop for Native {
                 SetParent(self.hwnd, self.parent_before);
                 SetWindowLongPtrW(self.hwnd, GWL_STYLE, self.style_before);
                 SetWindowLongPtrW(self.hwnd, GWL_EXSTYLE, self.ex_style_before);
+                restore_position(self.hwnd, self.parent_before, self.rect_before);
             }
         }
     }
+}
+
+unsafe fn restore_position(hwnd: HWND, parent: HWND, frame: RECT) {
+    let mut points = [
+        POINT {
+            x: frame.left,
+            y: frame.top,
+        },
+        POINT {
+            x: frame.right,
+            y: frame.bottom,
+        },
+    ];
+    MapWindowPoints(null_mut(), parent, points.as_mut_ptr(), 2);
+    SetWindowPos(
+        hwnd,
+        null_mut(),
+        points[0].x,
+        points[0].y,
+        points[1].x - points[0].x,
+        points[1].y - points[0].y,
+        SWP_NOACTIVATE | SWP_NOZORDER,
+    );
 }
 
 #[cfg(test)]
