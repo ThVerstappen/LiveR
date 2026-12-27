@@ -153,12 +153,19 @@ impl Native {
             .as_ref()
             .and_then(|app| unsafe { app.bundleIdentifier() });
         let app_id = app_id.map(|id| id.to_string());
+        let target_origin = frame.origin;
         let target_size = frame.size;
         let covers_target = app
             .as_ref()
             .map(|app| unsafe { app.processIdentifier() })
             .is_some_and(|pid| {
-                window_list_covers_target(pid, target_size.width, target_size.height)
+                window_list_covers_target(
+                    pid,
+                    target_origin.x,
+                    target_origin.y,
+                    target_size.width,
+                    target_size.height,
+                )
             });
         let is_desktop_owner = app_is_self
             || app_id
@@ -206,14 +213,16 @@ impl Native {
     }
 }
 
-fn window_list_covers_target(pid: i32, width: f64, height: f64) -> bool {
+fn window_list_covers_target(pid: i32, x: f64, y: f64, width: f64, height: f64) -> bool {
     let Some(windows) = copy_window_info(kCGWindowListOptionOnScreenOnly, kCGNullWindowID) else {
         return false;
     };
     let owner_key = unsafe { kCGWindowOwnerPID as *const c_void };
     let bounds_key = unsafe { kCGWindowBounds as *const c_void };
-    let x_key = CFString::from_static_string("Width");
-    let y_key = CFString::from_static_string("Height");
+    let x_key = CFString::from_static_string("X");
+    let y_key = CFString::from_static_string("Y");
+    let width_key = CFString::from_static_string("Width");
+    let height_key = CFString::from_static_string("Height");
 
     windows.iter().any(|raw| {
         let dictionary: CFDictionary = unsafe { TCFType::wrap_under_get_rule(*raw as _) };
@@ -231,19 +240,33 @@ fn window_list_covers_target(pid: i32, width: f64, height: f64) -> bool {
         }) else {
             return false;
         };
-        let window_width = bounds
+        let window_x = bounds
             .find(x_key.as_CFTypeRef())
             .and_then(|value| {
                 unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
             })
             .and_then(|value| value.to_f64());
-        let window_height = bounds
+        let window_y = bounds
             .find(y_key.as_CFTypeRef())
             .and_then(|value| {
                 unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
             })
             .and_then(|value| value.to_f64());
-        window_width.is_some_and(|value| value >= width)
+        let window_width = bounds
+            .find(width_key.as_CFTypeRef())
+            .and_then(|value| {
+                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
+            })
+            .and_then(|value| value.to_f64());
+        let window_height = bounds
+            .find(height_key.as_CFTypeRef())
+            .and_then(|value| {
+                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
+            })
+            .and_then(|value| value.to_f64());
+        window_x.is_some_and(|value| value <= x)
+            && window_y.is_some_and(|value| value <= y)
+            && window_width.is_some_and(|value| value >= width)
             && window_height.is_some_and(|value| value >= height)
     })
 }

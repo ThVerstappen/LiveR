@@ -288,8 +288,13 @@ impl Native {
                 restore_position(hwnd, parent_before, rect_before);
                 return Err(win_error("SetParent"));
             }
-            let parent_frame = window_frame(shell.parent)
-                .ok_or_else(|| win_error("GetWindowRect(shell layer)"))?;
+            let Some(parent_frame) = window_frame(shell.parent) else {
+                SetParent(hwnd, parent_before);
+                SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style_before);
+                restore_position(hwnd, parent_before, rect_before);
+                return Err(win_error("GetWindowRect(shell layer)"));
+            };
             let width = target_rect.width as i32;
             let height = target_rect.height as i32;
             let x = (target_rect.x - parent_frame.x) as i32;

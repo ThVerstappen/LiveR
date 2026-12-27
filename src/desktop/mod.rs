@@ -158,7 +158,7 @@ impl Desktop {
         self.detach();
         let control = Arc::clone(&self.control);
         let wake: Wake = Arc::new(move || control.request_redraw());
-        let mut native = Native::attach(&*self.control, wake, self.target.as_deref())?;
+        let native = Native::attach(&*self.control, wake, self.target.as_deref())?;
         let (raw_display_handle, raw_window_handle) = native.handles()?;
         let surface: wgpu::Surface<'static> = unsafe {
             instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
@@ -167,7 +167,6 @@ impl Desktop {
             })?
         };
         let renderer = block_on(Renderer::new(instance, surface))?;
-        native.show()?;
         self.native = Some(native);
         self.renderer = Some(renderer);
         self.pause.target_lost = false;
@@ -175,6 +174,21 @@ impl Desktop {
             renderer.set_paused(self.pause.paused());
         }
         self.refresh()?;
+        if !self.pause.paused() {
+            if let Err(error) = self.render() {
+                self.detach();
+                return Err(error);
+            }
+            if let Err(error) = self
+                .native
+                .as_mut()
+                .expect("native target assigned above")
+                .show()
+            {
+                self.detach();
+                return Err(error);
+            }
+        }
         Ok(())
     }
 
