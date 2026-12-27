@@ -272,6 +272,15 @@ impl Native {
                 GWL_EXSTYLE,
                 ex_style_before | (WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW) as isize,
             );
+            SetWindowPos(
+                hwnd,
+                null_mut(),
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER,
+            );
             SetLayeredWindowAttributes(hwnd, 0, u8::MAX, LWA_ALPHA);
             if SetParent(hwnd, shell.parent).is_null() && GetParent(hwnd) != shell.parent {
                 SetWindowLongPtrW(hwnd, GWL_STYLE, style_before);
@@ -383,6 +392,32 @@ impl Native {
             if IsWindow(self.hwnd) == 0 || IsWindow(self.parent) == 0 {
                 return Ok(DesktopEvent::TargetLost);
             }
+            let target = (!self.target.is_empty()).then_some(self.target.as_str());
+            let target_rect = match monitor_rect(self.hwnd, target) {
+                Ok(rect) => rect,
+                Err(_) => return Ok(DesktopEvent::TargetLost),
+            };
+            if target_rect != self.target_rect {
+                let parent_frame = match window_frame(self.parent) {
+                    Some(frame) => frame,
+                    None => return Ok(DesktopEvent::TargetLost),
+                };
+                let x = (target_rect.x - parent_frame.x) as i32;
+                let y = (target_rect.y - parent_frame.y) as i32;
+                if SetWindowPos(
+                    self.hwnd,
+                    null_mut(),
+                    x,
+                    y,
+                    target_rect.width as i32,
+                    target_rect.height as i32,
+                    SWP_NOACTIVATE | SWP_NOZORDER,
+                ) == 0
+                {
+                    return Ok(DesktopEvent::TargetLost);
+                }
+                self.target_rect = target_rect;
+            }
             let foreground = GetForegroundWindow();
             if foreground.is_null() || IsWindowVisible(foreground) == 0 || IsIconic(foreground) != 0
             {
@@ -408,7 +443,10 @@ impl Native {
             let shell = GetShellWindow();
             let class = class_name(foreground).unwrap_or_default();
             if foreground == shell
-                || matches!(class.as_str(), "Progman" | "WorkerW" | "SHELLDLL_DefView")
+                || matches!(
+                    class.as_str(),
+                    "Progman" | "WorkerW" | "SHELLDLL_DefView" | "Shell_TrayWnd"
+                )
             {
                 return Ok(DesktopEvent::Foreground {
                     covers_target: false,
