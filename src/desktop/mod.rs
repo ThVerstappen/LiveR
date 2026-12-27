@@ -165,7 +165,7 @@ impl Desktop {
 
     /// Some compositors do not send a notification for a borderless resize.
     pub fn next_check(&self) -> Option<Instant> {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         if !self.pause.manual && !self.pause.listed_game {
             return self.attached.as_ref()?.native.as_ref()?.next_check;
         }
@@ -182,9 +182,13 @@ impl Desktop {
         self.detach();
         let mut native = Native::attach(&*self.control, self.wake.clone(), self.target.as_deref())?;
         self.target = Some(native.target().to_owned());
+        #[cfg(windows)]
+        let surface = native.surface(instance)?;
+        #[cfg(not(windows))]
         let (raw_display_handle, raw_window_handle) = native.handles()?;
         // SAFETY: Native owns both handles through renderer initialization and
         // is dropped after the surface on every success or error path.
+        #[cfg(not(windows))]
         let surface = unsafe {
             instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
                 raw_display_handle,

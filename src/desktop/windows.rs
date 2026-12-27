@@ -5,13 +5,14 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 
 use super::{AppResult, DesktopEvent, Rect, Wake};
+use ::windows::Win32::Graphics::DirectComposition::{
+    DCompositionCreateDevice2, IDCompositionDevice, IDCompositionTarget,
+};
+use ::windows::core::Interface;
 use std::cell::RefCell;
 use std::mem::size_of;
-use std::num::NonZeroIsize;
 use std::ptr::{null, null_mut};
-use wgpu::rwh::{
-    HasWindowHandle, RawDisplayHandle, RawWindowHandle, Win32WindowHandle, WindowsDisplayHandle,
-};
+use wgpu::rwh::{HasWindowHandle, RawWindowHandle};
 use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{
     DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute,
@@ -38,6 +39,7 @@ struct Listener {
     wake: Wake,
     foreground: HWND,
     watched: [HWND; 5],
+    closing: bool,
 }
 
 // Out-of-context WinEvents and both subclasses run on the installing UI thread.
@@ -111,6 +113,16 @@ unsafe extern "system" fn window_proc(
         notify(|_| true);
     } else if taskbar_created == 0 {
         match message {
+            WM_CLOSE => {
+                // Defer child destruction until the event loop has released the swap chain.
+                LISTENER.with_borrow_mut(|slot| {
+                    if let Some(listener) = slot {
+                        listener.closing = true;
+                    }
+                });
+                notify(|_| true);
+                return 0;
+            }
             WM_NCHITTEST => return HTTRANSPARENT as LRESULT,
             WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
             WM_ERASEBKGND => return 1,
@@ -357,10 +369,12 @@ unsafe fn foreground_event(hwnd: HWND, target: Rect) -> DesktopEvent {
     {
         return DesktopEvent::idle();
     }
-    DesktopEvent::Foreground {
-        covers_target: window_frame(hwnd).is_some_and(|frame| frame.covers(target)),
-        app_id: process_path(owner),
-    }
+    DesktopEvent::foreground(target, window_frame(hwnd), process_path(owner))
+}
+
+struct Composition {
+    _target: IDCompositionTarget,
+    device: IDCompositionDevice,
 }
 
 pub(super) struct Native {
@@ -369,6 +383,7 @@ pub(super) struct Native {
     layer: ShellLayer,
     monitor: Monitor,
     hooks: Vec<HWINEVENTHOOK>,
+    composition: Option<Composition>,
     shown: bool,
 }
 
@@ -433,6 +448,7 @@ impl Native {
                 layer,
                 monitor,
                 hooks: Vec::new(),
+                composition: None,
                 shown: false,
             };
             let layer = &native.layer;
@@ -440,6 +456,7 @@ impl Native {
                 wake,
                 foreground: null_mut(),
                 watched: [layer.root, layer.host, layer.icons, layer.worker, child],
+                closing: false,
             }));
             let taskbar = RegisterWindowMessageW(w!("TaskbarCreated"));
             if taskbar == 0
@@ -507,10 +524,11 @@ impl Native {
         let mut client = RECT::default();
         let monitor = &self.monitor;
         let layer = &self.layer;
-        self.owns_child()
+        !LISTENER.with_borrow(|slot| slot.as_ref().is_none_or(|listener| listener.closing))
+            && self.owns_child()
             && layer.valid()
-            && (!layer.nested() || GetWindow(self.child, GW_HWNDPREV) == layer.icons)
             && (!self.shown || IsWindowVisible(self.child) != 0)
+            && (!layer.nested() || GetWindow(self.child, GW_HWNDPREV) == layer.icons)
             && Monitor::read(monitor.handle, Some(self.target()))
                 .is_some_and(|current| current.frame == monitor.frame && current.dpi == monitor.dpi)
             && GetDpiForWindow(self.child) == monitor.dpi
@@ -524,15 +542,27 @@ impl Native {
             ) == monitor.frame
     }
 
-    pub(super) fn handles(&self) -> AppResult<(RawDisplayHandle, RawWindowHandle)> {
-        if !unsafe { self.owns_child() } {
-            return Err("wallpaper window was destroyed".into());
+    pub(super) fn surface(
+        &mut self,
+        instance: &wgpu::Instance,
+    ) -> AppResult<wgpu::Surface<'static>> {
+        // Explorer can destroy its children at any time. wgpu retains a COM reference
+        // to this visual, so even forced destruction cannot invalidate the GPU target.
+        unsafe {
+            let device: IDCompositionDevice = DCompositionCreateDevice2(None)?;
+            let target =
+                device.CreateTargetForHwnd(::windows::Win32::Foundation::HWND(self.child), true)?;
+            let visual = device.CreateVisual()?;
+            target.SetRoot(&visual)?;
+            let surface = instance.create_surface_unsafe(
+                wgpu::SurfaceTargetUnsafe::CompositionVisual(visual.as_raw()),
+            )?;
+            self.composition = Some(Composition {
+                _target: target,
+                device,
+            });
+            Ok(surface)
         }
-        let hwnd = NonZeroIsize::new(self.child as isize).ok_or("invalid HWND")?;
-        Ok((
-            RawDisplayHandle::Windows(WindowsDisplayHandle::new()),
-            RawWindowHandle::Win32(Win32WindowHandle::new(hwnd)),
-        ))
     }
 
     pub(super) fn size(&self) -> [u32; 2] {
@@ -558,13 +588,15 @@ impl Native {
     }
 
     pub(super) fn show(&mut self) -> AppResult<()> {
-        if self.shown {
-            return Ok(());
-        }
         unsafe {
             if !self.valid() {
                 return Err("wallpaper target changed before first frame".into());
             }
+            self.composition
+                .as_ref()
+                .ok_or("missing desktop visual")?
+                .device
+                .Commit()?;
             if SetWindowPos(
                 self.child,
                 null_mut(),
@@ -589,6 +621,7 @@ impl Native {
 impl Drop for Native {
     fn drop(&mut self) {
         LISTENER.take();
+        self.composition.take();
         unsafe {
             for hook in self.hooks.drain(..) {
                 UnhookWinEvent(hook);
@@ -607,6 +640,23 @@ impl Drop for Native {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_child_close_requests_detach_before_window_destruction() {
+        let requested = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let wake = requested.clone();
+        LISTENER.replace(Some(Listener {
+            wake: std::sync::Arc::new(move || {
+                wake.store(true, std::sync::atomic::Ordering::Relaxed)
+            }),
+            foreground: null_mut(),
+            watched: [null_mut(); 5],
+            closing: false,
+        }));
+        assert_eq!(unsafe { window_proc(null_mut(), WM_CLOSE, 0, 0, 1, 0) }, 0);
+        assert!(LISTENER.take().unwrap().closing);
+        assert!(requested.load(std::sync::atomic::Ordering::Relaxed));
+    }
 
     #[test]
     fn monitor_selection_tracks_the_initial_device_after_primary_changes() {

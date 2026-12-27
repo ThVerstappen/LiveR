@@ -106,6 +106,9 @@ impl Session {
         match result {
             Ok(()) => {
                 self.next_frame = Instant::now();
+                if self.desktop.pause().paused() {
+                    self.failures = 0;
+                }
                 self.first_frame = true;
                 self.status();
             }
@@ -242,9 +245,11 @@ impl ApplicationHandler for App {
         };
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
-            WindowEvent::KeyboardInput { event, .. }
-                if event.state == ElementState::Pressed && !event.repeat =>
-            {
+            WindowEvent::KeyboardInput {
+                event,
+                is_synthetic: false,
+                ..
+            } if event.state == ElementState::Pressed && !event.repeat => {
                 match shortcut(&event.logical_key, event.physical_key) {
                     Some(KeyCode::Escape) => event_loop.exit(),
                     Some(KeyCode::Space) => {

@@ -61,6 +61,7 @@ pub(super) struct Native {
     recheck: Arc<Recheck>,
     observers: Vec<(Retained<NSNotificationCenter>, Retained<NSObject>)>,
     warned: bool,
+    pub(super) next_check: Option<Instant>,
 }
 
 impl Native {
@@ -125,6 +126,7 @@ impl Native {
             }),
             observers: Vec::new(),
             warned: false,
+            next_check: None,
         };
         native.subscribe();
         Ok(native)
@@ -147,6 +149,7 @@ impl Native {
     }
 
     pub(super) fn refresh(&mut self) -> AppResult<DesktopEvent> {
+        self.next_check = None;
         let mtm = MainThreadMarker::new().ok_or("AppKit requires the main thread")?;
         let Some(screen) = screen_for(mtm, self.display) else {
             return Ok(DesktopEvent::TargetLost);
@@ -179,6 +182,10 @@ impl Native {
         let coverage = (pid > 0)
             .then(|| covers_display(pid, rect(bounds)))
             .flatten();
+        // A not-yet-mapped wallpaper receives no occlusion events on in-app resizes.
+        if coverage == Some(true) && !self.window.isVisible() {
+            self.next_check = Some(Instant::now() + Duration::from_millis(750));
+        }
         if (coverage.is_none() || app_id.is_none()) && !self.warned {
             eprintln!(
                 "macOS foreground metadata incomplete. Automatic pause may miss apps. Manual pause remains available."

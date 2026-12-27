@@ -399,14 +399,18 @@ fn pump(
         } else {
             drop(guard);
         }
-        if ipc_ready {
-            read_frame(events, None)?;
+        if ipc_ready && needs_snapshot(&read_frame(events, None)?) {
             wake();
         }
         if state.logical.is_some() {
             return Ok(true);
         }
     }
+}
+
+fn needs_snapshot(payload: &[u8]) -> bool {
+    // A game may update its FPS in the title every frame without changing focus or size.
+    !serde_json::from_slice::<Value>(payload).is_ok_and(|event| event["change"] == "title")
 }
 
 fn read_frame(stream: &mut UnixStream, response: Option<u32>) -> AppResult<Vec<u8>> {
@@ -518,6 +522,16 @@ mod tests {
 
     const MONITOR: &str = "DP-2";
     const TARGET: Rect = Rect::new(-1280., 0., 1280., 720.);
+
+    #[test]
+    fn title_events_do_not_rescan_the_tree_while_a_game_is_paused() {
+        assert!(!needs_snapshot(
+            br#"{"change":"title","container":{"id":123}}"#
+        ));
+        assert!(needs_snapshot(br#"{"change":"focus"}"#));
+        assert!(needs_snapshot(br#"{"change":"fullscreen_mode"}"#));
+        assert!(needs_snapshot(br#"{"change":"unspecified"}"#));
+    }
 
     fn event(view: Value) -> DesktopEvent {
         let tree = json!({"type":"root","nodes":[{"type":"output","name":MONITOR,"nodes":[
