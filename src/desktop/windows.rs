@@ -400,11 +400,13 @@ impl Native {
                 });
             }
             let frame = window_frame(foreground).ok_or_else(|| win_error("window frame"))?;
+            let mut foreground_pid = 0u32;
+            let mut control_pid = 0u32;
+            GetWindowThreadProcessId(foreground, &mut foreground_pid);
+            GetWindowThreadProcessId(self.hwnd, &mut control_pid);
             Ok(DesktopEvent::Foreground {
                 covers_target: frame.covers(self.target_rect),
-                app_id: if GetWindowThreadProcessId(foreground, null_mut())
-                    == GetWindowThreadProcessId(self.hwnd, null_mut())
-                {
+                app_id: if foreground_pid == control_pid {
                     None
                 } else {
                     process_name(foreground)
