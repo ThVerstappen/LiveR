@@ -744,7 +744,17 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 name = "liver"
 version = "0.1.0"
 dependencies = [
+ "block2",
+ "dispatch",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "rustix 1.1.7",
+ "smithay-client-toolkit",
+ "wayland-backend",
+ "wayland-client",
  "wgpu",
+ "windows-sys 0.61.2",
  "winit",
 ]
 

@@ -1,12 +1,8 @@
 use std::error::Error;
-use std::future::Future;
-use std::pin::pin;
 use std::sync::Arc;
-use std::task::{Context, Poll, Wake, Waker};
-use std::thread;
 use std::time::{Duration, Instant};
 
-use liver::{Pause, Renderer};
+use liver::desktop::{Desktop as DesktopTarget, DesktopEvent};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, WindowEvent};
@@ -15,12 +11,14 @@ use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowId};
 
 const FRAME_INTERVAL: Duration = Duration::from_nanos(1_000_000_000_u64.div_ceil(30));
+const RETRY_INTERVAL: Duration = Duration::from_secs(1);
 
 struct Desktop {
-    renderer: Renderer<'static>,
+    target: DesktopTarget,
+    instance: wgpu::Instance,
     window: Arc<Window>,
-    pause: Pause,
     next_frame: Instant,
+    next_attach: Instant,
 }
 
 impl Desktop {
@@ -33,19 +31,26 @@ impl Desktop {
             )?,
         );
         let instance = wgpu::Instance::default();
-        let surface = instance.create_surface(window.clone())?;
-        let renderer = block_on(Renderer::new(&instance, surface))?;
+        let mut target = DesktopTarget::new(Arc::clone(&window), None);
+        target.attach(&instance)?;
+        target.refresh()?;
         Ok(Self {
-            renderer,
+            target,
+            instance,
             window,
-            pause: Pause {
-                manual: false,
-                fullscreen: false,
-                listed_game: false,
-                target_lost: false,
-            },
             next_frame: Instant::now(),
+            next_attach: Instant::now(),
         })
+    }
+
+    fn refresh(&mut self) {
+        let Ok(event) = self.target.refresh() else {
+            return;
+        };
+        if event == DesktopEvent::TargetLost && Instant::now() >= self.next_attach {
+            self.next_attach = Instant::now() + RETRY_INTERVAL;
+            let _ = self.target.attach(&self.instance);
+        }
     }
 }
 
@@ -78,26 +83,32 @@ impl ApplicationHandler for App {
         };
 
         match event {
-            WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::CloseRequested => {
+                desktop.target.detach();
+                event_loop.exit();
+            }
             WindowEvent::KeyboardInput { event, .. }
                 if event.state == ElementState::Pressed && !event.repeat =>
             {
                 match event.logical_key {
                     Key::Named(NamedKey::Space) => {
-                        desktop.pause.manual = !desktop.pause.manual;
-                        desktop.renderer.set_paused(desktop.pause.paused());
+                        let paused = !desktop.target.pause().manual;
+                        desktop.target.set_manual_pause(paused);
                     }
-                    Key::Named(NamedKey::Escape) => event_loop.exit(),
+                    Key::Named(NamedKey::Escape) => {
+                        desktop.target.detach();
+                        event_loop.exit();
+                    }
                     _ => {}
                 }
             }
-            WindowEvent::RedrawRequested if !desktop.pause.paused() => {
+            WindowEvent::RedrawRequested => {
+                desktop.refresh();
                 let now = Instant::now();
-                if now >= desktop.next_frame {
+                if !desktop.target.pause().paused() && now >= desktop.next_frame {
                     desktop.next_frame = now + FRAME_INTERVAL;
-                    let size = desktop.window.inner_size();
-                    if let Err(error) = desktop.renderer.render([size.width, size.height]) {
-                        self.error = Some(error.into());
+                    if let Err(error) = desktop.target.render() {
+                        self.error = Some(error);
                         event_loop.exit();
                     }
                 }
@@ -109,14 +120,9 @@ impl ApplicationHandler for App {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         event_loop.set_control_flow(ControlFlow::Wait);
         let Some(desktop) = &self.desktop else { return };
-        if desktop.pause.paused() || desktop.window.is_minimized() == Some(true) {
+        if desktop.target.pause().paused() {
             return;
         }
-        let size = desktop.window.inner_size();
-        if size.width == 0 || size.height == 0 {
-            return;
-        }
-
         if Instant::now() >= desktop.next_frame {
             desktop.window.request_redraw();
         } else {
@@ -129,24 +135,4 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut app = App::default();
     EventLoop::new()?.run_app(&mut app)?;
     app.error.map_or(Ok(()), Err)
-}
-
-fn block_on<T>(future: impl Future<Output = T>) -> T {
-    struct ThreadWake(thread::Thread);
-
-    impl Wake for ThreadWake {
-        fn wake(self: Arc<Self>) {
-            self.0.unpark();
-        }
-    }
-
-    let mut future = pin!(future);
-    let waker = Waker::from(Arc::new(ThreadWake(thread::current())));
-    let mut context = Context::from_waker(&waker);
-    loop {
-        match future.as_mut().poll(&mut context) {
-            Poll::Ready(output) => return output,
-            Poll::Pending => thread::park(),
-        }
-    }
 }

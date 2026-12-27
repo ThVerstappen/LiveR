@@ -5,6 +5,30 @@ edition = "2024"
 
 [dependencies]
 wgpu = "28.0.0"
+winit = "0.30.13"
 
-[dev-dependencies]
-winit = "0.30.12"
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.5.1"
+dispatch = "0.2.0"
+objc2 = "0.5.3"
+objc2-app-kit = { version = "0.2.2", features = ["NSApplication", "NSGraphics", "NSResponder", "NSRunningApplication", "NSScreen", "NSView", "NSWindow", "NSWorkspace"] }
+objc2-foundation = { version = "0.2.2", features = ["NSArray", "NSDictionary", "NSGeometry", "NSNotification", "NSOperation", "NSObject", "NSString", "NSThread", "NSValue", "block2"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1.1.7", features = ["event"] }
+smithay-client-toolkit = { version = "0.19.2", default-features = false }
+wayland-backend = { version = "0.3.17", features = ["client_system", "dlopen"] }
+wayland-client = "0.31.15"
