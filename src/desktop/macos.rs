@@ -46,7 +46,6 @@ pub(super) struct Native {
     target: String,
     wake: Wake,
     observers: Vec<Retained<NSObject>>,
-    automatic: bool,
 }
 
 impl Native {
@@ -100,8 +99,6 @@ impl Native {
                     | NSWindowCollectionBehavior::IgnoresCycle,
             );
         }
-        unsafe { window.orderBack(None) };
-
         let mut native = Self {
             window,
             view,
@@ -109,7 +106,6 @@ impl Native {
             target: target.map_or(target_name, str::to_owned),
             wake,
             observers: Vec::new(),
-            automatic: target.is_none(),
         };
         native.subscribe();
         Ok(native)
@@ -178,9 +174,7 @@ impl Native {
     }
 
     pub(super) fn show(&mut self) -> AppResult<()> {
-        if !self.automatic {
-            unsafe { self.window.orderBack(None) };
-        }
+        unsafe { self.window.orderBack(None) };
         Ok(())
     }
 
