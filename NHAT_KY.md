@@ -23,3 +23,9 @@
 - Đã hoàn thành [kế hoạch 5 mốc](docs/superpowers/plans/2026-12-27-liver.md), [đặc tả](docs/superpowers/specs/2026-12-27-liver.md), ba phụ lục hệ điều hành và [bộ bài đo](docs/superpowers/specs/2026-12-27-liver-qa.md). Dự toán 8–12 tuần cho một người có kinh nghiệm và đủ máy thử.
 - Đã kiểm tra liên kết nội bộ của sáu tài liệu, 13 mã nghiệm thu và sự nhất quán của ngưỡng hiệu năng. Đã bổ sung phép đo GPU và tình huống mất tệp.
 - Tiến độ lập kế hoạch đã hoàn thành. Không còn hạng mục tài liệu đang làm. Việc viết mã, thử trên phần cứng và tạo bộ cài thuộc giai đoạn triển khai tiếp theo. Các con số hiện là mục tiêu đề xuất.
+
+## 2026-12-27 21:17 +07:00 — Hoàn thành API tạm dừng và cắt ảnh của M1
+
+- Đã tạo thư viện Rust `liver`, khóa phiên bản `wgpu` và `winit`, triển khai API tạm dừng và tính vùng cắt ảnh ở giữa.
+- Trên Windows, kiểm tra định dạng, hai bài kiểm thử policy và Clippy đều trả mã thành công. Clippy cảnh báo `wgpu` và `winit` chưa có chỗ dùng trong mã nguồn.
+- Phần policy đã hoàn thành. Phần cửa sổ và dựng cảnh M1 còn lại. Các kiểm tra trên macOS và Linux đang chờ môi trường tương ứng.
