@@ -69,6 +69,23 @@ impl DesktopEvent {
     pub const fn idle() -> Self {
         Self::TargetReady
     }
+
+    pub fn pauses_for(&self, listed_games: &[String]) -> bool {
+        match self {
+            Self::Foreground {
+                covers_target,
+                app_id,
+            } => {
+                *covers_target
+                    || app_id.as_deref().is_some_and(|id| {
+                        listed_games
+                            .iter()
+                            .any(|game| game.eq_ignore_ascii_case(id))
+                    })
+            }
+            Self::TargetReady | Self::TargetLost => false,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -84,7 +101,7 @@ pub struct ForegroundWindow {
 pub fn foreground_matrix(
     target: Rect,
     foreground: Option<ForegroundWindow>,
-    listed_games: &[String],
+    _listed_games: &[String],
 ) -> DesktopEvent {
     let Some(window) = foreground else {
         return DesktopEvent::TargetReady;
@@ -92,13 +109,8 @@ pub fn foreground_matrix(
     if window.is_desktop || window.is_liver {
         return DesktopEvent::TargetReady;
     }
-    let listed = window.app_id.as_deref().is_some_and(|app_id| {
-        listed_games
-            .iter()
-            .any(|listed| listed.eq_ignore_ascii_case(app_id))
-    });
     DesktopEvent::Foreground {
-        covers_target: window.fullscreen || window.frame.covers(target) || listed,
+        covers_target: window.fullscreen || window.frame.covers(target),
         app_id: window.app_id,
     }
 }
@@ -162,6 +174,7 @@ impl Desktop {
         if let Some(renderer) = self.renderer.as_mut() {
             renderer.set_paused(self.pause.paused());
         }
+        self.refresh()?;
         Ok(())
     }
 
@@ -218,6 +231,12 @@ impl Desktop {
 
     pub fn pause(&self) -> &Pause {
         &self.pause
+    }
+}
+
+impl Drop for Desktop {
+    fn drop(&mut self) {
+        self.detach();
     }
 }
 

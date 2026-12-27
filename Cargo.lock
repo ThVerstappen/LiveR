@@ -745,6 +745,8 @@ name = "liver"
 version = "0.1.0"
 dependencies = [
  "block2",
+ "core-foundation 0.9.4",
+ "core-graphics",
  "dispatch",
  "objc2",
  "objc2-app-kit",

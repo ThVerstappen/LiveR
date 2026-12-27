@@ -22,9 +22,11 @@ windows-sys = { version = "0.61.2", features = [
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.5.1"
+core-foundation = "0.9.4"
+core-graphics = "0.23.2"
 dispatch = "0.2.0"
 objc2 = "0.5.3"
-objc2-app-kit = { version = "0.2.2", features = ["NSApplication", "NSGraphics", "NSResponder", "NSRunningApplication", "NSScreen", "NSView", "NSWindow", "NSWorkspace"] }
+objc2-app-kit = { version = "0.2.2", features = ["NSApplication", "NSGraphics", "NSResponder", "NSRunningApplication", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "libc"] }
 objc2-foundation = { version = "0.2.2", features = ["NSArray", "NSDictionary", "NSGeometry", "NSNotification", "NSOperation", "NSObject", "NSString", "NSThread", "NSValue", "block2"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]

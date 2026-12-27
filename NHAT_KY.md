@@ -42,3 +42,17 @@
 - Đã hợp nhất và rà soát toàn bộ M1 trên nhánh `liver-m1`. `cargo fmt --check`, `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, bản dựng release của example và kiểm tra khoảng trắng đều đạt trên Windows 11 x64.
 - M1 được đánh dấu hoàn thành cho nguyên mẫu Windows. Đã ghi rõ các giới hạn còn lại gồm chưa thử macOS/Linux, backend GPU khác, nhiều màn hình và một lần tự động hóa release kết thúc với `0xc0000409` chưa tái hiện.
 - Đang làm: không còn mã M1 chưa kiểm tra. Còn lại: tích hợp desktop M2 và đo/phát nội dung ở các mốc sau.
+
+## 2026-12-27 21:57:16 +07:00 — Triển khai M2 và kiểm thử Windows
+
+- Đã thêm hợp đồng desktop chung, ma trận nhận diện foreground, vòng đời Desktop::attach/detach, cập nhật bản thử dùng surface nền tảng và ba mô-đun Windows, macOS, Sway.
+- Windows đã thử bản release trên máy hiện tại. Tiến trình còn sống sau ba lần dừng và khởi động lại Explorer. Kiểm thử tự động, format và Clippy đạt.
+- Đã biên dịch chéo và chạy Clippy cho arch64-apple-darwin và x86_64-unknown-linux-gnu. Chưa có máy Mac hoặc Sway thật, nên chưa đánh dấu nghiệm thu phần cứng. Linux đang fail-closed ở chế độ xem trước vì chưa có runtime layer-shell/IPC.
+- Đang làm: rà soát cuối, ghi bằng chứng và commit M2. Còn lại: thử native trên Mac/Linux khi có máy, kiểm tra DPI/GPU thực tế trên Windows.
+
+## 2026-12-27 22:07:35 +07:00 — Rà soát và gia cố M2
+
+- Đã sửa thứ tự hủy Desktop, khôi phục hình học cửa sổ Win32 khi attach lỗi, cập nhật vùng màn hình khi DPI/độ phân giải thay đổi, bỏ qua taskbar và thêm cờ SWP_FRAMECHANGED.
+- Đã thêm tín hiệu đổi ứng dụng trên macOS, loại trừ tiến trình LiveR, dùng danh sách cửa sổ Core Graphics để nhận diện cửa sổ phủ màn hình, sửa gốc cục bộ của NSView và hạ lớp nền xuống đúng mức desktop.
+- Đã chạy lại format, Clippy và test trên Windows. Kiểm tra chéo Apple silicon và Linux amd64 đều biên dịch và Clippy đạt. Cảnh báo tương thích tương lai còn lại đến từ crate lock phụ thuộc objc2.
+- Đang làm: commit gia cố và review cuối. Còn lại: nghiệm thu hình ảnh trên máy Mac/Linux thật và đóng nhãn Linux thử nghiệm.

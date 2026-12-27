@@ -8,6 +8,14 @@
 use std::ffi::c_void;
 use std::ptr::NonNull;
 
+use core_foundation::base::{CFType, TCFType};
+use core_foundation::dictionary::CFDictionary;
+use core_foundation::number::CFNumber;
+use core_foundation::string::CFString;
+use core_graphics::window::{
+    copy_window_info, kCGNullWindowID, kCGWindowBounds, kCGWindowListOptionOnScreenOnly,
+    kCGWindowOwnerPID,
+};
 use objc2::rc::Retained;
 use objc2_app_kit::{
     NSBackingStoreType, NSRunningApplication, NSScreen, NSView, NSWindow,
@@ -84,7 +92,7 @@ impl Native {
         // Graphics supplies the level rather than relying on a hard-coded SDK
         // value.
         let desktop_level = unsafe { CGWindowLevelForKey(2) };
-        window.setLevel((desktop_level + 1) as isize);
+        window.setLevel(desktop_level as isize);
         unsafe {
             window.setCollectionBehavior(
                 NSWindowCollectionBehavior::CanJoinAllSpaces
@@ -149,15 +157,20 @@ impl Native {
             .as_ref()
             .and_then(|app| unsafe { app.bundleIdentifier() });
         let app_id = app_id.map(|id| id.to_string());
-        // Window bounds are unavailable without a Core Graphics window-list
-        // snapshot. Fail closed here and leave listed-game matching to policy.
+        let target_size = frame.size;
+        let covers_target = app
+            .as_ref()
+            .map(|app| unsafe { app.processIdentifier() })
+            .is_some_and(|pid| {
+                window_list_covers_target(pid, target_size.width, target_size.height)
+            });
         let is_desktop_owner = app_is_self
             || app_id
                 .as_deref()
                 .is_some_and(|id| id == "com.apple.finder" || id == "com.apple.dock");
         Ok(match app_id {
             Some(app_id) if !is_desktop_owner => DesktopEvent::Foreground {
-                covers_target: false,
+                covers_target,
                 app_id: Some(app_id),
             },
             _ => DesktopEvent::idle(),
@@ -178,6 +191,7 @@ impl Native {
         let names = unsafe {
             [
                 Some(objc2_app_kit::NSWorkspaceActiveSpaceDidChangeNotification),
+                Some(objc2_app_kit::NSWorkspaceDidActivateApplicationNotification),
                 Some(objc2_app_kit::NSApplicationDidChangeScreenParametersNotification),
                 Some(objc2_app_kit::NSWindowDidChangeOcclusionStateNotification),
             ]
@@ -196,6 +210,48 @@ impl Native {
             self.observers.push(observer);
         }
     }
+}
+
+fn window_list_covers_target(pid: i32, width: f64, height: f64) -> bool {
+    let Some(windows) = copy_window_info(kCGWindowListOptionOnScreenOnly, kCGNullWindowID) else {
+        return false;
+    };
+    let owner_key = unsafe { kCGWindowOwnerPID as *const c_void };
+    let bounds_key = unsafe { kCGWindowBounds as *const c_void };
+    let x_key = CFString::from_static_string("Width");
+    let y_key = CFString::from_static_string("Height");
+
+    windows.iter().any(|raw| {
+        let dictionary: CFDictionary = unsafe { TCFType::wrap_under_get_rule(*raw as _) };
+        let owner = dictionary
+            .find(owner_key)
+            .and_then(|value| {
+                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
+            })
+            .and_then(|value| value.to_i32());
+        if owner != Some(pid) {
+            return false;
+        }
+        let Some(bounds) = dictionary.find(bounds_key).and_then(|value| unsafe {
+            CFType::wrap_under_get_rule(*value as _).downcast::<CFDictionary>()
+        }) else {
+            return false;
+        };
+        let window_width = bounds
+            .find(x_key.as_CFTypeRef())
+            .and_then(|value| {
+                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
+            })
+            .and_then(|value| value.to_f64());
+        let window_height = bounds
+            .find(y_key.as_CFTypeRef())
+            .and_then(|value| {
+                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
+            })
+            .and_then(|value| value.to_f64());
+        window_width.is_some_and(|value| value >= width)
+            && window_height.is_some_and(|value| value >= height)
+    })
 }
 
 impl Drop for Native {

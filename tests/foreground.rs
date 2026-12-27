@@ -58,12 +58,13 @@ fn listed_game_pauses_even_when_windowed() {
         &["game.exe".into()],
     );
     assert!(matches!(
-        event,
+        &event,
         DesktopEvent::Foreground {
-            covers_target: true,
+            covers_target: false,
             ..
         }
     ));
+    assert!(event.pauses_for(&["game.exe".into()]));
 }
 
 #[test]

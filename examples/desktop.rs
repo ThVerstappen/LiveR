@@ -32,6 +32,7 @@ impl Desktop {
         );
         let instance = wgpu::Instance::default();
         let mut target = DesktopTarget::new(Arc::clone(&window), None);
+        target.set_games(vec!["game.exe".into(), "com.example.game".into()]);
         target.attach(&instance)?;
         target.refresh()?;
         Ok(Self {
@@ -120,13 +121,18 @@ impl ApplicationHandler for App {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         event_loop.set_control_flow(ControlFlow::Wait);
         let Some(desktop) = &self.desktop else { return };
-        if desktop.target.pause().paused() {
+        if desktop.target.pause().paused() && !desktop.target.pause().target_lost {
             return;
         }
-        if Instant::now() >= desktop.next_frame {
+        let next = if desktop.target.pause().target_lost {
+            desktop.next_attach
+        } else {
+            desktop.next_frame
+        };
+        if Instant::now() >= next {
             desktop.window.request_redraw();
         } else {
-            event_loop.set_control_flow(ControlFlow::WaitUntil(desktop.next_frame));
+            event_loop.set_control_flow(ControlFlow::WaitUntil(next));
         }
     }
 }
