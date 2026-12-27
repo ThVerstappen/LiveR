@@ -1,51 +1,66 @@
-#![cfg(target_os = "macos")]
+//! AppKit objects stay on the event-loop thread. Notifications only wake the loop.
 
-//! AppKit desktop integration.
-//!
-//! All entry points in this file are called by the event-loop thread.  The only
-//! work performed by the notification blocks is waking that event loop.
-
-use std::ffi::c_void;
 use std::ptr::NonNull;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use core_foundation::base::{CFType, TCFType};
 use core_foundation::dictionary::CFDictionary;
 use core_foundation::number::CFNumber;
-use core_foundation::string::CFString;
+use core_foundation::string::CFStringRef;
+use core_graphics::display::CGDisplay;
+use core_graphics::geometry::CGRect;
 use core_graphics::window::{
-    copy_window_info, kCGNullWindowID, kCGWindowBounds, kCGWindowListOptionOnScreenOnly,
-    kCGWindowOwnerPID,
+    copy_window_info, kCGNullWindowID, kCGWindowAlpha, kCGWindowBounds, kCGWindowLayer,
+    kCGWindowListExcludeDesktopElements, kCGWindowListOptionOnScreenOnly, kCGWindowOwnerPID,
 };
 use objc2::rc::Retained;
+use objc2::runtime::AnyObject;
 use objc2_app_kit::{
-    NSBackingStoreType, NSRunningApplication, NSScreen, NSView, NSWindow,
-    NSWindowCollectionBehavior, NSWindowStyleMask, NSWorkspace,
+    NSBackingStoreType, NSScreen, NSView, NSWindow, NSWindowCollectionBehavior, NSWindowStyleMask,
+    NSWorkspace,
 };
 use objc2_foundation::{
-    MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, NSPoint, NSRect,
-    is_main_thread,
+    MainThreadMarker, NSNotificationCenter, NSNumber, NSObject, NSOperationQueue, NSPoint, NSRect,
+    ns_string,
 };
 use wgpu::rwh::{
     AppKitDisplayHandle, AppKitWindowHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
 };
 
-use super::{DesktopEvent, Wake};
+use super::{DesktopEvent, Rect, Wake};
 use crate::AppResult;
+
+// CGWindowLevel.h defines these keys, not the window levels themselves.
+const DESKTOP_KEY: i32 = 2;
+const DESKTOP_ICON_KEY: i32 = 18;
 
 #[link(name = "CoreGraphics", kind = "framework")]
 unsafe extern "C" {
     fn CGWindowLevelForKey(key: i32) -> i32;
 }
 
-/// The AppKit window and view must stay alive for as long as wgpu may use the
-/// raw view pointer.  This type is therefore deliberately main-thread-only.
+fn wallpaper_level(desktop: i32, icons: i32) -> Option<i32> {
+    desktop.checked_add(1).filter(|&level| level < icons)
+}
+
+fn current_level() -> AppResult<isize> {
+    let desktop = unsafe { CGWindowLevelForKey(DESKTOP_KEY) };
+    let icons = unsafe { CGWindowLevelForKey(DESKTOP_ICON_KEY) };
+    wallpaper_level(desktop, icons)
+        .map(|level| level as isize)
+        .ok_or_else(|| "no safe window level below desktop icons".into())
+}
+
 pub(super) struct Native {
     window: Retained<NSWindow>,
     view: Retained<NSView>,
-    screen: Retained<NSScreen>,
+    display: CGDisplay,
     target: String,
-    wake: Wake,
-    observers: Vec<Retained<NSObject>>,
+    size: [u32; 2],
+    recheck: Arc<Recheck>,
+    observers: Vec<(Retained<NSNotificationCenter>, Retained<NSObject>)>,
+    warned: bool,
 }
 
 impl Native {
@@ -54,24 +69,23 @@ impl Native {
         wake: Wake,
         target: Option<&str>,
     ) -> AppResult<Self> {
-        if !is_main_thread() {
-            return Err("AppKit integration must be attached on the main thread".into());
+        let mtm = MainThreadMarker::new().ok_or("AppKit requires the main thread")?;
+        if !matches!(
+            control.window_handle()?.as_raw(),
+            RawWindowHandle::AppKit(_)
+        ) {
+            return Err("macOS desktop integration requires an AppKit control window".into());
         }
 
-        // Checking this also makes an unsupported window backend fail before we
-        // create an AppKit window that the caller cannot use.
-        let handle = control
-            .window_handle()
-            .map_err(|error| format!("cannot read AppKit control handle: {error:?}"))?;
-        if !matches!(handle.as_raw(), RawWindowHandle::AppKit(_)) {
-            return Err("macOS desktop integration requires an AppKit window handle".into());
-        }
-
-        let mtm = MainThreadMarker::new().ok_or("AppKit main-thread marker unavailable")?;
-        let (screen, target_name) = select_screen(mtm, target)?;
+        let display = match target {
+            Some(id) => CGDisplay::new(id.parse()?),
+            None => CGDisplay::main(),
+        };
+        let screen = screen_for(mtm, display).ok_or("target display unavailable")?;
+        let level = current_level()?;
         let frame = screen.frame();
-        let content_frame = NSRect::new(NSPoint::new(0., 0.), frame.size);
-        let view = unsafe { NSView::initWithFrame(mtm.alloc(), content_frame) };
+        let content = NSRect::new(NSPoint::new(0., 0.), frame.size);
+        let view = unsafe { NSView::initWithFrame(mtm.alloc(), content) };
         view.setWantsLayer(true);
         let window = unsafe {
             NSWindow::initWithContentRect_styleMask_backing_defer(
@@ -82,245 +96,343 @@ impl Native {
                 false,
             )
         };
+        // Retained owns the window, including after close().
+        unsafe { window.setReleasedWhenClosed(false) };
         window.setContentView(Some(&view));
         window.setOpaque(true);
         window.setHasShadow(false);
         window.setIgnoresMouseEvents(true);
-        unsafe { window.setReleasedWhenClosed(false) };
-        // Keep the wallpaper between the desktop and desktop icons.  Core
-        // Graphics supplies the level rather than relying on a hard-coded SDK
-        // value.
-        let desktop_level = unsafe { CGWindowLevelForKey(2) };
-        window.setLevel(desktop_level as isize);
+        window.setLevel(level);
         unsafe {
+            window.setCanHide(false);
+            window.setExcludedFromWindowsMenu(true);
             window.setCollectionBehavior(
                 NSWindowCollectionBehavior::CanJoinAllSpaces
                     | NSWindowCollectionBehavior::Stationary
                     | NSWindowCollectionBehavior::IgnoresCycle,
             );
         }
+
         let mut native = Self {
             window,
             view,
-            screen,
-            target: target.map_or(target_name, str::to_owned),
-            wake,
+            display,
+            target: display.id.to_string(),
+            size: framebuffer(&screen),
+            recheck: Arc::new(Recheck {
+                wake,
+                deadline: Mutex::new(None),
+            }),
             observers: Vec::new(),
+            warned: false,
         };
         native.subscribe();
         Ok(native)
     }
 
-    #[allow(dead_code)]
     pub(super) fn target(&self) -> &str {
         &self.target
     }
 
     pub(super) fn handles(&self) -> AppResult<(RawDisplayHandle, RawWindowHandle)> {
-        let ptr = NonNull::new(self.view.as_ref() as *const NSView as *mut c_void)
-            .ok_or("AppKit view pointer is null")?;
+        // The controller drops the Metal surface before the retained view.
         Ok((
             RawDisplayHandle::AppKit(AppKitDisplayHandle::new()),
-            RawWindowHandle::AppKit(AppKitWindowHandle::new(ptr)),
+            RawWindowHandle::AppKit(AppKitWindowHandle::new(NonNull::from(&*self.view).cast())),
         ))
     }
 
     pub(super) fn size(&self) -> [u32; 2] {
-        let frame = self.screen.frame();
-        let scale = self.screen.backingScaleFactor();
-        [
-            pixel_size(frame.size.width, scale),
-            pixel_size(frame.size.height, scale),
-        ]
+        self.size
     }
 
     pub(super) fn refresh(&mut self) -> AppResult<DesktopEvent> {
-        let mtm = MainThreadMarker::new().ok_or("AppKit main-thread marker unavailable")?;
-        let (screen, _) = match select_screen(mtm, Some(&self.target)) {
-            Ok(value) => value,
-            Err(_) => return Ok(DesktopEvent::TargetLost),
+        let mtm = MainThreadMarker::new().ok_or("AppKit requires the main thread")?;
+        let Some(screen) = screen_for(mtm, self.display) else {
+            return Ok(DesktopEvent::TargetLost);
         };
-        self.screen = screen;
-        let frame = self.screen.frame();
-        self.window.setFrame_display(frame, false);
+        let bounds = self.display.bounds();
+        if bounds.is_empty() || unsafe { self.window.level() } != current_level()? {
+            return Ok(DesktopEvent::TargetLost);
+        }
+        if self.window.frame() != screen.frame() {
+            self.window.setFrame_display(screen.frame(), false);
+            if self.window.frame() != screen.frame() {
+                return Ok(DesktopEvent::TargetLost);
+            }
+        }
+        self.size = framebuffer(&screen);
 
-        let app = unsafe { NSWorkspace::sharedWorkspace().frontmostApplication() };
-        let current_pid = unsafe { NSRunningApplication::currentApplication().processIdentifier() };
-        let app_is_self = app
-            .as_ref()
-            .is_some_and(|app| unsafe { app.processIdentifier() == current_pid });
-        let app_id = app
-            .as_ref()
-            .and_then(|app| unsafe { app.bundleIdentifier() });
-        let app_id = app_id.map(|id| id.to_string());
-        let target_origin = frame.origin;
-        let target_size = frame.size;
-        let covers_target = app
-            .as_ref()
-            .map(|app| unsafe { app.processIdentifier() })
-            .is_some_and(|pid| {
-                window_list_covers_target(
-                    pid,
-                    target_origin.x,
-                    target_origin.y,
-                    target_size.width,
-                    target_size.height,
-                )
-            });
-        let is_desktop_owner = app_is_self
-            || app_id
-                .as_deref()
-                .is_some_and(|id| id == "com.apple.finder" || id == "com.apple.dock");
-        Ok(match app_id {
-            Some(app_id) if !is_desktop_owner => DesktopEvent::Foreground {
-                covers_target,
-                app_id: Some(app_id),
-            },
-            _ => DesktopEvent::idle(),
+        let Some(app) = (unsafe { NSWorkspace::sharedWorkspace().frontmostApplication() }) else {
+            return Ok(DesktopEvent::idle());
+        };
+        let pid = unsafe { app.processIdentifier() };
+        let app_id = unsafe { app.bundleIdentifier() }.map(|id| id.to_string());
+        if pid as u32 == std::process::id()
+            || matches!(
+                app_id.as_deref(),
+                Some("com.apple.finder" | "com.apple.dock")
+            )
+        {
+            return Ok(DesktopEvent::idle());
+        }
+        let coverage = (pid > 0)
+            .then(|| covers_display(pid, rect(bounds)))
+            .flatten();
+        if (coverage.is_none() || app_id.is_none()) && !self.warned {
+            eprintln!(
+                "macOS foreground metadata incomplete. Automatic pause may miss apps. Manual pause remains available."
+            );
+            self.warned = true;
+        }
+        Ok(DesktopEvent::Foreground {
+            covers_target: coverage.unwrap_or(false),
+            app_id,
         })
     }
 
     pub(super) fn show(&mut self) -> AppResult<()> {
+        let mtm = MainThreadMarker::new().ok_or("AppKit requires the main thread")?;
+        let screen = screen_for(mtm, self.display).ok_or("display lost before first frame")?;
+        if screen.frame() != self.window.frame()
+            || unsafe { self.window.level() } != current_level()?
+            || unsafe { self.window.canBecomeKeyWindow() || self.window.canBecomeMainWindow() }
+        {
+            return Err("unsafe wallpaper frame, level or focus before reveal".into());
+        }
+        // A borderless NSWindow cannot become key by default. Only order it.
         unsafe { self.window.orderBack(None) };
         Ok(())
     }
 
     fn subscribe(&mut self) {
         let center = unsafe { NSNotificationCenter::defaultCenter() };
+        let workspace = unsafe { NSWorkspace::sharedWorkspace().notificationCenter() };
         let queue = unsafe { NSOperationQueue::mainQueue() };
-        let wake = self.wake.clone();
-        let names = unsafe {
+        let window: &AnyObject = &self.window;
+        let notifications = unsafe {
             [
-                Some(objc2_app_kit::NSWorkspaceActiveSpaceDidChangeNotification),
-                Some(objc2_app_kit::NSWorkspaceDidActivateApplicationNotification),
-                Some(objc2_app_kit::NSApplicationDidChangeScreenParametersNotification),
-                Some(objc2_app_kit::NSWindowDidChangeOcclusionStateNotification),
+                (
+                    &workspace,
+                    objc2_app_kit::NSWorkspaceActiveSpaceDidChangeNotification,
+                    None,
+                ),
+                (
+                    &workspace,
+                    objc2_app_kit::NSWorkspaceDidActivateApplicationNotification,
+                    None,
+                ),
+                (
+                    &workspace,
+                    objc2_app_kit::NSWorkspaceDidWakeNotification,
+                    None,
+                ),
+                (
+                    &workspace,
+                    objc2_app_kit::NSWorkspaceScreensDidWakeNotification,
+                    None,
+                ),
+                (
+                    &workspace,
+                    objc2_app_kit::NSWorkspaceScreensDidSleepNotification,
+                    None,
+                ),
+                (
+                    &center,
+                    objc2_app_kit::NSApplicationDidChangeScreenParametersNotification,
+                    None,
+                ),
+                (
+                    &center,
+                    objc2_app_kit::NSWindowDidChangeOcclusionStateNotification,
+                    Some(window),
+                ),
+                (
+                    &center,
+                    objc2_app_kit::NSWindowDidChangeScreenNotification,
+                    Some(window),
+                ),
             ]
         };
-        for name in names {
-            let wake = wake.clone();
-            let callback = block2::RcBlock::new(move |_| wake());
-            let observer = unsafe {
+        let weak = Arc::downgrade(&self.recheck);
+        let callback = block2::RcBlock::new(move |_| {
+            if let Some(recheck) = weak.upgrade() {
+                recheck.notify();
+            }
+        });
+        for (center, name, object) in notifications {
+            let token = unsafe {
                 center.addObserverForName_object_queue_usingBlock(
-                    name,
-                    None,
+                    Some(name),
+                    object,
                     Some(&queue),
                     &callback,
                 )
             };
-            self.observers.push(observer);
+            self.observers.push((center.clone(), token));
         }
     }
 }
 
-fn window_list_covers_target(pid: i32, x: f64, y: f64, width: f64, height: f64) -> bool {
-    let Some(windows) = copy_window_info(kCGWindowListOptionOnScreenOnly, kCGNullWindowID) else {
-        return false;
-    };
-    let owner_key = unsafe { kCGWindowOwnerPID as *const c_void };
-    let bounds_key = unsafe { kCGWindowBounds as *const c_void };
-    let x_key = CFString::from_static_string("X");
-    let y_key = CFString::from_static_string("Y");
-    let width_key = CFString::from_static_string("Width");
-    let height_key = CFString::from_static_string("Height");
-
-    windows.iter().any(|raw| {
-        let dictionary: CFDictionary = unsafe { TCFType::wrap_under_get_rule(*raw as _) };
-        let owner = dictionary
-            .find(owner_key)
-            .and_then(|value| {
-                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
-            })
-            .and_then(|value| value.to_i32());
-        if owner != Some(pid) {
-            return false;
-        }
-        let Some(bounds) = dictionary.find(bounds_key).and_then(|value| unsafe {
-            CFType::wrap_under_get_rule(*value as _).downcast::<CFDictionary>()
-        }) else {
-            return false;
-        };
-        let window_x = bounds
-            .find(x_key.as_CFTypeRef())
-            .and_then(|value| {
-                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
-            })
-            .and_then(|value| value.to_f64());
-        let window_y = bounds
-            .find(y_key.as_CFTypeRef())
-            .and_then(|value| {
-                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
-            })
-            .and_then(|value| value.to_f64());
-        let window_width = bounds
-            .find(width_key.as_CFTypeRef())
-            .and_then(|value| {
-                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
-            })
-            .and_then(|value| value.to_f64());
-        let window_height = bounds
-            .find(height_key.as_CFTypeRef())
-            .and_then(|value| {
-                unsafe { CFType::wrap_under_get_rule(*value as _) }.downcast::<CFNumber>()
-            })
-            .and_then(|value| value.to_f64());
-        window_x.is_some_and(|value| value <= x)
-            && window_y.is_some_and(|value| value <= y)
-            && window_width.is_some_and(|value| value >= width)
-            && window_height.is_some_and(|value| value >= height)
-    })
-}
-
 impl Drop for Native {
     fn drop(&mut self) {
-        if let Some(center) = unsafe { Some(NSNotificationCenter::defaultCenter()) } {
-            for observer in self.observers.drain(..) {
-                unsafe { center.removeObserver(&observer) };
-            }
+        for (center, token) in self.observers.drain(..) {
+            unsafe { center.removeObserver(&token) };
         }
         self.window.orderOut(None);
         self.window.close();
     }
 }
 
-fn select_screen(
-    mtm: MainThreadMarker,
-    target: Option<&str>,
-) -> AppResult<(Retained<NSScreen>, String)> {
-    let screens = NSScreen::screens(mtm);
-    if screens.is_empty() {
-        return Err("macOS reported no active screens".into());
-    }
-    if let Some(target) = target {
-        if let Ok(index) = target.parse::<usize>()
-            && let Some(screen) = screens.get(index)
-        {
-            return Ok((retain_screen(screen), index.to_string()));
+// Keep at most one delayed dispatch pending, even during a burst of Space changes.
+// Blocks hold only weak references so detaching also cancels any future wake.
+struct Recheck {
+    wake: Wake,
+    deadline: Mutex<Option<Instant>>,
+}
+
+impl Recheck {
+    fn notify(self: &Arc<Self>) {
+        const SETTLE: Duration = Duration::from_millis(600);
+        (self.wake)();
+        let previous = self
+            .deadline
+            .lock()
+            .unwrap()
+            .replace(Instant::now() + SETTLE);
+        if previous.is_none() {
+            self.schedule(SETTLE);
         }
-        for index in 0..screens.len() {
-            let screen = screens.get(index).expect("screen index from NSArray");
-            let name = unsafe { screen.localizedName() }.to_string();
-            if name == target {
-                return Ok((retain_screen(screen), name));
+    }
+
+    fn schedule(self: &Arc<Self>, delay: Duration) {
+        let weak = Arc::downgrade(self);
+        dispatch::Queue::main().exec_after(delay, move || {
+            let Some(state) = weak.upgrade() else { return };
+            let mut deadline = state.deadline.lock().unwrap();
+            if let Some(wait) =
+                deadline.and_then(|time| time.checked_duration_since(Instant::now()))
+            {
+                state.schedule(wait);
+            } else {
+                *deadline = None;
+                drop(deadline);
+                (state.wake)();
             }
-        }
-        return Err(format!("target display '{target}' is unavailable").into());
+        });
     }
-    let screen = NSScreen::mainScreen(mtm).or_else(|| screens.first_retained());
-    screen
-        .map(|screen| {
-            let name = unsafe { screen.localizedName() }.to_string();
-            (screen, name)
-        })
-        .ok_or_else(|| "macOS reported no main screen".into())
 }
 
-fn retain_screen(screen: &NSScreen) -> Retained<NSScreen> {
-    // NSScreen is main-thread-only and the NSArray borrow ends at return.
-    unsafe { Retained::retain(screen as *const NSScreen as *mut NSScreen) }
-        .expect("NSScreen unexpectedly became null")
+fn screen_for(mtm: MainThreadMarker, display: CGDisplay) -> Option<Retained<NSScreen>> {
+    if display.id == 0 || !display.is_active() || display.is_asleep() {
+        return None;
+    }
+    NSScreen::screens(mtm).iter_retained().find(|screen| {
+        let description = screen.deviceDescription();
+        let Some(number) = description.get(ns_string!("NSScreenNumber")) else {
+            return false;
+        };
+        // AppKit documents NSScreenNumber as an NSNumber containing CGDirectDisplayID.
+        let number = unsafe { &*(number as *const AnyObject).cast::<NSNumber>() };
+        number.as_u32() == display.id
+    })
 }
 
-fn pixel_size(points: f64, scale: f64) -> u32 {
-    (points * scale).round().clamp(1.0, u32::MAX as f64) as u32
+fn framebuffer(screen: &NSScreen) -> [u32; 2] {
+    let size = screen.frame().size;
+    let scale = screen.backingScaleFactor();
+    [size.width, size.height].map(|points| (points * scale).round() as u32)
+}
+
+fn rect(bounds: CGRect) -> Rect {
+    Rect::new(
+        bounds.origin.x,
+        bounds.origin.y,
+        bounds.size.width,
+        bounds.size.height,
+    )
+}
+
+fn covers_display(pid: i32, target: Rect) -> Option<bool> {
+    let windows = copy_window_info(
+        kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements,
+        kCGNullWindowID,
+    )?;
+    let mut complete = true;
+    for raw in windows.iter() {
+        // CGWindowListCopyWindowInfo returns an array of CFDictionary objects.
+        let info: CFDictionary = unsafe { TCFType::wrap_under_get_rule(*raw as _) };
+        match window_covers(&info, pid, target) {
+            Some(true) => return Some(true),
+            Some(false) => {}
+            None => complete = false,
+        }
+    }
+    complete.then_some(false)
+}
+
+fn window_covers(info: &CFDictionary, pid: i32, target: Rect) -> Option<bool> {
+    let value = |key: CFStringRef| {
+        let raw = info.find(key.cast::<std::ffi::c_void>())?;
+        Some(unsafe { CFType::wrap_under_get_rule(*raw) })
+    };
+    let number = |key| value(key)?.downcast_into::<CFNumber>();
+    if number(unsafe { kCGWindowOwnerPID })?.to_i32()? != pid
+        || number(unsafe { kCGWindowLayer })?.to_i32()? != 0
+        || number(unsafe { kCGWindowAlpha })?.to_f64()? <= 0.0
+    {
+        return Some(false);
+    }
+    let bounds = value(unsafe { kCGWindowBounds })?.downcast_into::<CFDictionary>()?;
+    // CGDisplayBounds and kCGWindowBounds both use global Quartz coordinates.
+    Some(rect(CGRect::from_dict_representation(&bounds)?).covers(target))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core_foundation::string::CFString;
+
+    #[test]
+    fn wallpaper_requires_a_strict_gap() {
+        assert_eq!(wallpaper_level(-100, -80), Some(-99));
+        assert_eq!(wallpaper_level(-100, -99), None);
+        assert_eq!(wallpaper_level(0, -1), None);
+        assert_eq!(wallpaper_level(i32::MAX, i32::MAX), None);
+    }
+
+    #[test]
+    fn only_visible_foreground_app_windows_can_cover_a_display() {
+        let target = Rect::new(-1920., -200., 1920., 1080.);
+        let check = |pid: i32, layer: i32, alpha: f64, x: f64| {
+            let bounds = CFDictionary::from_CFType_pairs(&[
+                (CFString::new("X"), CFNumber::from(x)),
+                (CFString::new("Y"), CFNumber::from(target.y)),
+                (CFString::new("Width"), CFNumber::from(target.width)),
+                (CFString::new("Height"), CFNumber::from(target.height)),
+            ]);
+            let key = |raw| unsafe { CFString::wrap_under_get_rule(raw) };
+            let info = CFDictionary::from_CFType_pairs(&[
+                (
+                    key(unsafe { kCGWindowOwnerPID }),
+                    CFNumber::from(pid).into_CFType(),
+                ),
+                (
+                    key(unsafe { kCGWindowLayer }),
+                    CFNumber::from(layer).into_CFType(),
+                ),
+                (
+                    key(unsafe { kCGWindowAlpha }),
+                    CFNumber::from(alpha).into_CFType(),
+                ),
+                (key(unsafe { kCGWindowBounds }), bounds.into_CFType()),
+            ]);
+            window_covers(&info.into_untyped(), 12, target)
+        };
+        assert_eq!(check(12, 0, 1., -1920.), Some(true));
+        assert_eq!(check(13, 0, 1., -1920.), Some(false));
+        assert_eq!(check(12, 1, 1., -1920.), Some(false));
+        assert_eq!(check(12, 0, 0., -1920.), Some(false));
+        assert_eq!(check(12, 0, 1., -1921.), Some(false));
+    }
 }
