@@ -36,3 +36,9 @@
 - Đã chạy `cargo fmt --check`, `cargo test --locked` và `cargo clippy --locked --all-targets -- -D warnings` trên Windows 11 x64 với mã trả về 0. Bản release đã biên dịch và mở cửa sổ thật. Lần tự động hóa release đầu tiên kết thúc với `0xc0000409` sau Space; bản debug sau đó giữ tiến trình khi Space và thoát sạch với Esc.
 - Phạm vi kiểm tra của mốc này chỉ có Windows. Chưa kiểm tra macOS, Linux, nhiều màn hình hoặc backend GPU khác.
 - Đã hoàn thành phần render/example của M1. Còn lại là tích hợp desktop ở M2 và các phép đo hiệu năng ở M3–M5.
+
+## 2026-12-27 21:35 +07:00 — Hoàn tất nghiệm thu M1
+
+- Đã hợp nhất và rà soát toàn bộ M1 trên nhánh `liver-m1`. `cargo fmt --check`, `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, bản dựng release của example và kiểm tra khoảng trắng đều đạt trên Windows 11 x64.
+- M1 được đánh dấu hoàn thành cho nguyên mẫu Windows. Đã ghi rõ các giới hạn còn lại gồm chưa thử macOS/Linux, backend GPU khác, nhiều màn hình và một lần tự động hóa release kết thúc với `0xc0000409` chưa tái hiện.
+- Đang làm: không còn mã M1 chưa kiểm tra. Còn lại: tích hợp desktop M2 và đo/phát nội dung ở các mốc sau.
