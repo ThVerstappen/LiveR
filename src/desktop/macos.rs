@@ -10,8 +10,8 @@ use std::ptr::NonNull;
 
 use objc2::rc::Retained;
 use objc2_app_kit::{
-    NSBackingStoreType, NSScreen, NSView, NSWindow, NSWindowCollectionBehavior, NSWindowStyleMask,
-    NSWorkspace,
+    NSBackingStoreType, NSRunningApplication, NSScreen, NSView, NSWindow,
+    NSWindowCollectionBehavior, NSWindowStyleMask, NSWorkspace,
 };
 use objc2_foundation::{
     MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, is_main_thread,
@@ -139,15 +139,19 @@ impl Native {
         self.window.setFrame_display(frame, false);
 
         let app = unsafe { NSWorkspace::sharedWorkspace().frontmostApplication() };
+        let current_pid = unsafe { NSRunningApplication::currentApplication().processIdentifier() };
+        let app_is_self = app
+            .as_ref()
+            .is_some_and(|app| unsafe { app.processIdentifier() == current_pid });
         let app_id = app
             .as_ref()
             .and_then(|app| unsafe { app.bundleIdentifier() });
         let app_id = app_id.map(|id| id.to_string());
-        // Finder and this process are desktop owners.  Any other frontmost app
+        // Finder, Dock and this process are desktop owners.  Any other frontmost app
         // is a conservative stop signal until the controller has a game list.
-        let covers_target = app_id
-            .as_deref()
-            .is_some_and(|id| id != "com.apple.finder" && id != "com.apple.dock" && !id.is_empty());
+        let covers_target = app_id.as_deref().is_some_and(|id| {
+            !app_is_self && id != "com.apple.finder" && id != "com.apple.dock" && !id.is_empty()
+        });
         Ok(match app_id {
             Some(app_id) if covers_target => DesktopEvent::Foreground {
                 covers_target,
