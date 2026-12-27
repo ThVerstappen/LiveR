@@ -13,10 +13,8 @@ use objc2_app_kit::{
     NSBackingStoreType, NSScreen, NSView, NSWindow, NSWindowCollectionBehavior, NSWindowStyleMask,
     NSWorkspace,
 };
-use objc2_foundation::{
-    MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, is_main_thread,
-};
-use raw_window_handle::{
+use objc2_foundation::{MainThreadMarker, NSNotificationCenter, NSObject, NSOperationQueue, is_main_thread};
+use wgpu::rwh::{
     AppKitDisplayHandle, AppKitWindowHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
 };
 
