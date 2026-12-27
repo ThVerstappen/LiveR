@@ -7,11 +7,25 @@ use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::keyboard::{Key, NamedKey};
+use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowId};
 
 const FRAME_INTERVAL: Duration = Duration::from_nanos(1_000_000_000_u64.div_ceil(30));
 const CONTROL_SIZE: LogicalSize<u32> = LogicalSize::new(530, 72);
+
+fn shortcut(key: &Key, physical: PhysicalKey) -> Option<KeyCode> {
+    match key {
+        Key::Named(NamedKey::Escape) => Some(KeyCode::Escape),
+        Key::Named(NamedKey::Space) => Some(KeyCode::Space),
+        Key::Character(c) if c.eq_ignore_ascii_case("p") => Some(KeyCode::KeyP),
+        Key::Character(c) if c.eq_ignore_ascii_case("r") => Some(KeyCode::KeyR),
+        Key::Unidentified(_) => match physical {
+            PhysicalKey::Code(code) => Some(code),
+            _ => None,
+        },
+        _ => None,
+    }
+}
 
 fn retry_delay(failures: u32, bounded: bool) -> Option<Duration> {
     if bounded && failures >= 6 {
@@ -161,6 +175,9 @@ impl Session {
         if self.retry_at.is_some_and(|at| at <= now) {
             self.connect();
         }
+        if self.desktop.next_check().is_some_and(|at| at <= now) {
+            self.refresh();
+        }
         let paused = self.desktop.pause().paused();
         let hidden = self.preview && self.control.is_minimized() == Some(true);
         if !paused && !hidden && Instant::now() >= self.next_frame {
@@ -182,9 +199,11 @@ impl Session {
                 Err(error) => self.lost(error),
             }
         }
-        let deadline = self
-            .retry_at
-            .or_else(|| (!self.desktop.pause().paused() && !hidden).then_some(self.next_frame));
+        let frame = (!self.desktop.pause().paused() && !hidden).then_some(self.next_frame);
+        let deadline = [self.retry_at, frame, self.desktop.next_check()]
+            .into_iter()
+            .flatten()
+            .min();
         event_loop.set_control_flow(deadline.map_or(ControlFlow::Wait, ControlFlow::WaitUntil));
     }
 }
@@ -209,10 +228,11 @@ impl ApplicationHandler for App {
         }
     }
 
-    fn user_event(&mut self, _: &ActiveEventLoop, (): ()) {
+    fn user_event(&mut self, event_loop: &ActiveEventLoop, (): ()) {
         self.pending.store(false, Ordering::Relaxed);
         if let Some(session) = &mut self.session {
             session.refresh();
+            session.tick(event_loop);
         }
     }
 
@@ -225,15 +245,18 @@ impl ApplicationHandler for App {
             WindowEvent::KeyboardInput { event, .. }
                 if event.state == ElementState::Pressed && !event.repeat =>
             {
-                match event.logical_key {
-                    Key::Named(NamedKey::Escape) => event_loop.exit(),
-                    Key::Named(NamedKey::Space) => {
+                match shortcut(&event.logical_key, event.physical_key) {
+                    Some(KeyCode::Escape) => event_loop.exit(),
+                    Some(KeyCode::Space) => {
+                        if session.desktop.pause().manual {
+                            session.refresh();
+                        }
                         session
                             .desktop
                             .set_manual_pause(!session.desktop.pause().manual);
                         session.status();
                     }
-                    Key::Character(key) if key.eq_ignore_ascii_case("p") => {
+                    Some(KeyCode::KeyP) => {
                         session.preview = !session.preview;
                         let size = if session.preview {
                             LogicalSize::new(960, 540)
@@ -244,12 +267,13 @@ impl ApplicationHandler for App {
                         session.failures = 0;
                         session.connect();
                     }
-                    Key::Character(key) if key.eq_ignore_ascii_case("r") => {
+                    Some(KeyCode::KeyR) => {
                         session.failures = 0;
                         session.connect();
                     }
                     _ => {}
                 }
+                session.tick(event_loop);
             }
             _ => {}
         }
@@ -288,6 +312,19 @@ fn main() -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn virtual_keyboard_symbols_take_priority_over_scancodes() {
+        let key = PhysicalKey::Code(KeyCode::Escape);
+        assert_eq!(
+            shortcut(&Key::Named(NamedKey::Space), key),
+            Some(KeyCode::Space)
+        );
+        assert_eq!(
+            shortcut(&Key::Character("P".into()), key),
+            Some(KeyCode::KeyP)
+        );
+    }
 
     #[test]
     fn retries_back_off_and_stop_on_windows() {

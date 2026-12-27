@@ -6,7 +6,7 @@ use std::pin::pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake as TaskWake, Waker};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use winit::window::Window;
 
@@ -163,6 +163,15 @@ impl Desktop {
         self.sync_clock();
     }
 
+    /// Some compositors do not send a notification for a borderless resize.
+    pub fn next_check(&self) -> Option<Instant> {
+        #[cfg(target_os = "linux")]
+        if !self.pause.manual && !self.pause.listed_game {
+            return self.attached.as_ref()?.native.as_ref()?.next_check;
+        }
+        None
+    }
+
     fn sync_clock(&mut self) {
         if let Some(attached) = &mut self.attached {
             attached.renderer.set_paused(self.pause.paused());
@@ -222,7 +231,7 @@ impl Desktop {
         }
     }
 
-    /// Called only after a platform notification, independently of the frame timer.
+    /// Refreshes foreground state independently of the frame timer.
     pub fn refresh(&mut self) -> AppResult<DesktopEvent> {
         let Some(attached) = &mut self.attached else {
             return Ok(DesktopEvent::TargetLost);
@@ -255,12 +264,13 @@ impl Desktop {
             .native
             .as_ref()
             .map_or_else(|| self.control.inner_size().into(), Native::size);
-        let result = attached.renderer.render(size);
-        if let Err(error) = result {
-            self.detach();
-            return Err(error.into());
-        }
-        let presented = result?;
+        let presented = match attached.renderer.render(size) {
+            Ok(presented) => presented,
+            Err(error) => {
+                self.detach();
+                return Err(error.into());
+            }
+        };
         if presented && !attached.shown {
             if let Some(native) = &mut attached.native
                 && let Err(error) = native.show()
