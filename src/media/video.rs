@@ -374,10 +374,40 @@ fn validate_format(caps: &gst::CapsRef) -> AppResult<&gst::StructureRef> {
 fn avc_config(data: &[u8]) -> AppResult<u8> {
     let config =
         AvcDecoderConfigurationRecord::try_from(data).map_err(|_| "Invalid AVC configuration")?;
-    for sps in config.sequence_parameter_sets() {
-        validate_sps(sps.map_err(|_| "Invalid AVC parameter set")?)?;
+    // h264-reader 0.10's parameter-set iterator reads the header even for an empty last entry.
+    let mut arrays = &data[6..];
+    parameter_sets(
+        &mut arrays,
+        config.num_of_sequence_parameter_sets(),
+        UnitType::SeqParameterSet,
+    )?;
+    let pps = *arrays.split_off_first().ok_or("Missing PPS count")?;
+    parameter_sets(&mut arrays, usize::from(pps), UnitType::PicParameterSet)?;
+    if config.chroma_format().is_some() {
+        let ext = arrays.split_off(..4).ok_or("Truncated AVC extension")?;
+        parameter_sets(
+            &mut arrays,
+            usize::from(ext[3]),
+            UnitType::SeqParameterSetExtension,
+        )?;
+    }
+    if !arrays.is_empty() {
+        return Err("Trailing AVC configuration data".into());
     }
     Ok(config.length_size_minus_one() + 1)
+}
+
+fn parameter_sets(data: &mut &[u8], count: usize, expected: UnitType) -> AppResult<()> {
+    for _ in 0..count {
+        let (kind, unit) = read_nal(data, 2)?;
+        if kind != expected || unit.len() < 2 {
+            return Err("Invalid AVC parameter set".into());
+        }
+        if kind == UnitType::SeqParameterSet {
+            validate_sps(unit)?;
+        }
+    }
+    Ok(())
 }
 
 fn check_packets(info: &gst::PadProbeInfo<'_>, prefix: usize) -> AppResult<()> {
@@ -392,29 +422,32 @@ fn check_packets(info: &gst::PadProbeInfo<'_>, prefix: usize) -> AppResult<()> {
 
 fn access_unit(mut data: &[u8], prefix: usize) -> AppResult<()> {
     while !data.is_empty() {
-        let (length, rest) = data
-            .split_at_checked(prefix)
-            .ok_or("Truncated AVC length")?;
-        let n = length
-            .iter()
-            .fold(0usize, |n, &byte| (n << 8) | usize::from(byte));
-        let (unit, remaining) = rest.split_at_checked(n).ok_or("Truncated AVC unit")?;
-        let header = NalHeader::new(*unit.first().ok_or("Empty AVC unit")?)
-            .map_err(|_| "Invalid AVC header")?;
-        match header.nal_unit_type() {
+        let (kind, unit) = read_nal(&mut data, prefix)?;
+        match kind {
             UnitType::SeqParameterSet => validate_sps(unit)?,
             UnitType::SubsetSeqParameterSet => return Err("Unsupported H.264 extension".into()),
             _ => {}
         }
-        data = remaining;
     }
     Ok(())
 }
 
-fn validate_sps(data: &[u8]) -> AppResult<()> {
-    if data.is_empty() {
-        return Err("Empty H.264 SPS".into());
+fn read_nal<'a>(data: &mut &'a [u8], prefix: usize) -> AppResult<(UnitType, &'a [u8])> {
+    let length = data.split_off(..prefix).ok_or("Truncated AVC length")?;
+    let n = length
+        .iter()
+        .fold(0usize, |n, &byte| (n << 8) | usize::from(byte));
+    let unit = data.split_off(..n).ok_or("Truncated AVC unit")?;
+    let header =
+        NalHeader::new(*unit.first().ok_or("Empty AVC unit")?).map_err(|_| "Invalid AVC header")?;
+    // An Annex B decoder would otherwise see an additional unit after conversion.
+    if memchr::memmem::find(unit, &[0, 0, 1]).is_some() {
+        return Err("Unescaped AVC start code".into());
     }
+    Ok((header.nal_unit_type(), unit))
+}
+
+fn validate_sps(data: &[u8]) -> AppResult<()> {
     let nal = RefNal::new(data, &[], true);
     let sps = SeqParameterSet::from_bits(nal.rbsp_bits()).map_err(|_| "Invalid H.264 SPS")?;
     if !matches!(sps.frame_mbs_flags, FrameMbsFlags::Frames)
@@ -603,11 +636,44 @@ mod tests {
         assert_eq!(avc_config(portrait).unwrap(), 4);
         assert!(avc_config(cropped).is_err());
         assert!(avc_config(&cropped[..9]).is_err());
+        // The second purported PPS is actually the 4K SPS.
+        let mut misplaced = landscape.to_vec();
+        misplaced[36] = 2;
+        misplaced.extend_from_slice(&cropped[6..41]);
+        assert!(avc_config(&misplaced).is_err());
         let mut au = vec![0, 2, 9, 16];
         au.extend_from_slice(&cropped[6..41]);
         assert!(access_unit(&au, 2).is_err());
         assert!(access_unit(&[0, 0, 0, 9, 0x67], 4).is_err());
         assert!(access_unit(&[0, 0], 2).is_err());
+    }
+
+    #[test]
+    fn rejects_empty_truncated_and_mislabeled_parameter_sets() {
+        let header = [1, 100, 0, 30, 0xff];
+        for arrays in [
+            &[0xe1, 0, 0, 0][..],
+            &[0xe1, 0, 2, 0x68, 0x80, 0],
+            &[0xe0, 1, 0, 0],
+            &[0xe0, 1, 0, 1, 0x68],
+            &[0xe0, 1, 0, 4, 0x68, 0x80],
+            &[0xe0, 0, 0xfd, 0xf8, 0xf8, 1, 0, 0],
+            &[0xe0, 0, 0xfd, 0xf8, 0xf8, 1, 0, 2, 0x67, 0x80],
+        ] {
+            assert!(
+                avc_config(&[&header, arrays].concat()).is_err(),
+                "{arrays:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_unescaped_annex_b_start_codes_in_avc_units() {
+        assert!(access_unit(&[0, 6, 0x41, 0, 0, 3, 1, 0x80], 2).is_ok());
+        assert!(access_unit(&[0, 6, 0x41, 0, 0, 1, 0x67, 0x80], 2).is_err());
+        assert!(
+            avc_config(&[1, 66, 0, 30, 0xff, 0xe0, 1, 0, 6, 0x68, 0, 0, 1, 0x67, 0x80]).is_err()
+        );
     }
 
     #[test]
