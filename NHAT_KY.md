@@ -159,3 +159,8 @@
 
 - Rà soát toàn nhánh từ d1f8da5 đến 4ad9809 được duyệt, không có lỗi Critical hoặc Important. Một ghi chú Minor được hoãn lại là desktop_presented vẫn là API công khai để dùng làm móc tích hợp và kiểm thử, trong khi luồng chạy chính chỉ gọi sau khi render_player báo đã trình khung.
 - Chưa thay đổi yêu cầu nền tảng chưa có máy thật. Giới hạn còn lại gồm macOS thật, Linux GPU vật lý, Windows game 300 giây và các bài QA hiệu năng.
+
+## 2026-12-28 18:03 +07:00 — Xác minh trước bàn giao
+
+- Chạy lại fmt, Clippy với cảnh báo thành lỗi và cargo test trên nhánh liver-m4. Kết quả Windows là 43 bài thư viện, 5 bài UI, 3 bài foreground, 7 bài session và các bộ kiểm thử còn lại đều đạt, với các bài GPU được đánh dấu bỏ qua theo yêu cầu adapter.
+- Bản làm việc sạch sau khi commit tài liệu c05bf2f. M4 đã sẵn sàng bàn giao, còn các ca phần cứng được liệt kê trong giới hạn.
