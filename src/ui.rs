@@ -100,6 +100,21 @@ impl Item<'_> {
 
 impl Manager {
     pub fn show(&mut self, ui: &mut Ui, view: &View<'_>) -> Option<Action> {
+        // egui treats a held activation key as another click, even after focus moves.
+        if !self.games_open {
+            ui.input_mut(|input| {
+                input.events.retain(|event| {
+                    !matches!(
+                        event,
+                        egui::Event::Key {
+                            key: Key::Enter | Key::Space,
+                            repeat: true,
+                            ..
+                        }
+                    )
+                });
+            });
+        }
         let bounds = ui.available_rect_before_wrap();
         let split = bounds.left() + (bounds.width() * 0.31).clamp(254.0, 358.0);
         let top = bounds.top() + 66.0;
@@ -1015,6 +1030,54 @@ mod tests {
             key(&ctx, &mut manager, &model, Key::Enter),
             Some(Action::Hide)
         );
+    }
+
+    #[test]
+    fn holding_close_does_not_reopen_the_games_dialog() {
+        for activation in [Key::Enter, Key::Space] {
+            let ctx = Context::default();
+            let mut manager = Manager::default();
+            let items = [Item {
+                source: &Source::Scene,
+                thumb: None,
+                size: None,
+                problem: None,
+            }];
+            let model = view(&items);
+            for _ in 0..6 {
+                key(&ctx, &mut manager, &model, Key::Tab);
+            }
+            let trigger = ctx.memory(|mem| mem.focused().unwrap());
+            key(&ctx, &mut manager, &model, Key::Enter);
+            assert!(manager.games_open);
+            if cfg!(windows) {
+                key(&ctx, &mut manager, &model, Key::Tab);
+            }
+            key(&ctx, &mut manager, &model, Key::Tab);
+            frame(&ctx, &mut manager, &model, held(activation, false));
+            assert!(!manager.games_open);
+            frame(&ctx, &mut manager, &model, vec![]);
+            assert_eq!(ctx.memory(|mem| mem.focused()), Some(trigger));
+            frame(&ctx, &mut manager, &model, held(activation, true));
+            assert!(
+                !manager.games_open,
+                "repeat of {activation:?} reopened games"
+            );
+            frame(
+                &ctx,
+                &mut manager,
+                &model,
+                vec![Event::Key {
+                    key: activation,
+                    physical_key: None,
+                    pressed: false,
+                    repeat: false,
+                    modifiers: Modifiers::NONE,
+                }],
+            );
+            key(&ctx, &mut manager, &model, activation);
+            assert!(manager.games_open);
+        }
     }
 
     #[test]
