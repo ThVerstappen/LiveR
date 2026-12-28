@@ -47,4 +47,5 @@ Chạy `python docs/superpowers/qa/2026-12-28-m3/verify.py` từ gốc kho mã v
 - Lượt dài Windows dùng `2ce7a42`, lượt Sway dùng `a16275f`. Nhật trình gắn mã băm với đúng phiên bản đo. Bản sau đó được kiểm thử lại riêng, không gán số đo cũ cho tệp thực thi mới.
 - Trên [Apple silicon](macos.txt), đã kiểm tra mã Rust và thư viện ARM64 với metadata GStreamer cho macOS. Chưa chạy AppKit, VideoToolbox hay Metal trên máy Mac.
 - Chưa đo Linux với VA và GPU vật lý. Trên Sway dùng đối số dòng lệnh để chọn nguồn. Không dựa vào thao tác thả tệp của winit trên Wayland.
+- Bài preview-focus trên Sway headless không quan sát được tín hiệu mất tiêu điểm khi chuyển sang Mines, nên giữ nhãn chưa nghiệm thu cho preview trên compositor này. Wallpaper mode vẫn được kiểm tra bằng IPC.
 - Các bộ giải mã phần mềm được nạp từ môi trường thử. Quyền phân phối, thử cài trên máy sạch và so sánh thời gian khung hình của game thuộc M5. Không phát hành bộ cài ở M3.
