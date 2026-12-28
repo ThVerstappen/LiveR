@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use liver::{AppResult, Desktop, DesktopEvent, Pause};
+use liver::{AppResult, Desktop, DesktopEvent, Pause, Player, Source};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, WindowEvent};
@@ -10,8 +10,27 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy}
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowId};
 
-const FRAME_INTERVAL: Duration = Duration::from_nanos(1_000_000_000_u64.div_ceil(30));
 const CONTROL_SIZE: LogicalSize<u32> = LogicalSize::new(530, 72);
+
+enum Event {
+    Desktop,
+    Sample,
+}
+
+fn source_from_args(mut args: impl Iterator<Item = std::ffi::OsString>) -> AppResult<Source> {
+    let Some(path) = args.next() else {
+        return Ok(Source::Scene);
+    };
+    if args.next().is_some() {
+        return Err("usage: desktop [local.mp4 | local.gif]".into());
+    }
+    Source::from_path(path.into())
+}
+
+fn replace_source(active: &mut Player, path: std::path::PathBuf) -> AppResult<()> {
+    *active = Player::open(&Source::from_path(path)?)?;
+    Ok(())
+}
 
 fn shortcut(key: &Key, physical: PhysicalKey) -> Option<KeyCode> {
     match key {
@@ -35,24 +54,27 @@ fn retry_delay(failures: u32, bounded: bool) -> Option<Duration> {
 }
 
 struct Session {
+    player: Player,
     desktop: Desktop,
     instance: wgpu::Instance,
     control: Arc<Window>,
     preview: bool,
     retry_at: Option<Instant>,
     failures: u32,
-    next_frame: Instant,
     start: Instant,
-    frames: u64,
+    trace: bool,
     first_frame: bool,
+    media_failed: bool,
 }
 
 impl Session {
     fn new(
         event_loop: &ActiveEventLoop,
-        proxy: EventLoopProxy<()>,
+        proxy: EventLoopProxy<Event>,
         pending: Arc<AtomicBool>,
+        source: &Source,
     ) -> AppResult<Self> {
+        let player = Player::open(source)?;
         let attributes = Window::default_attributes()
             .with_title("LiveR")
             .with_active(false)
@@ -64,15 +86,24 @@ impl Session {
             attributes.with_name("liver", "liver")
         };
         let control = Arc::new(event_loop.create_window(attributes)?);
-        let instance = wgpu::Instance::default();
+        // The Win32 composition visual needs DX12. Probing Vulkan also loads both GPU drivers.
+        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+            backends: if cfg!(windows) {
+                wgpu::Backends::DX12
+            } else {
+                wgpu::Backends::PRIMARY
+            },
+            ..Default::default()
+        });
         let games = vec![
             "game.exe".into(),
             "com.example.game".into(),
             "liver-test-game".into(),
         ];
+        let desktop_events = proxy.clone();
         let mut desktop = Desktop::new(control.clone(), games, move || {
             if !pending.swap(true, Ordering::Relaxed) {
-                let _ = proxy.send_event(());
+                let _ = desktop_events.send_event(Event::Desktop);
             }
         });
 
@@ -81,22 +112,35 @@ impl Session {
         desktop.render()?;
         desktop.detach();
         let mut session = Self {
+            player,
             desktop,
             instance,
             control,
             preview: false,
             retry_at: None,
             failures: 0,
-            next_frame: Instant::now(),
             start: Instant::now(),
-            frames: 0,
+            trace: std::env::var_os("LIVER_TRACE_FRAMES").is_some(),
             first_frame: true,
+            media_failed: false,
         };
+        session.bind_player(proxy);
         session.connect();
         Ok(session)
     }
 
+    fn bind_player(&mut self, proxy: EventLoopProxy<Event>) {
+        self.media_failed = false;
+        if let Some(decoder) = self.player.decoder() {
+            eprintln!("LiveR: decoder={decoder}");
+        }
+        self.player.set_wake(move || {
+            let _ = proxy.send_event(Event::Sample);
+        });
+    }
+
     fn connect(&mut self) {
+        self.set_paused(true);
         self.retry_at = None;
         let result = if self.preview {
             self.desktop.preview(&self.instance)
@@ -105,7 +149,6 @@ impl Session {
         };
         match result {
             Ok(()) => {
-                self.next_frame = Instant::now();
                 if self.desktop.pause().paused() {
                     self.failures = 0;
                 }
@@ -117,6 +160,7 @@ impl Session {
     }
 
     fn lost(&mut self, error: Box<dyn std::error::Error>) {
+        self.set_paused(true);
         self.desktop.detach();
         let delay = retry_delay(self.failures, cfg!(windows) || self.preview);
         self.failures = self.failures.saturating_add(1);
@@ -127,8 +171,57 @@ impl Session {
         self.status();
     }
 
+    fn media_error(&mut self, error: Box<dyn std::error::Error>) {
+        self.player.stop();
+        self.media_failed = true;
+        eprintln!("LiveR: media stopped: {error}");
+        self.control
+            .set_title(&format!("LiveR · {error} · Esc quit"));
+    }
+
+    fn set_paused(&mut self, paused: bool) {
+        if let Err(error) = self.player.set_paused(paused) {
+            self.media_error(error);
+        }
+    }
+
+    fn log(&self, state: &str) {
+        let counts = self.player.counters();
+        #[cfg(windows)]
+        if self.trace
+            && let Some(stats) = self.desktop.frame_statistics()
+        {
+            eprintln!(
+                "{:.6}s {state} frames={} decoded={} loops={} dxgi={} refresh={} sync={} qpc={}",
+                self.start.elapsed().as_secs_f64(),
+                counts.presented,
+                counts.decoded,
+                counts.loops,
+                stats.PresentCount,
+                stats.PresentRefreshCount,
+                stats.SyncRefreshCount,
+                stats.SyncQPCTime,
+            );
+            return;
+        }
+        eprintln!(
+            "{:.6}s {state} frames={} decoded={} loops={}",
+            self.start.elapsed().as_secs_f64(),
+            counts.presented,
+            counts.decoded,
+            counts.loops
+        );
+    }
+
     fn status(&mut self) {
         let pause = *self.desktop.pause();
+        if self.trace {
+            self.log("transition");
+        }
+        self.set_paused(pause.paused() || self.preview_hidden());
+        if self.media_failed {
+            return;
+        }
         let state = match pause {
             Pause {
                 target_lost: true, ..
@@ -150,14 +243,14 @@ impl Session {
         self.control.set_title(&format!(
             "LiveR · {state} · Space pause/resume · P {mode} · R retry · Esc quit"
         ));
-        eprintln!(
-            "{:.3}s {state} frames={}",
-            self.start.elapsed().as_secs_f64(),
-            self.frames
-        );
+        self.log(state);
         if !pause.paused() {
             self.first_frame = true;
         }
+    }
+
+    fn preview_hidden(&self) -> bool {
+        self.preview && self.control.is_minimized() == Some(true)
     }
 
     fn refresh(&mut self) {
@@ -181,28 +274,23 @@ impl Session {
         if self.desktop.next_check().is_some_and(|at| at <= now) {
             self.refresh();
         }
-        let paused = self.desktop.pause().paused();
-        let hidden = self.preview && self.control.is_minimized() == Some(true);
-        if !paused && !hidden && Instant::now() >= self.next_frame {
-            self.next_frame = Instant::now() + FRAME_INTERVAL;
-            match self.desktop.render() {
+        let paused = self.desktop.pause().paused() || self.preview_hidden();
+        self.set_paused(paused);
+        if !paused {
+            match self.desktop.render_player(&mut self.player) {
                 Ok(true) => {
-                    self.frames += 1;
                     self.failures = 0;
-                    if self.first_frame {
-                        eprintln!(
-                            "{:.3}s presented frames={}",
-                            self.start.elapsed().as_secs_f64(),
-                            self.frames
-                        );
+                    if self.trace || self.first_frame {
+                        self.log("presented");
                         self.first_frame = false;
                     }
                 }
                 Ok(false) => {}
-                Err(error) => self.lost(error),
+                Err(error) if self.desktop.pause().target_lost => self.lost(error),
+                Err(error) => self.media_error(error),
             }
         }
-        let frame = (!self.desktop.pause().paused() && !hidden).then_some(self.next_frame);
+        let frame = self.player.next_deadline();
         let deadline = [self.retry_at, frame, self.desktop.next_check()]
             .into_iter()
             .flatten()
@@ -212,16 +300,22 @@ impl Session {
 }
 
 struct App {
-    proxy: EventLoopProxy<()>,
+    source: Source,
+    proxy: EventLoopProxy<Event>,
     pending: Arc<AtomicBool>,
     session: Option<Session>,
     error: Option<Box<dyn std::error::Error>>,
 }
 
-impl ApplicationHandler for App {
+impl ApplicationHandler<Event> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.session.is_none() {
-            match Session::new(event_loop, self.proxy.clone(), self.pending.clone()) {
+            match Session::new(
+                event_loop,
+                self.proxy.clone(),
+                self.pending.clone(),
+                &self.source,
+            ) {
                 Ok(session) => self.session = Some(session),
                 Err(error) => {
                     self.error = Some(error);
@@ -231,10 +325,12 @@ impl ApplicationHandler for App {
         }
     }
 
-    fn user_event(&mut self, event_loop: &ActiveEventLoop, (): ()) {
-        self.pending.store(false, Ordering::Relaxed);
+    fn user_event(&mut self, event_loop: &ActiveEventLoop, event: Event) {
         if let Some(session) = &mut self.session {
-            session.refresh();
+            if matches!(event, Event::Desktop) {
+                self.pending.store(false, Ordering::Relaxed);
+                session.refresh();
+            }
             session.tick(event_loop);
         }
     }
@@ -245,6 +341,21 @@ impl ApplicationHandler for App {
         };
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::DroppedFile(path) => {
+                session.set_paused(true);
+                match replace_source(&mut session.player, path) {
+                    Ok(()) => {
+                        session.bind_player(self.proxy.clone());
+                        session.status();
+                    }
+                    Err(error) => {
+                        session.status();
+                        eprintln!("LiveR: source unchanged: {error}");
+                        session.control.set_title(&format!("LiveR · {error}"));
+                    }
+                }
+                session.tick(event_loop);
+            }
             WindowEvent::KeyboardInput {
                 event,
                 is_synthetic: false,
@@ -292,19 +403,18 @@ impl ApplicationHandler for App {
 
     fn exiting(&mut self, _: &ActiveEventLoop) {
         if let Some(mut session) = self.session.take() {
+            session.player.stop();
             session.desktop.detach();
-            eprintln!(
-                "{:.3}s detached frames={}",
-                session.start.elapsed().as_secs_f64(),
-                session.frames
-            );
+            session.log("detached");
         }
     }
 }
 
 fn main() -> AppResult<()> {
-    let event_loop = EventLoop::new()?;
+    let source = source_from_args(std::env::args_os().skip(1))?;
+    let event_loop = EventLoop::<Event>::with_user_event().build()?;
     let mut app = App {
+        source,
         proxy: event_loop.create_proxy(),
         pending: Arc::new(AtomicBool::new(false)),
         session: None,
@@ -317,6 +427,36 @@ fn main() -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rejected_replacement_keeps_the_previous_player() {
+        let mut player = Player::open(&Source::Scene).unwrap();
+        player.set_paused(false).unwrap();
+        let before = player.next_deadline().unwrap();
+        for file in ["invalid.mp4", "wide.gif", "truncated.gif"] {
+            let path = std::path::Path::new("tests/fixtures").join(file);
+            assert!(replace_source(&mut player, path).is_err());
+            assert_eq!(player.next_deadline(), Some(before));
+        }
+        replace_source(&mut player, "tests/fixtures/transparent.gif".into()).unwrap();
+        assert!(player.next_deadline().is_none(), "new player starts paused");
+    }
+
+    #[test]
+    fn command_line_accepts_one_local_source_or_the_default_scene() {
+        assert_eq!(source_from_args(std::iter::empty()).unwrap(), Source::Scene);
+        let gif = "tests/fixtures/transparent.gif";
+        let video = "tests/fixtures/short.mp4";
+        assert_eq!(
+            source_from_args([gif.into()].into_iter()).unwrap(),
+            Source::Gif(gif.into())
+        );
+        assert_eq!(
+            source_from_args([video.into()].into_iter()).unwrap(),
+            Source::Video(video.into())
+        );
+        assert!(source_from_args([gif.into(), video.into()].into_iter()).is_err());
+    }
 
     #[cfg(all(windows, target_env = "msvc"))]
     #[test]

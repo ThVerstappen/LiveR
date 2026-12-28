@@ -94,3 +94,21 @@
 - Đã cấu hình Cargo nhúng `assets/windows.manifest` khi liên kết trên Windows MSVC. Kiểm tra trực tiếp tài nguyên số 1 bằng `mt.exe` xác nhận khai báo Windows 10/11 và quyền `asInvoker`. Đã dựng lại đúng tệp `target/release/examples/desktop.exe`.
 - Đã thử mở bản release từ Explorer hai lần, xác nhận `Playing`, một lớp 1920 × 1080 dưới biểu tượng ở 125% DPI, HTTRANSPARENT và các lệnh Space, P, R, Esc. Thoát mã 0, không còn cửa sổ LiveR. PID Explorer không đổi trong phiên sửa lỗi.
 - Đã qua 13 kiểm thử Windows khi chạy mọi target, 3 kiểm thử example ở release, định dạng, Clippy và kiểm tra biên dịch chéo Apple silicon, Linux amd64. [Báo cáo M2](docs/superpowers/qa/2026-12-27-m2/README.md) đã ghi mã băm mới. Không còn tác vụ sửa lỗi 87 đang chạy. Các ca nghiệm thu phần cứng M2 trước đó vẫn mở.
+
+## 2026-12-28 13:55 +07:00 — Chốt phạm vi và kiểm tra nền M3
+
+- Người dùng chốt triển khai mã đa nền tảng, đo trên máy sẵn có, ghi rõ các ca chưa nghiệm thu. Được dùng công cụ tạm và thử trên desktop, giữ nguyên cấu hình hệ thống.
+- Đã tạo nhánh liver-m3 từ 6fa0c72 và chạy đủ 13 kiểm thử Windows của M2. Máy đang dùng màn hình 1920 × 1080 ở 60 Hz.
+- Đang tách phần mẫu/GIF, video, dựng hình và tích hợp. Còn lại là chạy kiểm thử, đo QA-01/03 và lưu bằng chứng.
+
+## 2026-12-28 14:07 +07:00 — Mẫu tự sinh, phát thử và đọc điểm ảnh
+
+- Đã tạo và kiểm tra 11 mẫu, gồm video 1080p30 đủ 1.800 khung, MP4 ngắn, GIF 40/120 ms và các tệp lỗi. Đã xác nhận GIF tĩnh ngừng giải mã khi hết khung, còn GIF động giữ được vùng trong suốt qua lần lặp.
+- Đã chạy kiểm thử trước khi triển khai và thấy thất bại ở API còn thiếu, ảnh không hợp lệ và lịch phát. Sau khi nối bộ phát, 17 kiểm thử thư viện và 3 kiểm thử media đạt trên Windows, gồm thử thiếu bộ giải mã trong tiến trình riêng và dừng video 10 giây. Kiểm tra đọc điểm ảnh ngoài màn hình đã chạy riêng với DX12 và Vulkan.
+- Đang nối vòng lặp desktop, phím điều khiển và số liệu theo khung. Còn lại là kiểm chứng bản release, kiểm tra chéo và đo QA-01/03. Các kết quả tại đây chưa chứng minh thời điểm hiển thị trên màn hình.
+
+## 2026-12-28 14:29 +07:00 — Hợp nhất bộ phát M3 và đo sơ bộ trên Windows
+
+- Đã tích hợp cảnh, GIF, MP4 với cờ dừng M1 và vòng lặp M2. Kiểm tra loại tệp, giới hạn ảnh và kích thước mã hóa H.264 trước bộ giải mã, kể cả khi đổi kích thước giữa luồng. Video giữ tỉ lệ điểm ảnh, vị trí mẫu màu và vùng nhìn thấy. Đã tái hiện rồi sửa trường hợp tệp thay thế lỗi, GIF một khung, dữ liệu hỏng và đường dẫn đĩa Windows chuẩn hóa.
+- Windows đạt kiểm tra định dạng, Clippy, 29 kiểm thử mặc định và 35 kiểm thử khi chạy mọi target kể cả bài GPU. Bản release đã thử D3D11. DX12 và Vulkan đều qua 4 bài dựng hình. Thử ngắn với cùng MP4, bộ nhớ thường trú từ khoảng 394 MiB còn 198 MiB khi bỏ khởi tạo Vulkan thừa trên Win32 và dùng gợi ý tiết kiệm bộ nhớ wgpu. Chưa dùng các lượt ngắn để nghiệm thu.
+- Đã thu 300 mẫu khi ứng dụng tắt. PresentMon không có quyền mở phiên ETW, không nâng quyền. Đã kiểm tra được thông số khung DXGI của chính LiveR. Đang đo QA-01/03, chạy lại ở Debian Sway tạm và kiểm tra chéo Apple silicon. Chưa có máy Mac.

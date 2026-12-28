@@ -10,7 +10,8 @@ use std::time::{Duration, Instant};
 
 use winit::window::Window;
 
-use crate::{Pause, Renderer};
+use crate::media::Frame;
+use crate::{Pause, Player, Renderer};
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -258,6 +259,47 @@ impl Desktop {
     }
 
     pub fn render(&mut self) -> AppResult<bool> {
+        self.render_frame(None)
+    }
+
+    /// Last frame reported by the Windows compositor, which can lag behind GPU submissions.
+    #[cfg(windows)]
+    pub fn frame_statistics(
+        &self,
+    ) -> Option<::windows::Win32::Graphics::Dxgi::DXGI_FRAME_STATISTICS> {
+        let surface = &self.attached.as_ref()?.renderer.surface;
+        let mut stats = Default::default();
+        // SAFETY: the surface stays borrowed and the query neither mutates nor retains the chain.
+        unsafe {
+            let chain = surface.as_hal::<wgpu::hal::api::Dx12>()?.swap_chain()?;
+            chain.GetFrameStatistics(&mut stats).ok()?;
+        }
+        Some(stats)
+    }
+
+    /// Only pull media when the target can actually present it.
+    pub fn render_player(&mut self, player: &mut Player) -> AppResult<bool> {
+        if self.pause.paused() || self.attached.is_none() {
+            return Ok(false);
+        }
+        let now = Instant::now();
+        let redraw = self.attached.as_ref().is_some_and(|a| !a.shown)
+            && player.next_deadline().is_none_or(|due| due > now);
+        let frame = if redraw && let Some(current) = player.current_gif() {
+            current
+        } else if let Some(frame) = player.frame(now)? {
+            frame
+        } else {
+            return Ok(false);
+        };
+        let presented = self.render_frame(Some(&frame))?;
+        if presented {
+            player.presented();
+        }
+        Ok(presented)
+    }
+
+    fn render_frame(&mut self, input: Option<&Frame<'_>>) -> AppResult<bool> {
         if self.pause.paused() {
             return Ok(false);
         }
@@ -268,7 +310,11 @@ impl Desktop {
             .native
             .as_ref()
             .map_or_else(|| self.control.inner_size().into(), Native::size);
-        let presented = match attached.renderer.render(size) {
+        let result = match input {
+            Some(frame) => attached.renderer.render_frame(size, frame),
+            None => attached.renderer.render(size),
+        };
+        let presented = match result {
             Ok(presented) => presented,
             Err(error) => {
                 self.detach();
@@ -294,7 +340,7 @@ impl Drop for Desktop {
     }
 }
 
-fn block_on<T>(future: impl Future<Output = T>) -> T {
+pub(crate) fn block_on<T>(future: impl Future<Output = T>) -> T {
     struct ThreadWake(thread::Thread);
 
     impl TaskWake for ThreadWake {
