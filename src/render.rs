@@ -10,7 +10,7 @@ const VIDEO: &str = include_str!("../assets/video.wgsl");
 
 /// Renders LiveR's built-in scene or decoded media to a window surface.
 pub struct Renderer<'window> {
-    surface: gpu::Surface<'window>,
+    pub(crate) surface: gpu::Surface<'window>,
     config: gpu::SurfaceConfiguration,
     canvas: Canvas,
     clock: AnimationClock,
@@ -28,7 +28,10 @@ impl<'window> Renderer<'window> {
             })
             .await?;
         let (device, queue) = adapter
-            .request_device(&gpu::DeviceDescriptor::default())
+            .request_device(&gpu::DeviceDescriptor {
+                memory_hints: gpu::MemoryHints::MemoryUsage,
+                ..Default::default()
+            })
             .await?;
         let config = surface
             .get_default_config(&adapter, 0, 0)
@@ -242,7 +245,7 @@ impl Canvas {
         let video = pipeline(&device, format, "LiveR media", VIDEO);
         let uniform = device.create_buffer(&gpu::BufferDescriptor {
             label: Some("LiveR frame parameters"),
-            size: size_of::<[f32; 12]>() as u64,
+            size: size_of::<[f32; 16]>() as u64,
             usage: gpu::BufferUsages::UNIFORM | gpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -270,15 +273,15 @@ impl Canvas {
         target: &gpu::Texture,
         input: &Frame<'_>,
     ) -> (&gpu::RenderPipeline, &gpu::BindGroup) {
-        let mut params = [0.0; 12];
-        let (size, pixels, uv, strides) = match *input {
+        let mut params = [0.0; 16];
+        let (size, pixels, uv, strides, pixel_aspect) = match *input {
             Frame::Scene(time) => {
                 self.planes = None;
                 self.queue
                     .write_buffer(&self.uniform, 0, &time.to_ne_bytes());
                 return (&self.scene, &self.time_binding);
             }
-            Frame::Rgba { size, data } => (size, data, None, [size[0] * 4, 0]),
+            Frame::Rgba { size, data } => (size, data, None, [size[0] * 4, 0], [1, 1]),
             Frame::Nv12 {
                 size,
                 y,
@@ -286,13 +289,23 @@ impl Canvas {
                 strides,
                 matrix,
                 full_range,
+                pixel_aspect,
+                chroma_cosited,
             } => {
                 params[4..10].copy_from_slice(&conversion(matrix, full_range));
-                (size, y, Some(uv), strides)
+                // Each chroma texel covers two luma samples, including a padded odd edge.
+                for axis in 0..2 {
+                    let extent = (2 * size[axis].div_ceil(2)) as f32;
+                    params[12 + axis] = size[axis] as f32 / extent;
+                    params[14 + axis] = 0.5 * f32::from(chroma_cosited[axis]) / extent;
+                }
+                (size, y, Some(uv), strides, pixel_aspect)
             }
         };
         let dst = [target.width(), target.height()];
-        params[..4].copy_from_slice(&crate::crop(size, dst).expect("validated nonempty sizes"));
+        let crop = crate::policy::crop_with_pixel_aspect(size, dst, pixel_aspect)
+            .expect("validated nonempty frame and display dimensions");
+        params[..4].copy_from_slice(&crop);
         params[10] = f32::from(target.format().is_srgb());
         params[11] = f32::from(uv.is_some());
         self.queue.write_buffer(
@@ -401,7 +414,9 @@ mod tests {
             (Matrix::Bt601, false, [165, 55, 142]),
             (Matrix::Bt709, false, [173, 71, 144]),
             (Matrix::Bt2020, false, [168, 66, 145]),
+            (Matrix::Bt601, true, [159, 62, 139]),
             (Matrix::Bt709, true, [166, 76, 141]),
+            (Matrix::Bt2020, true, [162, 72, 141]),
         ] {
             let [rv, gu, gv, bu, scale, offset] = conversion(matrix, full_range);
             let y = (100.0 - 255.0 * offset) * scale;
@@ -486,6 +501,8 @@ mod tests {
                 strides: [1, 2],
                 matrix: Matrix::Bt709,
                 full_range: false,
+                pixel_aspect: [1, 1],
+                chroma_cosited: [false; 2],
             });
             assert_eq!(gray[0][..4], [128, 128, 128, 255]);
 
@@ -493,7 +510,9 @@ mod tests {
                 (Matrix::Bt601, false, 81, 90, 240),
                 (Matrix::Bt709, false, 63, 102, 240),
                 (Matrix::Bt2020, false, 74, 97, 240),
+                (Matrix::Bt601, true, 76, 85, 255),
                 (Matrix::Bt709, true, 54, 99, 255),
+                (Matrix::Bt2020, true, 67, 92, 255),
             ] {
                 let (black, white) = if full_range { (0, 255) } else { (16, 235) };
                 let rows = pixels(Frame::Nv12 {
@@ -505,12 +524,50 @@ mod tests {
                     strides: [4, 6],
                     matrix,
                     full_range,
+                    pixel_aspect: [1, 1],
+                    chroma_cosited: [false; 2],
                 });
                 assert_eq!(rows[0], [0, 0, 0, 255, 255, 255, 255, 255]);
                 let [r, g, b, a, ..] = rows[3];
                 assert!(
                     r >= 253 && g <= 2 && b <= 2 && a == 255,
                     "{format:?} {matrix:?} {rows:?}"
+                );
+            }
+            // Four narrow pixels fill the two-pixel target without cutting off either edge.
+            let rows = pixels(Frame::Nv12 {
+                size: [4, 4],
+                y: [[0, 64, 128, 192]; 4].as_flattened(),
+                uv: &[128; 8],
+                strides: [4, 4],
+                matrix: Matrix::Bt709,
+                full_range: true,
+                pixel_aspect: [1, 2],
+                chroma_cosited: [false; 2],
+            });
+            assert_eq!(rows[0], [32, 32, 32, 255, 160, 160, 160, 255]);
+
+            // Odd luma dimensions, Cb rising horizontally and Cr rising vertically.
+            for (chroma_cosited, red, blue) in [
+                ([false, false], 70, 138),
+                ([true, false], 70, 168),
+                ([false, true], 95, 138),
+                ([true, true], 95, 168),
+            ] {
+                let rows = pixels(Frame::Nv12 {
+                    size: [3, 3],
+                    y: &[64; 9],
+                    uv: &[128, 128, 192, 128, 128, 192, 192, 192],
+                    strides: [3, 4],
+                    matrix: Matrix::Bt709,
+                    full_range: true,
+                    pixel_aspect: [1, 2],
+                    chroma_cosited,
+                });
+                let [_, _, _, _, r, _, b, _] = rows[1];
+                assert!(
+                    r.abs_diff(red) <= 1 && b.abs_diff(blue) <= 1,
+                    "{chroma_cosited:?}: {rows:?}"
                 );
             }
             assert_ne!(pixels(Frame::Scene(0.0)), pixels(Frame::Scene(1.0)));

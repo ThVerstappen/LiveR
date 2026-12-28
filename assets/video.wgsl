@@ -5,6 +5,8 @@ struct Params {
     y_offset: f32,
     srgb_target: f32,
     nv12: f32,
+    chroma_scale: vec2f,
+    chroma_offset: vec2f,
 }
 
 @group(0) @binding(0) var<uniform> params: Params;
@@ -57,7 +59,8 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4f {
     }
 
     let y = (sample.r - params.y_offset) * params.y_scale;
-    let uv = textureSample(chroma, filtering, input.uv).rg - 128.0 / 255.0;
+    let chroma_uv = input.uv * params.chroma_scale + params.chroma_offset;
+    let uv = textureSample(chroma, filtering, chroma_uv).rg - 128.0 / 255.0;
     let k = params.chroma;
     let rgb = saturate(vec3f(y) + vec3f(k.x * uv.y, dot(k.yz, uv), k.w * uv.x));
     // Y'CbCr yields encoded RGB. Undo the sRGB attachment's automatic encoding.
