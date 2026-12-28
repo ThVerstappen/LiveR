@@ -72,6 +72,25 @@ impl Drop for Instance {
     }
 }
 
+#[cfg(any(target_os = "linux", test))]
+fn linux_session(get: impl Fn(&str) -> Option<std::ffi::OsString>) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    use std::path::PathBuf;
+
+    let value = |name| get(name).filter(|s| !s.is_empty());
+    let endpoint = match value("WAYLAND_DISPLAY") {
+        Some(display) => PathBuf::from(value("XDG_RUNTIME_DIR").unwrap_or_default()).join(display),
+        None => PathBuf::from(
+            value("SWAYSOCK")
+                .or_else(|| value("XDG_SESSION_ID"))
+                .unwrap_or_default(),
+        ),
+    };
+    let mut key = DefaultHasher::new();
+    endpoint.hash(&mut key);
+    key.finish()
+}
+
 #[cfg(windows)]
 mod platform {
     use std::{
@@ -153,15 +172,7 @@ mod platform {
     impl Event {
         pub(super) fn acquire(directory: &Path) -> io::Result<Option<Self>> {
             #[cfg(target_os = "linux")]
-            let session = {
-                use std::hash::{DefaultHasher, Hash, Hasher};
-                let mut key = DefaultHasher::new();
-                ["SWAYSOCK", "WAYLAND_DISPLAY", "XDG_SESSION_ID"]
-                    .into_iter()
-                    .find_map(|name| std::env::var_os(name).filter(|s| !s.is_empty()))
-                    .hash(&mut key);
-                key.finish()
-            };
+            let session = super::linux_session(|name| std::env::var_os(name));
             #[cfg(target_os = "macos")]
             let session = {
                 #[link(name = "Security", kind = "framework")]
@@ -280,10 +291,17 @@ mod platform {
         #[test]
         fn one_profile_can_wake_two_graphical_sessions_independently() {
             let temp = tempfile::tempdir().unwrap();
-            let acquire = |session| Event::acquire_for_session(temp.path(), session).unwrap();
-            let first = acquire(11).unwrap();
-            let second = acquire(22).unwrap();
-            assert!(acquire(22).is_none());
+            let acquire = |display: &str| {
+                let session = crate::instance::linux_session(|name| match name {
+                    "XDG_RUNTIME_DIR" => Some("/run/user/1000".into()),
+                    "WAYLAND_DISPLAY" => Some(display.into()),
+                    _ => None,
+                });
+                Event::acquire_for_session(temp.path(), session).unwrap()
+            };
+            let first = acquire("wayland-1").unwrap();
+            let second = acquire("wayland-2").unwrap();
+            assert!(acquire("/run/user/1000/wayland-2").is_none());
             second.wait().unwrap();
             first.receiver.set_nonblocking(true).unwrap();
             assert_eq!(first.wait().unwrap_err().kind(), ErrorKind::WouldBlock);
@@ -316,6 +334,27 @@ mod tests {
         thread,
         time::Duration,
     };
+
+    #[test]
+    fn wayland_session_uses_the_display_path_even_when_swaysock_changes() {
+        let runtime = env::temp_dir();
+        let key = |display: &Path, sway: &str| {
+            super::linux_session(|name| match name {
+                "XDG_RUNTIME_DIR" => Some(runtime.clone().into_os_string()),
+                "WAYLAND_DISPLAY" => Some(display.as_os_str().to_owned()),
+                "SWAYSOCK" => Some(sway.into()),
+                _ => None,
+            })
+        };
+        let relative = Path::new("wayland-1");
+        assert_eq!(key(relative, "sway-a"), key(relative, ""));
+        assert_eq!(key(relative, ""), key(&runtime.join(relative), "sway-b"));
+        assert_ne!(
+            key(relative, "sway-a"),
+            key(Path::new("wayland-2"), "sway-a")
+        );
+        assert_ne!(key(Path::new(""), "sway-a"), key(Path::new(""), "sway-b"));
+    }
 
     #[test]
     fn second_process_wakes_manager_then_exit_allows_relaunch() {
