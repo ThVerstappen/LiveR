@@ -20,6 +20,7 @@ const RED: Color32 = Color32::from_rgb(255, 157, 155);
 #[derive(Default)]
 pub struct Manager {
     games_open: bool,
+    focus_games: bool,
     game: String,
     last_selection: Option<Source>,
 }
@@ -375,13 +376,16 @@ impl Manager {
                 "Chỉ bỏ tạm dừng thủ công. Hình nền sẽ chạy khi hết các lý do còn lại.",
             );
         }
-        if button(
+        let games = button(
             ui,
             rect(right - 113.0, y - 18.0, 113.0, 36.0),
             Control::Games,
-        )
-        .clicked()
-        {
+        );
+        if std::mem::take(&mut self.focus_games) {
+            games.request_focus();
+            ui.ctx().request_repaint();
+        }
+        if games.clicked() {
             self.games_open = true;
         }
 
@@ -463,7 +467,7 @@ impl Manager {
                                 let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::hover());
                                 label(ui, row.with_max_x(row.right() - 70.0), game, 14.0, TEXT);
                                 let remove = rect(row.right() - 61.0, row.top(), 61.0, row.height());
-                                if button(ui, remove, Control::RemoveGame).clicked() {
+                                if button(ui, remove, Control::RemoveGame(game)).clicked() {
                                     let mut games = view.games.to_vec();
                                     games.remove(i);
                                     action = Some(Action::SetGames(games));
@@ -484,6 +488,9 @@ impl Manager {
             });
         if modal.should_close() {
             self.games_open = false;
+            // egui keeps the modal layer until the next pass.
+            self.focus_games = true;
+            ui.ctx().request_repaint();
             self.game.clear();
         }
         action
@@ -636,7 +643,7 @@ fn focus(ui: &Ui, response: &Response) {
     }
 }
 
-enum Control {
+enum Control<'a> {
     AddFile,
     Dismiss,
     Pause(bool),
@@ -645,7 +652,7 @@ enum Control {
     Quit,
     AddGame(bool),
     PickGame,
-    RemoveGame,
+    RemoveGame(&'a str),
     Close,
     Locate,
     Preview { preview: bool, pending: bool },
@@ -653,7 +660,7 @@ enum Control {
     Remove,
 }
 
-fn button(ui: &Ui, area: Rect, control: Control) -> Response {
+fn button(ui: &Ui, area: Rect, control: Control<'_>) -> Response {
     // A toggle keeps keyboard focus when its caption changes.
     let id = ui.make_persistent_id(std::mem::discriminant(&control));
     let enabled = !matches!(control, Control::AddGame(false));
@@ -667,7 +674,7 @@ fn button(ui: &Ui, area: Rect, control: Control) -> Response {
         Control::Quit => ("Thoát LiveR", Icon::Exit, Tone::Danger),
         Control::AddGame(_) => ("Thêm", Icon::Add, Tone::Primary),
         Control::PickGame => ("Chọn tệp .exe…", Icon::None, Tone::Secondary),
-        Control::RemoveGame => ("Bỏ", Icon::Minus, Tone::Danger),
+        Control::RemoveGame(_) => ("Bỏ", Icon::Minus, Tone::Danger),
         Control::Close => ("Đóng", Icon::None, Tone::Secondary),
         Control::Locate => ("Chọn lại tệp", Icon::None, Tone::Primary),
         Control::Preview { pending: true, .. } => ("Hủy áp dụng", Icon::None, Tone::Secondary),
@@ -682,7 +689,15 @@ fn button(ui: &Ui, area: Rect, control: Control) -> Response {
         Sense::hover()
     };
     let response = ui.interact(area, id, sense);
-    response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, enabled, name));
+    response.widget_info(|| match control {
+        Control::RemoveGame(game) => {
+            WidgetInfo::labeled(WidgetType::Button, enabled, format!("{name} {game}"))
+        }
+        _ => WidgetInfo::labeled(WidgetType::Button, enabled, name),
+    });
+    if response.clicked() && matches!(control, Control::RemoveGame(_) | Control::Remove) {
+        response.surrender_focus();
+    }
     let hover = response.hovered();
     let active = response.is_pointer_button_down_on();
     let (fill, border, color) = match tone {
@@ -867,16 +882,35 @@ mod tests {
         view: &View<'_>,
         events: Vec<Event>,
     ) -> Option<Action> {
+        run(ctx, manager, view, events).0
+    }
+
+    fn run(
+        ctx: &Context,
+        manager: &mut Manager,
+        view: &View<'_>,
+        events: Vec<Event>,
+    ) -> (Option<Action>, egui::PlatformOutput) {
         let input = RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(760.0, 540.0))),
             events,
             ..Default::default()
         };
         let mut result = None;
-        let _ = ctx.run_ui(input, |ui| {
+        let output = ctx.run_ui(input, |ui| {
             result = manager.show(ui, view).or(result.take());
         });
-        result
+        (result, output.platform_output)
+    }
+
+    fn held(key: Key, repeat: bool) -> Vec<Event> {
+        vec![Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat,
+            modifiers: Modifiers::NONE,
+        }]
     }
 
     fn key(ctx: &Context, manager: &mut Manager, view: &View<'_>, key: Key) -> Option<Action> {
@@ -959,6 +993,7 @@ mod tests {
         );
         model.pause.manual = true;
         key(&ctx, &mut manager, &model, Key::Tab);
+        let trigger = ctx.memory(|mem| mem.focused().unwrap());
         assert_eq!(key(&ctx, &mut manager, &model, Key::Enter), None);
         assert!(manager.games_open);
         frame(
@@ -973,6 +1008,48 @@ mod tests {
         );
         assert_eq!(key(&ctx, &mut manager, &model, Key::Escape), None);
         assert!(!manager.games_open);
+        frame(&ctx, &mut manager, &model, vec![]);
+        assert_eq!(ctx.memory(|mem| mem.focused()), Some(trigger));
+        key(&ctx, &mut manager, &model, Key::Tab);
+        assert_eq!(
+            key(&ctx, &mut manager, &model, Key::Enter),
+            Some(Action::Hide)
+        );
+    }
+
+    #[test]
+    fn game_removal_announces_the_target_and_cannot_repeat_into_the_next_row() {
+        let ctx = Context::default();
+        let mut manager = Manager::default();
+        let items = [Item {
+            source: &Source::Scene,
+            thumb: None,
+            size: None,
+            problem: None,
+        }];
+        let games = ["Đấu trường.exe".to_owned(), "Hành tinh.exe".to_owned()];
+        let mut model = view(&items);
+        model.games = &games;
+        for _ in 0..6 {
+            key(&ctx, &mut manager, &model, Key::Tab);
+        }
+        key(&ctx, &mut manager, &model, Key::Enter);
+        if cfg!(windows) {
+            key(&ctx, &mut manager, &model, Key::Tab);
+        }
+        key(&ctx, &mut manager, &model, Key::Tab);
+        let (action, output) = run(&ctx, &mut manager, &model, held(Key::Space, false));
+        assert_eq!(action, Some(Action::SetGames(games[1..].to_vec())));
+        model.games = &games[1..];
+        let repeat = frame(&ctx, &mut manager, &model, held(Key::Space, true));
+        let label = output.events.iter().find_map(|event| {
+            if let egui::output::OutputEvent::Clicked(info) = event {
+                info.label.as_deref()
+            } else {
+                None
+            }
+        });
+        assert_eq!((label, repeat), (Some("Bỏ Đấu trường.exe"), None));
     }
 
     #[test]
@@ -996,8 +1073,24 @@ mod tests {
         );
         key(&ctx, &mut manager, &model, Key::Tab);
         assert_eq!(
-            key(&ctx, &mut manager, &model, Key::Enter),
-            Some(Action::Remove(source))
+            frame(&ctx, &mut manager, &model, held(Key::Enter, false)),
+            Some(Action::Remove(source.clone()))
+        );
+        let next = Source::Gif("Tệp khác.gif".into());
+        let replacement = [Item {
+            source: &next,
+            thumb: None,
+            size: None,
+            problem: None,
+        }];
+        assert_eq!(
+            frame(
+                &ctx,
+                &mut manager,
+                &view(&replacement),
+                held(Key::Enter, true)
+            ),
+            None
         );
     }
 }
