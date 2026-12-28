@@ -82,3 +82,15 @@
 - Đã hoàn thành phần mã M2 trên nhánh `liver-m2`, commit mã `e378c72`. Đã cập nhật [kế hoạch](docs/superpowers/plans/2026-12-27-liver.md) và [báo cáo kiểm thử kèm dữ liệu gốc](docs/superpowers/qa/2026-12-27-m2/README.md). Khi Mines ở toàn màn hình 1920 × 1080 trong phiên Sway ảo, khung giữ nguyên ở 46 trong suốt 300 mẫu CPU. Bộ đếm thời gian CPU không tăng ở độ phân giải 100 Hz. Khi thoát game, khung đầu tiên được gửi sau 9 ms kể từ lúc LiveR ghi trạng thái phát.
 - Đã đối chiếu 12 nhật trình, ba tệp CPU mỗi tệp 300 mẫu, các đường dẫn, mã băm và tệp thực thi Linux trong gói nén. Đã dừng bản thử, xóa bản Debian WSL tạm và các tệp ảnh hệ thống đã tải cho bài thử. Hai đích Rust bổ sung để biên dịch chéo vẫn có trên máy.
 - Không còn tác vụ chạy nền. Chưa nghiệm thu đủ M2 trên phần cứng. Còn MAC-01/02 trên Apple silicon, LNX-02 trên Linux có GPU vật lý, WIN-01/02 ở cấu hình quy định và đối chiếu QA-02/03 với thời điểm hiển thị thực tế. Giữ nhãn thử nghiệm, không triển khai M3.
+
+## 2026-12-28 11:49 +07:00 — Tái hiện lỗi 87 khi mở LiveR từ Explorer
+
+- Đã kiểm tra đúng tệp `target/release/examples/desktop.exe` của M2 có SHA-256 bắt đầu bằng `cbf2d137`. Tệp cũ chạy từ PowerShell có một lớp nền, nhưng khi Explorer là tiến trình cha thì hiện `Reconnecting` và không tạo được lớp nào. Công cụ `mt.exe` xác nhận tệp không có tài nguyên manifest.
+- Đã đối chứng bằng bản sao chỉ bổ sung khai báo hỗ trợ Windows 10/11. Khi mở qua Explorer, LiveR chuyển sang `Playing` và có một lớp nền. Đã thêm kiểm thử đối với manifest trong tệp đã liên kết và thấy kiểm thử thất bại trước khi sửa.
+- Đang kiểm tra bản Cargo dựng lại qua Explorer và các phím điều khiển. Không khởi động lại Explorer hay thay đổi cấu hình desktop.
+
+## 2026-12-28 11:50 +07:00 — Hoàn tất sửa lỗi CreateWindowExW khi mở từ Explorer
+
+- Đã cấu hình Cargo nhúng `assets/windows.manifest` khi liên kết trên Windows MSVC. Kiểm tra trực tiếp tài nguyên số 1 bằng `mt.exe` xác nhận khai báo Windows 10/11 và quyền `asInvoker`. Đã dựng lại đúng tệp `target/release/examples/desktop.exe`.
+- Đã thử mở bản release từ Explorer hai lần, xác nhận `Playing`, một lớp 1920 × 1080 dưới biểu tượng ở 125% DPI, HTTRANSPARENT và các lệnh Space, P, R, Esc. Thoát mã 0, không còn cửa sổ LiveR. PID Explorer không đổi trong phiên sửa lỗi.
+- Đã qua 13 kiểm thử Windows khi chạy mọi target, 3 kiểm thử example ở release, định dạng, Clippy và kiểm tra biên dịch chéo Apple silicon, Linux amd64. [Báo cáo M2](docs/superpowers/qa/2026-12-27-m2/README.md) đã ghi mã băm mới. Không còn tác vụ sửa lỗi 87 đang chạy. Các ca nghiệm thu phần cứng M2 trước đó vẫn mở.

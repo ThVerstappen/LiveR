@@ -2,6 +2,14 @@
 
 **Trạng thái thử nghiệm.** Đã chạy bản `e378c72` trên Windows và trong các phiên Sway ảo. Còn thiếu nghiệm thu M2 trên cả ba desktop thật. Các số liệu dưới đây dùng cảnh tích hợp `assets/scene.wgsl`. Bộ đếm `frames` tăng sau khi ứng dụng gọi `present()` cho khung mới. Chưa đo thời điểm từng điểm ảnh xuất hiện trên màn hình, bộ giải mã hoặc FPS của game.
 
+## Sửa lỗi 87 khi mở từ Explorer ngày 28/12/2026
+
+Bản Windows ban đầu tạo được nền khi chạy từ PowerShell nhưng gặp lỗi `CreateWindowExW(wallpaper)` khi Explorer mở trực tiếp. Tệp cũ thiếu [khai báo tương thích cho cửa sổ con dùng WS_EX_LAYERED](https://learn.microsoft.com/windows/win32/winmsg/using-windows#using-layered-windows). Bản sao chỉ thêm manifest đã tạo được nền qua Explorer.
+
+Cargo hiện nhúng [manifest Windows 10/11](../../../../assets/windows.manifest) vào tệp thực thi khi dựng cho Windows MSVC. Bản release đã sửa có SHA-256 `92310fdd35ee922d480d2a8e8533f59c3d1eef02c2b7d369faad16fca21a1941`. Các số đo ngày 27/12 bên dưới vẫn thuộc bản ban đầu.
+
+Đã kiểm tra lại bằng cách mở `target/release/examples/desktop.exe` trực tiếp từ Explorer. LiveR hiện `Playing`, có một lớp 1920 × 1080 dưới biểu tượng ở DPI 125%. Space dừng và phát lại, P chuyển sang xem trước rồi về nền, R tạo lại đúng một lớp, Esc thoát mã 0. Explorer giữ nguyên PID. Kiểm thử `cargo test --locked --example desktop executable_declares_support_for_layered_child_windows` kiểm tra tài nguyên đã liên kết.
+
 ## Chạy bản thử
 
 Tại thư mục gốc, chạy `cargo run --locked --release --example desktop`. Cửa sổ điều khiển hiển thị trạng thái trên thanh tiêu đề. Nhấn **Space** để bật hoặc tắt dừng tay, **P** để chuyển giữa nền và xem trước, **R** để thử gắn lại, **Esc** để thoát. Phím chỉ tác động khi cửa sổ điều khiển nhận bàn phím. Nếu không tìm được lớp nền an toàn, xem thông báo lỗi trong terminal rồi bấm P để xem thử. LiveR không tự mở nền toàn màn hình nổi.

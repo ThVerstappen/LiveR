@@ -318,6 +318,33 @@ fn main() -> AppResult<()> {
 mod tests {
     use super::*;
 
+    #[cfg(all(windows, target_env = "msvc"))]
+    #[test]
+    fn executable_declares_support_for_layered_child_windows() {
+        use std::ptr::null_mut;
+        use windows_sys::Win32::System::LibraryLoader::{
+            FindResourceW, LoadResource, LockResource, SizeofResource,
+        };
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            CREATEPROCESS_MANIFEST_RESOURCE_ID, RT_MANIFEST,
+        };
+
+        // Check the linked resource, since a launch from a terminal can mask a missing manifest.
+        unsafe {
+            let resource = FindResourceW(
+                null_mut(),
+                CREATEPROCESS_MANIFEST_RESOURCE_ID as _,
+                RT_MANIFEST,
+            );
+            assert!(!resource.is_null(), "missing application manifest");
+            let size = SizeofResource(null_mut(), resource) as usize;
+            let data = LockResource(LoadResource(null_mut(), resource)).cast::<u8>();
+            assert!(!data.is_null() && size > 0);
+            let xml = std::str::from_utf8(std::slice::from_raw_parts(data, size)).unwrap();
+            assert!(xml.contains("8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a"));
+        }
+    }
+
     #[test]
     fn virtual_keyboard_symbols_take_priority_over_scancodes() {
         let key = PhysicalKey::Code(KeyCode::Escape);
