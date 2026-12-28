@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use super::{Frame, Matrix, validate_size};
@@ -8,10 +8,13 @@ use gst::{ClockTime, PadProbeReturn, PadProbeType, State};
 use gstreamer as gst;
 use gstreamer_app::{AppSink, AppSinkCallbacks};
 use gstreamer_video as video;
+use h264_reader::avcc::AvcDecoderConfigurationRecord;
+use h264_reader::nal::sps::{ChromaFormat, FrameMbsFlags, SeqParameterSet};
+use h264_reader::nal::{Nal, NalHeader, RefNal, UnitType};
 use video::prelude::*;
 use video::{
-    VideoColorMatrix, VideoColorRange, VideoColorimetry, VideoFormat, VideoFrame, VideoInfo,
-    VideoTransferFunction, video_frame::Readable,
+    VideoChromaSite, VideoColorMatrix, VideoColorRange, VideoColorimetry, VideoFormat, VideoFrame,
+    VideoInfo, VideoTransferFunction, video_frame::Readable,
 };
 
 const DECODERS: &[&str] = &[
@@ -62,7 +65,7 @@ pub(super) struct Video {
     sink: AppSink,
     events: Arc<Events>,
     decoder: &'static str,
-    mapped: Option<VideoFrame<Readable>>,
+    mapped: Option<MappedFrame>,
     loops: u64,
     paused: bool,
 }
@@ -116,18 +119,25 @@ impl Video {
             .static_pad("src")
             .ok_or("Missing H.264 parser output")?;
         let events = Arc::new(Events::default());
-        guard_caps(&input, events.clone(), |caps| {
-            validate_format(caps)?;
+        guard_parser(&input, events.clone(), |caps| {
+            let track = validate_format(caps)?;
+            if !matches!(track.get::<&str>("stream-format")?, "avc" | "avc3")
+                || track.get::<&str>("alignment")? != "au"
+            {
+                return Err("Expected MP4 AVC access units".into());
+            }
+            let config = track.get::<gst::Buffer>("codec_data")?;
+            let prefix = avc_config(&config.map_readable()?)?;
             // h264parse otherwise lets the MP4 track header override the SPS on stream changes.
             caps.make_mut().structure_mut(0).unwrap().remove_fields([
                 "width",
                 "height",
                 "colorimetry",
             ]);
-            Ok(())
+            Ok(Some(prefix))
         });
         let upstream = input.clone();
-        guard_caps(&output, events.clone(), move |caps| {
+        guard_parser(&output, events.clone(), move |caps| {
             validate_h264(caps)?;
             if !caps.structure(0).unwrap().has_field("colorimetry")
                 && let Some(track) = upstream.peer().and_then(|pad| pad.current_caps())
@@ -136,7 +146,7 @@ impl Video {
             {
                 caps.make_mut().set("colorimetry", color);
             }
-            Ok(())
+            Ok(None)
         });
         let selected = input.clone();
         let tracks = events.clone();
@@ -282,23 +292,28 @@ impl Drop for Video {
     }
 }
 
-fn guard_caps(
+fn guard_parser(
     pad: &gst::Pad,
     events: Arc<Events>,
-    check: impl Fn(&mut gst::Caps) -> AppResult<()> + Send + Sync + 'static,
+    check: impl Fn(&mut gst::Caps) -> AppResult<Option<u8>> + Send + Sync + 'static,
 ) {
     let valid = AtomicBool::new(false);
+    // Only the demuxed side uses length-prefixed MP4 access units.
+    let prefix = AtomicU8::new(0);
     let mask = PadProbeType::EVENT_DOWNSTREAM | PadProbeType::BUFFER | PadProbeType::BUFFER_LIST;
     pad.add_probe(mask, move |pad, info| {
         if let Some(event) = info.event_mut() {
             if let gst::EventView::Caps(change) = event.view() {
                 let mut caps = change.caps_owned();
-                if let Err(error) = check(&mut caps) {
-                    valid.store(false, Ordering::Relaxed);
-                    if let Some(element) = pad.parent_element() {
-                        events.reject(&element, error);
+                match check(&mut caps) {
+                    Ok(size) => prefix.store(size.unwrap_or(0), Ordering::Relaxed),
+                    Err(error) => {
+                        valid.store(false, Ordering::Relaxed);
+                        if let Some(element) = pad.parent_element() {
+                            events.reject(&element, error);
+                        }
+                        return PadProbeReturn::Drop;
                     }
-                    return PadProbeReturn::Drop;
                 }
                 if caps != *change.caps() {
                     *event = gst::event::Caps::builder(&caps)
@@ -307,9 +322,20 @@ fn guard_caps(
                 }
                 valid.store(true, Ordering::Relaxed);
             }
-        } else if !valid.load(Ordering::Relaxed) {
-            info.flow_res = Err(gst::FlowError::NotNegotiated);
-            return PadProbeReturn::Handled;
+        } else {
+            let n = usize::from(prefix.load(Ordering::Relaxed));
+            if n != 0
+                && let Err(error) = check_packets(info, n)
+            {
+                valid.store(false, Ordering::Relaxed);
+                if let Some(element) = pad.parent_element() {
+                    events.reject(&element, error);
+                }
+            }
+            if !valid.load(Ordering::Relaxed) {
+                info.flow_res = Err(gst::FlowError::NotNegotiated);
+                return PadProbeReturn::Handled;
+            }
         }
         PadProbeReturn::Ok
     });
@@ -345,6 +371,82 @@ fn validate_format(caps: &gst::CapsRef) -> AppResult<&gst::StructureRef> {
     Ok(s)
 }
 
+fn avc_config(data: &[u8]) -> AppResult<u8> {
+    let config =
+        AvcDecoderConfigurationRecord::try_from(data).map_err(|_| "Invalid AVC configuration")?;
+    for sps in config.sequence_parameter_sets() {
+        validate_sps(sps.map_err(|_| "Invalid AVC parameter set")?)?;
+    }
+    Ok(config.length_size_minus_one() + 1)
+}
+
+fn check_packets(info: &gst::PadProbeInfo<'_>, prefix: usize) -> AppResult<()> {
+    let check = |buffer: &gst::BufferRef| access_unit(&buffer.map_readable()?, prefix);
+    if let Some(list) = info.buffer_list() {
+        list.iter().try_for_each(check)?;
+    } else if let Some(buffer) = info.buffer() {
+        check(buffer)?;
+    }
+    Ok(())
+}
+
+fn access_unit(mut data: &[u8], prefix: usize) -> AppResult<()> {
+    while !data.is_empty() {
+        let (length, rest) = data
+            .split_at_checked(prefix)
+            .ok_or("Truncated AVC length")?;
+        let n = length
+            .iter()
+            .fold(0usize, |n, &byte| (n << 8) | usize::from(byte));
+        let (unit, remaining) = rest.split_at_checked(n).ok_or("Truncated AVC unit")?;
+        let header = NalHeader::new(*unit.first().ok_or("Empty AVC unit")?)
+            .map_err(|_| "Invalid AVC header")?;
+        match header.nal_unit_type() {
+            UnitType::SeqParameterSet => validate_sps(unit)?,
+            UnitType::SubsetSeqParameterSet => return Err("Unsupported H.264 extension".into()),
+            _ => {}
+        }
+        data = remaining;
+    }
+    Ok(())
+}
+
+fn validate_sps(data: &[u8]) -> AppResult<()> {
+    if data.is_empty() {
+        return Err("Empty H.264 SPS".into());
+    }
+    let nal = RefNal::new(data, &[], true);
+    let sps = SeqParameterSet::from_bits(nal.rbsp_bits()).map_err(|_| "Invalid H.264 SPS")?;
+    if !matches!(sps.frame_mbs_flags, FrameMbsFlags::Frames)
+        || !matches!(u8::from(sps.profile_idc), 66 | 77 | 100)
+        || sps.chroma_info.chroma_format != ChromaFormat::YUV420
+        || sps.chroma_info.bit_depth_luma_minus8 != 0
+        || sps.chroma_info.bit_depth_chroma_minus8 != 0
+    {
+        return Err("Expected progressive 8-bit 4:2:0 H.264".into());
+    }
+    let transfer = sps
+        .vui_parameters
+        .as_ref()
+        .and_then(|vui| vui.video_signal_type.as_ref())
+        .and_then(|signal| signal.colour_description.as_ref())
+        .map(|color| color.transfer_characteristics);
+    if matches!(transfer, Some(16 | 18)) {
+        return Err("HDR video is unsupported".into());
+    }
+    let (w, h) = sps.pixel_dimensions().map_err(|_| "Invalid H.264 crop")?;
+    validate_size([w, h])?;
+    // Visible caps omit coded surfaces. Allow only the last macroblock's 0–15 pixels of padding.
+    let coded = [
+        sps.pic_width_in_mbs() * 16,
+        sps.pic_height_in_map_units() * 16,
+    ];
+    if validate_size(coded.map(|size| size - 15)).is_err() {
+        return Err(format!("Oversized coded H.264 dimensions {}×{}", coded[0], coded[1]).into());
+    }
+    Ok(())
+}
+
 fn validate_h264(caps: &gst::CapsRef) -> AppResult<()> {
     let s = validate_format(caps)?;
     if !s.has_name("video/x-h264")
@@ -367,7 +469,12 @@ fn validate_h264(caps: &gst::CapsRef) -> AppResult<()> {
     Ok(())
 }
 
-fn map_sample(sample: &gst::SampleRef) -> AppResult<VideoFrame<Readable>> {
+struct MappedFrame {
+    frame: VideoFrame<Readable>,
+    visible: [u32; 2],
+}
+
+fn map_sample(sample: &gst::SampleRef) -> AppResult<MappedFrame> {
     let caps = sample.caps().ok_or("Missing video caps")?;
     validate_format(caps)?;
     let info = VideoInfo::from_caps(caps)?;
@@ -375,14 +482,26 @@ fn map_sample(sample: &gst::SampleRef) -> AppResult<VideoFrame<Readable>> {
         return Err("Expected NV12 video".into());
     }
     let buffer = sample.buffer_owned().ok_or("Missing video data")?;
-    VideoFrame::from_buffer_readable(buffer, &info).map_err(|_| "Could not map NV12 frame".into())
+    let frame =
+        VideoFrame::from_buffer_readable(buffer, &info).map_err(|_| "Could not map NV12 frame")?;
+    // VideoMeta can describe a larger allocation than the visible area in the caps.
+    Ok(MappedFrame {
+        frame,
+        visible: [info.width(), info.height()],
+    })
 }
 
-fn nv12(frame: &VideoFrame<Readable>) -> AppResult<Frame<'_>> {
-    let size = [frame.width(), frame.height()];
+fn nv12(mapped: &MappedFrame) -> AppResult<Frame<'_>> {
+    let frame = &mapped.frame;
+    let size = mapped.visible;
     let stride = frame.plane_stride();
     let strides = [u32::try_from(stride[0])?, u32::try_from(stride[1])?];
-    if strides[0] < size[0] || strides[1] < size[0] || strides[1] % 2 != 0 || frame.is_interlaced()
+    if frame.width() < size[0]
+        || frame.height() < size[1]
+        || strides[0] < size[0]
+        || strides[1] < size[0]
+        || strides[1] % 2 != 0
+        || frame.is_interlaced()
     {
         return Err("Invalid NV12 frame layout".into());
     }
@@ -395,6 +514,11 @@ fn nv12(frame: &VideoFrame<Readable>) -> AppResult<Frame<'_>> {
         }
     }
     let color = frame.info().colorimetry();
+    let par = frame.info().par();
+    if par.numer() <= 0 || par.denom() <= 0 {
+        return Err("Invalid pixel aspect ratio".into());
+    }
+    let site = frame.info().chroma_site();
     let matrix = match color.matrix() {
         VideoColorMatrix::Bt601 => Matrix::Bt601,
         VideoColorMatrix::Bt709 => Matrix::Bt709,
@@ -408,6 +532,11 @@ fn nv12(frame: &VideoFrame<Readable>) -> AppResult<Frame<'_>> {
         strides,
         matrix,
         full_range: color.range() == VideoColorRange::Range0_255,
+        pixel_aspect: [par.numer() as u32, par.denom() as u32],
+        chroma_cosited: [
+            site.contains(VideoChromaSite::H_COSITED),
+            site.contains(VideoChromaSite::V_COSITED),
+        ],
     })
 }
 
@@ -447,6 +576,38 @@ mod tests {
             }
         }
         assert!(start.elapsed() >= Duration::from_millis(900));
+    }
+
+    #[test]
+    fn checks_coded_dimensions_in_configuration_and_access_units() {
+        // Locally encoded SPS values for 1080p, portrait and 3840x2160 cropped to 1080p.
+        let landscape: &[u8] = &[
+            0x01, 0x42, 0xc0, 0x28, 0xff, 0xe1, 0x00, 0x1c, 0x67, 0x42, 0xc0, 0x28, 0xda, 0x01,
+            0xe0, 0x08, 0x9f, 0x97, 0x01, 0x6a, 0x02, 0x02, 0x02, 0x80, 0x00, 0x00, 0x03, 0x00,
+            0x80, 0x00, 0x00, 0x1e, 0x07, 0x8c, 0x19, 0x50, 0x01, 0x00, 0x04, 0x68, 0xce, 0x0f,
+            0xc8,
+        ];
+        let portrait: &[u8] = &[
+            0x01, 0x42, 0xc0, 0x28, 0xff, 0xe1, 0x00, 0x1c, 0x67, 0x42, 0xc0, 0x28, 0xda, 0x01,
+            0x10, 0x0f, 0x1e, 0x5f, 0x01, 0x6a, 0x02, 0x02, 0x02, 0x80, 0x00, 0x00, 0x03, 0x00,
+            0x80, 0x00, 0x00, 0x1e, 0x07, 0x8c, 0x19, 0x50, 0x01, 0x00, 0x04, 0x68, 0xce, 0x0f,
+            0xc8,
+        ];
+        let cropped: &[u8] = &[
+            0x01, 0x42, 0xc0, 0x33, 0xff, 0xe1, 0x00, 0x21, 0x67, 0x42, 0xc0, 0x33, 0xda, 0x00,
+            0xf0, 0x01, 0x0f, 0xe0, 0x0f, 0x06, 0x00, 0x87, 0x70, 0x16, 0xa0, 0x20, 0x20, 0x28,
+            0x00, 0x00, 0x03, 0x00, 0x08, 0x00, 0x00, 0x03, 0x01, 0xe0, 0x78, 0xc1, 0x95, 0x01,
+            0x00, 0x04, 0x68, 0xce, 0x0f, 0xc8,
+        ];
+        assert_eq!(avc_config(landscape).unwrap(), 4);
+        assert_eq!(avc_config(portrait).unwrap(), 4);
+        assert!(avc_config(cropped).is_err());
+        assert!(avc_config(&cropped[..9]).is_err());
+        let mut au = vec![0, 2, 9, 16];
+        au.extend_from_slice(&cropped[6..41]);
+        assert!(access_unit(&au, 2).is_err());
+        assert!(access_unit(&[0, 0, 0, 9, 0x67], 4).is_err());
+        assert!(access_unit(&[0, 0], 2).is_err());
     }
 
     #[test]
@@ -495,17 +656,17 @@ mod tests {
     #[test]
     fn reads_plane_offsets_padding_and_full_range() {
         gst::init().unwrap();
-        let mut bytes = vec![0u8; 32];
+        let mut bytes = vec![0u8; 64];
         bytes[2] = 42;
-        bytes[20] = 128;
+        bytes[40] = 128;
         let mut buffer = gst::Buffer::from_mut_slice(bytes);
         video::VideoMeta::add_full(
             buffer.get_mut().unwrap(),
             video::VideoFrameFlags::empty(),
             VideoFormat::Nv12,
+            8,
             4,
-            2,
-            &[2, 20],
+            &[2, 40],
             &[8, 12],
         )
         .unwrap();
@@ -513,6 +674,8 @@ mod tests {
             .field("format", "NV12")
             .field("width", 4)
             .field("height", 2)
+            .field("pixel-aspect-ratio", gst::Fraction::new(4, 3))
+            .field("chroma-site", "mpeg2")
             .field("colorimetry", "1:3:5:1")
             .build();
         let sample = gst::Sample::builder().buffer(&buffer).caps(&caps).build();
@@ -524,11 +687,15 @@ mod tests {
             strides,
             matrix,
             full_range,
+            pixel_aspect,
+            chroma_cosited,
         } = nv12(&mapped).unwrap()
         else {
             panic!("expected NV12");
         };
         assert_eq!(size, [4, 2]);
+        assert_eq!(pixel_aspect, [4, 3]);
+        assert_eq!(chroma_cosited, [true, false]);
         assert_eq!(strides, [8, 12]);
         assert_eq!((y[0], uv[0]), (42, 128));
         assert_eq!(matrix, Matrix::Bt709);
