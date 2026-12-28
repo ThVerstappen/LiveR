@@ -36,6 +36,12 @@ struct Events {
 }
 
 impl Events {
+    fn reject(&self, element: &gst::Element, reason: impl ToString) {
+        // Posting an error can release state() before the bus handler sees the message.
+        let reason = self.error.get_or_init(|| reason.to_string());
+        gst::element_error!(element, gst::StreamError::Format, ("{reason}"));
+    }
+
     fn notify(&self) {
         let wake = self.wake.lock().unwrap().clone();
         if let Some(wake) = wake {
@@ -109,7 +115,8 @@ impl Video {
         let output = parser
             .static_pad("src")
             .ok_or("Missing H.264 parser output")?;
-        guard_caps(&input, |caps| {
+        let events = Arc::new(Events::default());
+        guard_caps(&input, events.clone(), |caps| {
             validate_format(caps)?;
             // h264parse otherwise lets the MP4 track header override the SPS on stream changes.
             caps.make_mut().structure_mut(0).unwrap().remove_fields([
@@ -120,7 +127,7 @@ impl Video {
             Ok(())
         });
         let upstream = input.clone();
-        guard_caps(&output, move |caps| {
+        guard_caps(&output, events.clone(), move |caps| {
             validate_h264(caps)?;
             if !caps.structure(0).unwrap().has_field("colorimetry")
                 && let Some(track) = upstream.peer().and_then(|pad| pad.current_caps())
@@ -132,9 +139,10 @@ impl Video {
             Ok(())
         });
         let selected = input.clone();
+        let tracks = events.clone();
         demux.connect_no_more_pads(move |demux| {
             if !selected.is_linked() {
-                gst::element_error!(demux, gst::StreamError::Format, ("No H.264 video track"));
+                tracks.reject(demux, "No compatible H.264 video track");
             }
         });
         demux.connect_pad_added(move |_, pad| {
@@ -148,7 +156,6 @@ impl Video {
             }
         });
 
-        let events = Arc::new(Events::default());
         let counter = events.clone();
         decoder
             .static_pad("src")
@@ -213,9 +220,10 @@ impl Video {
         } else {
             State::Playing
         };
-        self.pipeline.set_state(target)?;
+        let request = self.pipeline.set_state(target);
         let (result, state, pending) = self.pipeline.state(ClockTime::from_seconds(5));
         self.events.check()?;
+        request?;
         result?;
         if state != target || pending != State::VoidPending {
             return Err(format!("Timed out waiting for {target:?}").into());
@@ -276,6 +284,7 @@ impl Drop for Video {
 
 fn guard_caps(
     pad: &gst::Pad,
+    events: Arc<Events>,
     check: impl Fn(&mut gst::Caps) -> AppResult<()> + Send + Sync + 'static,
 ) {
     let valid = AtomicBool::new(false);
@@ -287,7 +296,7 @@ fn guard_caps(
                 if let Err(error) = check(&mut caps) {
                     valid.store(false, Ordering::Relaxed);
                     if let Some(element) = pad.parent_element() {
-                        gst::element_error!(element, gst::StreamError::Format, ("{error}"));
+                        events.reject(&element, error);
                     }
                     return PadProbeReturn::Drop;
                 }
