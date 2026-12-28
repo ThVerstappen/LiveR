@@ -142,3 +142,20 @@
 - Đã kiểm tra nền M3 trên Windows với 37 bài đạt và 2 bài cần phần cứng chờ chạy riêng. Dùng bộ chạy GStreamer 1.28.10 tại máy và tạo lại tệp liên kết trong thư mục thử, không thay đổi thiết lập hệ thống.
 - Đã chạy cargo test --test session trước khi có App, Command và Settings. Sau khi nối mã, 5/5 ca phiên đạt, gồm tệp di chuyển trong thư mục tiếng Việt, lỗi JSON, lưu thất bại sau khi trình khung, ẩn và mở lại. Cơ chế một phiên đã qua các bài khởi động đồng thời, mở lần hai và tiến trình dừng đột ngột.
 - Đang kiểm tra lại tình huống JSON bị thay thành dữ liệu lỗi trong lúc ứng dụng mở. Còn nối egui, xem thử trên GPU, phát hành nội bộ bản thử và nghiệm thu 30 lần đổi.
+
+## 2026-12-28 17:57 +07:00 — Nghiệm thu M4 Windows và kiểm tra Linux cô lập
+
+- Windows đã dựng bản debug và release liver, chụp được giao diện egui 1200 × 800 ở 125% DPI với cảnh WGSL. Khung nền Win32 hiển thị một lớp 1920 × 1080 dưới icon, không có lớp thứ hai sau khi áp dụng, thoát tiến trình sạch. Đã thử xem trước, hủy bằng Esc, áp dụng và tạm dừng/tiếp tục.
+- Bộ kiểm thử chuỗi phiên đạt 7/7, gồm ca khôi phục và 30 lần đổi nguồn trong một tiến trình. Toàn bộ cargo test --locked trên Windows đạt 43 thư viện, 5 UI, 3 foreground, 7 session và các bộ kiểm thử liên quan, có 2 ca GPU bỏ qua. Clippy mọi target và bản release đạt.
+- Debian 13.8 amd64 mới được nhập trong WSL tách biệt, Sway 1.10.1 headless 1280 × 800, Vulkan llvmpipe. Bản sửa API Wayland dùng raw_display_handle: Some(...), raw_window_handle thường. Linux đạt fmt, Clippy, cargo test 49 ca (1 bỏ qua) và smoke mở lại một manager, dừng mapped window khi hide, mở lại từ lần chạy hai và trả lại điểm ảnh nền sau SIGTERM. Không dùng hoặc thay đổi distro đang có.
+- Còn nghiệm thu macOS thật, Linux GPU thật, Windows game thật 300 giây và toàn bộ QA-01/02/03/04. M5 chưa làm.
+
+## 2026-12-28 18:01 +07:00 — Hoàn tất mã M4
+
+- Đã đánh dấu bốn hạng mục M4 hoàn thành sau khi rà soát tích hợp. Các bằng chứng chính nằm trong m4/test-final3.log, m4/clippy-final4.log, m4/win-gpu-final.log và báo cáo Linux cô lập.
+- M4 đã được kiểm tra trên Windows thật và Debian/Sway headless. Không gán kết quả headless llvmpipe cho GPU Linux thật. Mac thật, Linux GPU thật, game Windows 300 giây và QA-04 vẫn là phần mở của M5 hoặc nghiệm thu phần cứng.
+
+## 2026-12-28 18:02 +07:00 — Rà soát toàn nhánh
+
+- Rà soát toàn nhánh từ d1f8da5 đến 4ad9809 được duyệt, không có lỗi Critical hoặc Important. Một ghi chú Minor được hoãn lại là desktop_presented vẫn là API công khai để dùng làm móc tích hợp và kiểm thử, trong khi luồng chạy chính chỉ gọi sau khi render_player báo đã trình khung.
+- Chưa thay đổi yêu cầu nền tảng chưa có máy thật. Giới hạn còn lại gồm macOS thật, Linux GPU vật lý, Windows game 300 giây và các bài QA hiệu năng.
