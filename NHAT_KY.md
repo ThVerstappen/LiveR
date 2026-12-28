@@ -124,3 +124,9 @@
 - Đã sửa GIF tạm dừng, lần thử lại trễ và giữ nhịp khung thông thường. Preview dừng khi mất tiêu điểm, bị che hoặc thu nhỏ mà không làm thay đổi trạng thái tạm dừng thủ công.
 - Đã làm khung cảnh đến ngay khi tiếp tục sau khi gắn mục tiêu mới, giữ đúng đồng hồ thời gian cảnh. cargo test, Clippy, build release và 5/5 lượt reattach-scene-fixed đều đạt, không có dòng FAIL.
 - Đã commit d2a6bf6. Còn lại là kiểm thử chéo và smoke test cuối của nhánh.
+
+## 2026-12-28 15:20 +07:00 — Chốt M3
+
+- Đã hoàn thành kiểm thử lại sau rà soát. `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` và `cargo test --locked` đạt 29 bài, 1 bài GPU được đánh dấu cần adapter. Smoke release cho MP4, GIF, cảnh WGSL, tệp lỗi và gắn lại đạt.
+- Đã ghi báo cáo M3, CSV gốc, nhật ký DXGI/Sway, kiểm tra chéo Apple silicon và hướng dẫn môi trường vào `docs/superpowers/qa/2026-12-28-m3/`. Đã nêu rõ giới hạn chưa có Mac thật, Linux GPU thật và preview focus trên Sway headless.
+- M3 hoàn thành phần mã và bằng chứng trên môi trường sẵn có. Còn lại là nghiệm thu phần cứng bổ sung được đánh dấu trong kế hoạch và các hạng mục M4/M5.
