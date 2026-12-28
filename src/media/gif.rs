@@ -1,5 +1,6 @@
 use std::fs::File;
 use std::io::{BufReader, Seek};
+use std::iter::Fuse;
 use std::path::Path;
 use std::time::Duration;
 
@@ -11,9 +12,10 @@ use crate::AppResult;
 
 pub(super) struct Gif {
     file: File,
-    frames: Frames<'static>,
+    frames: Fuse<Frames<'static>>,
     current: image::Frame,
     first: bool,
+    animated: bool,
 }
 
 impl Gif {
@@ -25,10 +27,11 @@ impl Gif {
             frames,
             current,
             first: true,
+            animated: false,
         })
     }
 
-    fn start(file: &File) -> AppResult<(Frames<'static>, image::Frame)> {
+    fn start(file: &File) -> AppResult<(Fuse<Frames<'static>>, image::Frame)> {
         let mut decoder = GifDecoder::new(BufReader::new(file.try_clone()?))?;
         let (width, height) = decoder.dimensions();
         validate_size([width, height])?;
@@ -42,26 +45,33 @@ impl Gif {
 
         let mut frames = decoder.into_frames();
         let first = frames.next().ok_or("GIF has no frames")??;
-        Ok((frames, first))
+        Ok((frames.fuse(), first))
     }
 
-    pub(super) fn next(&mut self) -> AppResult<(Frame<'_>, Duration)> {
+    pub(super) fn next(&mut self) -> AppResult<Option<(Frame<'_>, Duration)>> {
         if self.first {
             self.first = false;
         } else if let Some(frame) = self.frames.next() {
             self.current = frame?;
-        } else {
+            self.animated = true;
+        } else if self.animated {
             self.file.rewind()?;
             (self.frames, self.current) = Self::start(&self.file)?;
+            self.animated = false;
+        } else {
+            return Ok(None);
         }
 
+        let delay = Duration::from(self.current.delay()).max(Duration::from_millis(10));
+        Ok(Some((self.current(), delay)))
+    }
+
+    pub(super) fn current(&self) -> Frame<'_> {
         let buffer = self.current.buffer();
-        let frame = Frame::Rgba {
+        Frame::Rgba {
             size: [buffer.width(), buffer.height()],
             data: buffer,
-        };
-        let delay = Duration::from(self.current.delay()).max(Duration::from_millis(10));
-        Ok((frame, delay))
+        }
     }
 }
 
@@ -81,7 +91,7 @@ mod tests {
     fn composites_partial_frames_and_resets_at_loop() {
         let mut gif = open("transparent.gif").unwrap();
         for (ms, right) in [(40, [0; 4]), (120, [0, 0, 255, 255]), (40, [0; 4])] {
-            let (Frame::Rgba { size, data }, delay) = gif.next().unwrap() else {
+            let Some((Frame::Rgba { size, data }, delay)) = gif.next().unwrap() else {
                 panic!("expected RGBA")
             };
             assert_eq!(size, [160, 90]);
@@ -93,9 +103,19 @@ mod tests {
     }
 
     #[test]
-    fn zero_delay_does_not_spin() {
+    fn static_gif_stops_after_one_frame_and_can_be_redrawn() {
         let mut gif = open("zero.gif").unwrap();
-        assert!(gif.next().unwrap().1 >= Duration::from_millis(10));
+        let Some((Frame::Rgba { data, .. }, delay)) = gif.next().unwrap() else {
+            panic!("expected RGBA")
+        };
+        assert!(delay >= Duration::from_millis(10));
+        let original = data.to_vec();
+        assert!(gif.next().unwrap().is_none());
+        assert!(gif.next().unwrap().is_none());
+        let Frame::Rgba { data, .. } = gif.current() else {
+            panic!("expected RGBA")
+        };
+        assert_eq!(data, original);
     }
 
     #[test]
@@ -108,7 +128,7 @@ mod tests {
     #[test]
     fn reports_a_broken_second_frame_only_when_due() {
         let mut gif = open("late-error.gif").unwrap();
-        assert!(gif.next().is_ok());
+        assert!(gif.next().unwrap().is_some());
         assert!(gif.next().is_err());
     }
 }
