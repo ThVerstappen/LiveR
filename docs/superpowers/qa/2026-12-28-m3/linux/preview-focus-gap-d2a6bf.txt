@@ -1,0 +1,7 @@
+Preview focus supplemental test on this headless Sway setup
+
+P changed the 530x72 control window to the 960x540 preview. Sway then focused Mines, and the
+preview window was visible but unfocused. The expected hidden predicate did not pause the player
+under this native Wayland session. LiveR remained in Preview and presented frames while Mines
+was focused. This is a failed environment check and remains an open QA gap. No production files
+were changed by this test.

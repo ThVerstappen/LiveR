@@ -1,0 +1,30 @@
+QA-01 · Windows 11 · 28/12/2026, 14:44–14:50 +07:00
+Desktop trống khi đo. Sau khi đóng ứng dụng, không còn cửa sổ điều khiển hoặc lớp LiveR.
+SHA-256 desktop.exe 123995e7a3b79e9d7214226bcd74b014ac0345a4ec62d7bc82f12c8a7d96e945
+Lệnh và cấu hình có trong method.txt. Trạng thái Playing ở cả 301 mốc trong active.csv.
+Phiên đo là khoảng QPC [34298118362, 37298118936), tần số 10.000.000 Hz.
+Tổng thời gian lấy mẫu 300,000066 giây. Thời gian CPU tăng từ 6,75 lên 42,609375 giây.
+CPU 100 × (42,609375 − 6,75) / 8 / 300,000066 = 1,494140% toàn máy.
+Tổng Working Set cao nhất 208.318.464 byte, tương đương 198,668 MiB.
+GPU Engine 3D trung bình 32,790684%, VideoDecode 7,378653%, Copy và VideoProcessing 0%.
+GPU Process Memory đỉnh 151.519.232 byte bộ nhớ dùng chung và 0 byte bộ nhớ riêng.
+
+Từ frames.txt, 8.999 dòng presented trong khoảng QPC trên, ID trình ứng dụng từ 914 đến 9.912.
+8.998 mã DXGI phân biệt trên 9.000 khung lý thuyết. Mã DXGI từ 913 đến 9.911.
+Một lần đọc lặp và một mã không quan sát được. Không nội suy khung thiếu.
+Khoảng QPC trên 50 ms là 87/8.997 = 0,966989%. Khoảng cao nhất 66,6587 ms.
+Theo số chu kỳ quét cách nhau, có 306 lần một chu kỳ, 8.380 lần hai, 310 lần ba và một lần bốn.
+Có 86 khoảng ba chu kỳ hơi quá 50 ms theo QPC. Giữ nguyên các khoảng đó khi so ngưỡng.
+Kết quả khoảng thời gian nằm sát mức 1%. Một lượt chưa đủ để khẳng định độ ổn định trên máy khác.
+
+Lần tua | Mã DXGI trước → sau | Chu kỳ quét | Chênh lệch QPC (ms)
+1         1800 → 1801           3             49,9958
+2         3600 → 3601           3             49,9965
+3         5400 → 5401           3             49,9984
+4         7200 → 7201           3             50,0012
+5         9000 → 9001           3             50,0013
+
+Đối chiếu hai mã DXGI ứng với lệnh trình cuối và lệnh trình đầu của mỗi vòng.
+Thông số này thường về trễ một khung. Ví dụ, dòng frames=1801 báo dxgi=1800.
+Mốc này không xác nhận nội dung điểm ảnh. Khung trước vẫn nằm trên bề mặt trong lúc seek.
+Chưa kiểm tra quang học hiện tượng chớp đen trên màn hình Windows.

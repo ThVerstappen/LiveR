@@ -1,0 +1,70 @@
+QA-01 | LiveR a16275f056785e200824021b10cc1c73608a662f | 28/12/2026 | Debian 13, Sway headless
+LIVER_TRACE_FRAMES=1 desktop target/fixtures/1080p30.mp4
+SHA-256 desktop ccccad5f1892e81f5aa21903a63f3aab87005221f2e2e6fb1b57ba4a089be191
+SHA-256 MP4     dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822
+Một đầu ra ảo 1920×1080 ở 60 Hz, pixman. Giải mã H.264 openh264dec và Vulkan llvmpipe đều dùng CPU.
+Điều khiển ở workspace 1, nền hiện trên workspace trống 2. Làm nóng 30 giây.
+Số đo từ 1102899086617 đến trước 1402899038167 ns theo CLOCK_MONOTONIC, tổng cộng 299.999952 giây.
+301 dòng gồm mốc đầu và 300 mẫu cách nhau một giây. Mỗi mẫu chỉ có một tiến trình LiveR.
+CPU = 100 × (117120 − 11377) / 100 / 8 / 299.999952 = 44.0596% toàn máy.
+VmRSS cao nhất 190.3711 MiB. Chưa đo tải hay bộ nhớ GPU vật lý.
+Các tiến trình Sway, bộ đọc điểm ảnh và bộ lấy mẫu chạy ngoài LiveR, không tính vào CPU hay RSS trên.
+
+Đầu ra Sway
+Giao thức zwlr_screencopy_manager_v1 v2, capture_output_region, copy_with_damage.
+Chụp vùng 384×144 tại (768,468). Theo mỗi chiều, lấy một điểm ở vị trí 2, 6, 10, ... cách nhau 4 px.
+Mỗi ảnh cho 3.456 bit theo ngưỡng kênh xanh lá ≥ 128. Thời gian từ sự kiện ready của Sway.
+Tạo 1.800 mẫu chuẩn từ chính tệp MP4 bằng avdec_h264 rồi cắt cùng vùng, GRAY8 ≥ 126.
+Khoảng cách Hamming nhỏ nhất giữa hai mẫu chuẩn là 43. Chỉ nhận dạng khi sai tối đa 21 bit.
+frames.csv lưu cả các số lặp. Mã −1 dành cho ảnh không khớp. Bỏ lần lặp liên tiếp khi đếm khung mới.
+Không thể loại trừ lần cập nhật bị bộ quan sát bỏ lỡ, hoặc một chớp đen nằm giữa hai lần chụp.
+
+Số ảnh quan sát 8955, không nhận dạng 0, vùng số tối hoàn toàn 0.
+Khung mới nhận dạng 8955 / 9.000 dự kiến, ngưỡng 8.910. Số khung bỏ qua giữa hai số đã đọc 44.
+Khoảng cách > 50 ms là 524/8954 (5.8521%), tối đa 82.824 ms.
+Phân bố bước nhảy số khung theo modulo 1800 (bước, số lần) [(1, 8910), (2, 44)]
+Các lần chuyển vòng (thời điểm trước, số trước → số sau, khoảng cách, thời điểm sau)
+1131826431931  1799 → 0000  39.589 ms  1131866021331
+1191841743771  1799 → 0000  34.490 ms  1191876233971
+1251865719667  1799 → 0000  39.601 ms  1251905320868
+1311865257328  1799 → 0000  33.308 ms  1311898565029
+1371868329898  1799 → 0000  63.221 ms  1371931551198
+
+Bộ đếm trong ứng dụng
+Nhận 8998 dòng presented trong khoảng đo, gồm khung 933 đến 9930.
+Số vòng lặp từ 0 lên 5. Khoảng cách > 50 ms giữa các dòng theo thời gian nội bộ
+là 963/8997. Lệnh trình khung không xác nhận hình đã hiện ra.
+
+Đối chiếu các luồng trong /proc/<pid>/task. Số tick lấy riêng từng luồng có thể bị làm tròn.
+Threads by /proc comm | CPU ticks | % machine | % of LiveR process ticks
+llvmpipe-*            91859   38.275   86.870
+qtdemux0:sink         11663    4.860   11.030
+desktop                2195    0.915    2.076
+liver-sway               28    0.012    0.026
+pool-spawner              0    0.000    0.000
+desktop:disk$0            0    0.000    0.000
+Thread tick sum: 105745 process CPU ticks: 105743 difference: 2
+
+Nhật trình
+1071533559205 folder /home/qa/qa-20261228-143632-active-mp4 source /home/qa/snap-20261228-142823 ['target/fixtures/1080p30.mp4'] release SHA256 ccccad5f1892e81f5aa21903a63f3aab87005221f2e2e6fb1b57ba4a089be191
+1071816492093 app LiveR: decoder=openh264dec
+1071839601792 app 0.023392s transition frames=0 decoded=1 loops=0
+1071839729392 app 0.023562s Playing frames=0 decoded=1 loops=0
+1071891038489 pid 18370 initial liver
+1072899445746 warmup 30 measure 300 logical_cpus 8 hz 100
+1102901303817 sample 0 11377 191848 1 last (1102890393317, 'presented', 932, 933, 0, 31.07418)
+1132899720444 sample 30 21288 194940 1 last (1132896333144, 'presented', 1832, 1833, 1, 61.080157)
+1162903294791 sample 60 30441 194940 1 last (1162863013491, 'presented', 2731, 2732, 1, 91.046842)
+1192899889665 sample 90 41023 194940 1 last (1192874552265, 'presented', 3631, 3632, 2, 121.058377)
+1222901084546 sample 120 50565 194940 1 last (1222872144246, 'presented', 4531, 4532, 2, 151.055935)
+1252899925885 sample 150 60630 194940 1 last (1252898760385, 'presented', 5431, 5432, 3, 181.082581)
+1282901684790 sample 180 70809 194940 1 last (1282886701290, 'presented', 6331, 6332, 3, 211.070528)
+1312899711935 sample 210 81501 194940 1 last (1312896047035, 'presented', 7231, 7232, 4, 241.079844)
+1342901604685 sample 240 92637 194940 1 last (1342895615485, 'presented', 8131, 8132, 4, 271.079448)
+1372899690104 sample 270 104847 194940 1 last (1372881635804, 'presented', 9030, 9031, 5, 301.065453)
+1402907495066 sample 300 117120 194940 1 last (1402889473867, 'presented', 9930, 9931, 5, 331.073298)
+1402907749966 CPU% 44.059590448957195
+1403207941763 last active (1403199948663, 'presented', 9939, 9940, 5, 331.383752)
+1403500700059 app 331.684472s detached frames=9948 decoded=9949 loops=5
+1403612222258 PASS active mp4 exit 0
+1403617357858 archived /home/qa/qa-20261228-143632-active-mp4

@@ -1,0 +1,133 @@
+LiveR 0.1.0 | Debian 13 amd64 | 28/12/2026 | UTC+07
+Git a16275f056785e200824021b10cc1c73608a662f
+Bản sao ext4 gồm Cargo.toml, Cargo.lock, build.rs, assets, src, tests, examples.
+Đối chiếu SHA-256 từng tệp trước và sau khi dựng. Biên dịch ngoại tuyến sau cargo fetch --locked.
+Video H.264 SDR BT.709 1920×1080p30, 60 giây, 1.800 khung, không âm thanh
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  target/fixtures/1080p30.mp4
+
+WSL2, Debian 13.5, 8 CPU logic, 100 tick/giây. Sway headless dùng pixman.
+GPU Vulkan là llvmpipe trên CPU. Không có thiết bị VA giải mã H.264.
+6.18.33.2-microsoft-standard-WSL2 x86_64
+Model name:                              Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+sway version 1.10.1
+gstreamer1.0-libav:amd64	1.26.2-1+deb13u1
+gstreamer1.0-plugins-bad:amd64	1.26.2-3+deb13u4
+libgstreamer1.0-dev	1.26.2-2
+libwayland-client0:amd64	1.23.1-3
+libwlroots-0.18:amd64	0.18.2-3
+mesa-vulkan-drivers:amd64	25.0.7-2+deb13u1
+sgt-puzzles	20230410.71cf891-2+b2
+qtdemux: present
+h264parse: present
+vah264dec: absent
+openh264dec: present
+avdec_h264: present
+	deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+	deviceName         = llvmpipe (LLVM 19.1.7, 256 bits)
+	driverInfo         = Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+{"name":"HEADLESS-1","active":true,"current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"rect":{"x":0,"y":0,"width":1920,"height":1080}}
+
+2026-12-28T14:28:26+07:00 cargo fmt --check
+2026-12-28T14:28:26+07:00 fmt passed
+2026-12-28T14:28:26+07:00 cargo clippy --locked --all-targets -- -D warnings
+2026-12-28T14:28:29+07:00 clippy passed
+2026-12-28T14:28:29+07:00 cargo test --locked --test media
+2026-12-28T14:28:49+07:00 media passed
+2026-12-28T14:28:49+07:00 cargo test --locked
+2026-12-28T14:29:06+07:00 test passed
+2026-12-28T14:29:06+07:00 cargo test --locked --all-targets
+2026-12-28T14:29:19+07:00 all passed
+2026-12-28T14:29:19+07:00 cargo test --locked --lib -- --ignored --nocapture
+2026-12-28T14:29:19+07:00 gpu passed
+2026-12-28T14:29:19+07:00 cargo build --locked --release --example desktop
+2026-12-28T14:29:25+07:00 release passed
+ccccad5f1892e81f5aa21903a63f3aab87005221f2e2e6fb1b57ba4a089be191  /home/qa/build/release/examples/desktop
+
+Không cộng lại lần chạy con reject_invalid_media trong mỗi bộ kiểm thử.
+cargo test --locked               30 đạt, 1 bỏ qua theo mặc định
+cargo test --locked --all-targets 34 đạt, 1 bỏ qua theo mặc định
+Đọc lại điểm ảnh bằng Vulkan       1 đạt khi chạy riêng
+
+Compiling liver v0.1.0 (/home/qa/snap-20261228-142823)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s
+     Running unittests src/lib.rs (/home/qa/build/debug/build/liver/8c21a4a1470af12d/out/liver-8c21a4a1470af12d)
+
+running 24 tests
+test desktop::sway::tests::only_a_focused_window_without_fullscreen_events_needs_geometry_checks ... ok
+test desktop::sway::tests::selects_focused_active_output_and_never_substitutes_for_a_lost_target ... ok
+test desktop::sway::tests::only_visible_focused_views_on_the_target_count_as_fullscreen ... ok
+test desktop::sway::tests::floating_view_inherits_container_fullscreen_but_not_workspace ... ok
+test desktop::sway::tests::title_events_do_not_rescan_the_tree_while_a_game_is_paused ... ok
+test desktop::sway::tests::ipc_framing_rejects_events_and_unbounded_lengths ... ok
+test media::gif::tests::rejects_invalid_canvas_and_frame_before_playback ... ok
+test media::tests::dimensions_allow_portrait_and_reject_oversized_frames ... ok
+test media::tests::scene_is_idle_until_started_and_after_stop ... ok
+test media::video::tests::rejects_empty_truncated_and_mislabeled_parameter_sets ... ok
+test media::video::tests::checks_coded_dimensions_in_configuration_and_access_units ... ok
+test media::video::tests::rejects_unescaped_annex_b_start_codes_in_avc_units ... ok
+test policy::tests::anamorphic_video_is_cropped_in_display_coordinates ... ok
+test media::gif::tests::static_gif_stops_after_one_frame_and_can_be_redrawn ... ok
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ignored, requires a wgpu adapter for offscreen pixel readback
+test render::tests::nv12_matrix_and_range_match_sdr_reference_colors ... ok
+test render::tests::scene_time_excludes_paused_duration ... ok
+test media::gif::tests::reports_a_broken_second_frame_only_when_due ... ok
+test media::tests::gif_waits_for_each_deadline_and_freezes_on_pause ... ok
+test render::tests::builtin_shaders_validate ... ok
+test media::gif::tests::composites_partial_frames_and_resets_at_loop ... ok
+test media::video::tests::reads_plane_offsets_padding_and_full_range ... ok
+test media::video::tests::rejects_unsupported_stream_changes ... ok
+test media::video::tests::wakes_for_due_frames_and_loops ... ok
+
+test result: ok. 23 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/foreground.rs (/home/qa/build/debug/build/liver/914ecfdbf5a6d5c6/out/foreground-914ecfdbf5a6d5c6)
+
+running 2 tests
+test foreground_matrix ... ok
+test manual_game_and_target_loss_remain_independent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/media.rs (/home/qa/build/debug/build/liver/be2f918865321073/out/media-be2f918865321073)
+
+running 3 tests
+test detect_only_local_supported_files ... ok
+
+running 1 test
+test reject_invalid_media ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.09s
+
+test reject_invalid_media ... ok
+test pause_stops_work ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.53s
+
+     Running tests/policy.rs (/home/qa/build/debug/build/liver/2ed41d8ae2569533/out/policy-2ed41d8ae2569533)
+
+running 2 tests
+test all_pause_combinations ... ok
+test center_crop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/desktop.rs (/home/qa/build/debug/build/liver/36259c975800a12a/out/desktop-36259c975800a12a)
+
+running 4 tests
+test tests::command_line_accepts_one_local_source_or_the_default_scene ... ok
+test tests::retries_back_off_and_stop_on_windows ... ok
+test tests::virtual_keyboard_symbols_take_priority_over_scancodes ... ok
+test tests::rejected_replacement_keeps_the_previous_player ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (/home/qa/build/debug/build/liver/8c21a4a1470af12d/out/liver-8c21a4a1470af12d)
+
+running 1 test
+llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan)
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.14s

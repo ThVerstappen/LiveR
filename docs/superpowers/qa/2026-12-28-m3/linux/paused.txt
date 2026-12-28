@@ -1,0 +1,99 @@
+QA-03 | LiveR a16275f | Sway headless | 28/12/2026
+LIVER_TRACE_FRAMES=1 desktop target/fixtures/1080p30.mp4
+Giải mã openh264dec và dựng hình Vulkan llvmpipe đều chạy trên CPU.
+Đầu ra 1920×1080, 60 Hz. Mines toàn màn hình ở workspace 2, điều khiển ẩn ở workspace 1.
+Ghi thời điểm nhận sự kiện Sway và dòng stderr bằng đồng hồ đơn điệu Linux (ns).
+Trạng thái Fullscreen sau 0.711 ms kể từ IPC. Sau khi ổn định, làm nóng 30 giây.
+Thời gian đo 299.999761 s, 301 dòng gồm mốc đầu và 300 mẫu cách nhau một giây.
+CPU LiveR = 100 × (1155 − 1155) / 100 / 8 / 299.999761 = 0.000000% toàn máy.
+RSS đỉnh theo VmRSS trong /proc là 187.5273 MiB. Không thấy tiến trình con.
+Khi dừng và khi phát lại, frames=82 decoded=83 loops=0. Không có lệnh trình khung ở giữa.
+Trở về workspace 3 lúc 1024078612832. Nhận dòng presented đầu tiên sau 76.505 ms.
+Vùng số giữa đầu ra Sway hiển thị 0082 sau 77.742 ms, khớp khung tiếp theo (đánh số từ 0000).
+Đây là thời điểm đọc điểm ảnh từ đầu ra ảo. Chưa đo trên GPU hoặc màn hình vật lý.
+Space đã giữ dừng tay khi mở và đóng game. Cửa sổ điều khiển cần có tiêu điểm để nhận Space,
+nên chưa kiểm tra được lệnh bỏ dừng tay khi game vẫn có tiêu điểm trong phiên này.
+
+Nhật trình
+689463683500 folder /home/qa/qa-20261228-143010-pause-mp4 source /home/qa/snap-20261228-142823 ['target/fixtures/1080p30.mp4'] release SHA256 ccccad5f1892e81f5aa21903a63f3aab87005221f2e2e6fb1b57ba4a089be191
+689547299298 app LiveR: decoder=openh264dec
+689564833698 app 0.017783s transition frames=0 decoded=1 loops=0
+689564865998 app 0.017937s Playing frames=0 decoded=1 loops=0
+689604492797 pid 17716 initial liver
+690922092663 app 1.375129s transition frames=41 decoded=42 loops=0
+690922190763 app 1.375229s Paused frames=41 decoded=42 loops=0
+691165959658 app 1.618721s transition frames=41 decoded=42 loops=0
+691166102458 app 1.618888s Paused frames=41 decoded=42 loops=0
+691170280458 Mines 17747 fullscreen 1920x1080 True begin 691159080658
+691982057840 app 2.434926s transition frames=41 decoded=42 loops=0
+691982101940 app 2.435009s Paused frames=41 decoded=42 loops=0
+692649358025 app 3.102288s transition frames=41 decoded=42 loops=0
+692649387525 app 3.102438s Playing frames=41 decoded=42 loops=0
+692780526523 manual pause preserved during Mines (690922176863, 'Paused', 41, 42, 0, 1.375229) resume (692649380925, 'Playing', 41, 42, 0, 3.102438) next (692674298225, 'presented', 42, 43, 0, 3.127287) ms from key request 281.502894
+694019657495 app 4.472666s transition frames=82 decoded=83 loops=0
+694019765495 app 4.472809s Fullscreen frames=82 decoded=83 loops=0
+694020626495 Mines 17772 fullscreen 1920x1080 True begin 694018167795
+694020890695 warmup 30 measure 300 logical_cpus 8 hz 100
+724022265395 sample 0 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+754024730274 sample 30 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+784024728884 sample 60 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+814021892068 sample 90 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+844021535619 sample 120 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+874023240214 sample 150 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+904021591833 sample 180 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+934023965799 sample 210 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+964021986688 sample 240 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+994021563823 sample 270 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+1024021926132 sample 300 1155 192028 1 last (694019752295, 'Fullscreen', 82, 83, 0, 4.472809)
+1024022321732 CPU% 0.0
+1024082439432 app 334.534861s transition frames=82 decoded=83 loops=0
+1024084138432 app 334.537042s Playing frames=82 decoded=83 loops=0
+1024160386333 auto pause (694019752295, 'Fullscreen', 82, 83, 0, 4.472809) resume (1024084061532, 'Playing', 82, 83, 0, 334.537042) next (1024155117533, 'presented', 83, 84, 0, 334.608114) state ms since fullscreen IPC 0.7113 first submitted ms since workspace IPC 76.504701
+1025518969940 app 335.971884s detached frames=124 decoded=125 loops=0
+1025590359541 PASS pause mp4 exit 0
+1025594605141 archived /home/qa/qa-20261228-143010-pause-mp4
+
+Sự kiện Sway
+monotonic_ns,event,change,name,pid,focused,fullscreen_mode,width,height
+689545977398,window,new,liver,17716,False,0,0,0
+689546115698,window,floating,liver,17716,False,0,530,72
+689546189598,window,focus,liver,17716,True,0,530,72
+689605782097,workspace,init,2,,False,1,0,0
+689605921197,workspace,focus,2,,True,1,0,0
+690620924370,workspace,focus,1,,False,1,1920,1080
+690621028770,window,focus,liver,17716,True,0,530,72
+690621102970,workspace,empty,2,,False,1,1920,1080
+691154191958,window,new,sgt-mines,17747,False,0,0,0
+691154538358,window,floating,sgt-mines,17747,False,0,240,304
+691154662758,window,focus,sgt-mines,17747,True,0,240,304
+691162693358,window,fullscreen_mode,sgt-mines,17747,True,1,240,304
+691980389240,window,close,sgt-mines,17747,True,1,1920,1080
+691980507540,window,focus,liver,17716,True,0,530,72
+693588176105,workspace,init,2,,False,1,0,0
+693588297305,workspace,focus,2,,True,1,0,0
+694016574396,window,new,sgt-mines,17772,False,0,0,0
+694016850195,window,floating,sgt-mines,17772,False,0,240,304
+694016883995,window,focus,sgt-mines,17772,True,0,240,304
+694019040995,window,fullscreen_mode,sgt-mines,17772,True,1,240,304
+1024078159732,workspace,init,3,,False,1,0,0
+1024078612832,workspace,focus,3,,True,1,0,0
+1025173481039,window,close,sgt-mines,17772,False,1,1920,1080
+1025173594939,workspace,empty,2,,False,1,1920,1080
+1025187654539,workspace,focus,1,,False,1,1920,1080
+1025187953239,window,focus,liver,17716,True,0,530,72
+1025188194839,workspace,empty,3,,False,1,1920,1080
+1025525511241,window,close,liver,17716,True,0,530,72
+
+Điểm ảnh vùng số trước và sau dừng (khoảng cách Hamming tối thiểu giữa hai mẫu chuẩn là 43)
+monotonic_ns,fixture_frame,hamming_distance,bright_samples
+693873337899,77,0,545
+693941085497,78,0,629
+693974202196,80,0,709
+694007388796,81,0,624
+694023659595,-1,1678,2316
+694041077295,-1,2720,3456
+1024076541032,81,0,624
+1024156354633,82,0,672
+1024194041933,83,0,692
+1024234075133,84,0,674
+Mã −1 là vùng số bị game che hoặc không có mẫu khớp trong 21 điểm sai khác.

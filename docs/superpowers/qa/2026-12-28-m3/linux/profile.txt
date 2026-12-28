@@ -1,0 +1,48 @@
+Chẩn đoán CPU sau QA-01 | LiveR a16275f | Sway headless | 28/12/2026
+SHA-256 desktop ccccad5f1892e81f5aa21903a63f3aab87005221f2e2e6fb1b57ba4a089be191
+
+Trong 300 giây QA-01, 8 luồng llvmpipe chiếm 91.859 tick trên tổng 105.743 tick của LiveR.
+Đó là 86,87% thời gian CPU của tiến trình và 38,275% toàn máy. Xem active.txt.
+Luồng qtdemux0:sink dùng 11.663 tick và bao gồm nhiều bước xử lý GStreamer.
+
+Các phép thử ngắn sau đây chạy riêng sau khi QA-01 kết thúc. Không cộng các thời gian
+bên dưới để suy ra tổng tải LiveR, thời gian chờ, thời gian dựng shader hoặc độ trễ hiển thị.
+
+1. Thời gian gửi texture trong bản release
+
+Chạy cùng tệp 1080p30.mp4. Đưa cửa sổ điều khiển sang workspace khác. Sau 6 giây,
+lấy mẫu user space của riêng luồng chính bằng perf 6.12.122 trên Debian.
+perf record -F 997 -e cpu-clock:u --call-graph dwarf,8192 -t <TID chính> -- sleep 20
+Phân tích perf script -F time,period,ip,sym,dso. Mỗi mẫu có write_texture trong ngăn xếp
+được tính một lần kể cả khi có hàm gọi lồng nhau. Có 336/528 mẫu, không mất mẫu nào.
+Tổng period của nhóm này là 337.011.024 ns. Lấy xấp xỉ 337,011 ms chia 604 khung đã trình
+trong khoảng đo được 0,558 ms CPU/khung. Đây là ước tính bằng lấy mẫu. Để đối chiếu,
+/proc báo 44 tick user và 22 tick system trên luồng chính, tương đương 440 và 220 ms.
+Thời gian sao chép và xử lý lệnh bất đồng bộ ở luồng khác không nằm trong con số này.
+
+2. Giải mã và chuyển định dạng trong đường ống GStreamer độc lập
+
+Dùng đúng video và các phần tử chính của nguồn phát, thay đầu nhận bằng fakesink theo đồng hồ.
+Không chạy LiveR trong phép đo này. Không bao gồm xử lý appsink hoặc tải texture.
+filesrc location=target/fixtures/1080p30.mp4 ! qtdemux ! h264parse ! openh264dec !
+videoconvert ! video/x-raw,format=NV12 ! fakesink sync=true
+Gắn probe GST_PAD_PROBE_TYPE_BUFFER ở sink và src của openh264dec và videoconvert.
+Đo hiệu hai lần đọc CLOCK_THREAD_CPUTIME_ID và CLOCK_MONOTONIC, giữ khung 31 đến 330.
+Chuyển sang NV12 là đổi bố trí dữ liệu YUV. Bước chuyển thành RGB trong shader dùng llvmpipe,
+chưa tách khỏi các công việc khác của bộ dựng hình.
+
+Bước           Đồng hồ        n     TB ms    Trung vị ms   P95 ms
+H264           CPU luồng     300    5.8382       5.2673    13.7502
+H264           Đơn điệu      300    5.8356       5.2644    13.7484
+NV12           CPU luồng     300    1.3203       1.1395     2.6282
+NV12           Đơn điệu      300    1.3192       1.1369     2.6271
+
+Trích nhật trình perf
+Frame counts at perf boundaries 177 781 delta 604
+Main thread, monotonic ns, user ticks and system ticks: (1416414105789, 18, 9) (1436541850664, 62, 31)
+Data points 528 main thread inclusive write_texture samples 336 main user time / sampled upload CPU estimate (ms) 440 337.011
+Estimated write_texture total CPU ns 337011024 per presented frame CPU ms 0.55797
+# Total Lost Samples: 0
+# Samples: 528  of event 'cpu-clock:u'
+    63.64%     0.19%  desktop  desktop                       [.] _RNvMs4_NtNtCs3xzYoUpQdFh_4wgpu3api5queueNtB5_5Queue13write_texture
+    63.45%     0.57%  desktop  desktop                       [.] _RNvMs5_NtNtCsbe8TbLHyY77_9wgpu_core6device5queueNtB5_5Queue13write_texture

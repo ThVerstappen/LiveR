@@ -1,0 +1,6 @@
+event,qpc,state
+before_manual,38284804795,Playing
+manual_stable,38287461948,Paused
+game_foreground,38289186286,Paused
+manual_over_game,38294692542,Paused
+automatic_only,38294847752,Game

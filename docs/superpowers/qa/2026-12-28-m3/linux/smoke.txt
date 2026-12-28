@@ -1,0 +1,57 @@
+LiveR | Sway headless | a16275f | LIVER_TRACE_FRAMES=1
+Một đầu ra 1920×1080, 60 Hz. Cửa sổ điều khiển ở workspace khác khi chụp nền.
+Space để dừng tay. Mở Mines toàn màn hình, đóng game, bấm Space để phát lại.
+Mở Mines lần nữa và bật toàn màn hình trong 3 giây. Trở về workspace trống, sau đó Esc.
+Mỗi mốc tính từ CLOCK_MONOTONIC của Linux, đơn vị ns. Thời gian nội bộ LiveR tính bằng giây.
+Từ IPC đến presented là thời gian quan sát lệnh trình khung, chưa xác nhận màn hình vật lý.
+Chụp bằng grim. Mỗi mẫu gồm 16 chữ số đầu SHA-256 dữ liệu ảnh và bộ ba RGB tại
+(480,540), (960,540), (1440,540). Kiểm tra chấm đỏ, nền đen và chấm xanh bật/tắt ở GIF.
+
+$ desktop tests/fixtures/transparent.gif
+655396760852 app 0.020306s Playing frames=0 decoded=0 loops=0
+656824511158 Sway pixel snapshots [('2182ff8f63edfc52', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('2182ff8f63edfc52', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('027a8521da7b1249', [(255, 0, 0), (0, 0, 0), (0, 0, 0)])]
+657083297559 app 1.706984s Paused frames=22 decoded=22 loops=0
+657329949260 app 1.953699s Paused frames=22 decoded=22 loops=0
+657330703960 Mines 17461 fullscreen 1920x1080 True begin 657328186960
+658137106463 app 2.760865s Paused frames=22 decoded=22 loops=0
+658805157463 app 3.428854s Playing frames=22 decoded=22 loops=0
+658935211662 manual pause preserved during Mines (657083290159, 'Paused', 22, 22, 0, 1.706984) resume (658805151363, 'Playing', 22, 22, 0, 3.428854) next (658886692263, 'presented', 23, 23, 0, 3.510405) ms from key request 339.173698
+660113291556 app 4.737033s Fullscreen frames=38 decoded=38 loops=0
+660114380256 Mines 17485 fullscreen 1920x1080 True begin 660111749456
+663120727739 app 7.744445s Playing frames=38 decoded=38 loops=0
+663181097639 auto pause (660113283756, 'Fullscreen', 38, 38, 0, 4.737033) resume (663120719139, 'Playing', 38, 38, 0, 7.744445) next (663172455039, 'presented', 39, 39, 0, 7.796218) state ms since fullscreen IPC 0.7392 first submitted ms since workspace IPC 52.6157
+664489351131 app 9.112929s detached frames=55 decoded=55 loops=0
+664603442331 PASS smoke gif exit 0
+
+$ desktop
+665063841028 app 0.016753s Playing frames=0 decoded=0 loops=0
+667314749106 Sway pixel snapshots [('35c1299e1942a2a8', [(113, 66, 140), (141, 132, 178), (72, 176, 198)]), ('ee05dc422fe4616c', [(123, 68, 144), (108, 146, 178), (102, 153, 184)]), ('906316d0f615bdce', [(129, 76, 148), (77, 157, 182), (126, 132, 173)]), ('b1166e1ff7c25dc3', [(133, 94, 155), (56, 166, 187), (142, 111, 166)])]
+667571625601 app 2.524817s Paused frames=75 decoded=0 loops=0
+667775976798 app 2.729191s Paused frames=75 decoded=0 loops=0
+667776806798 Mines 17548 fullscreen 1920x1080 True begin 667774315898
+668588910683 app 3.542070s Paused frames=75 decoded=0 loops=0
+669257071671 app 4.210192s Playing frames=75 decoded=0 loops=0
+669386949569 manual pause preserved during Mines (667571619501, 'Paused', 75, 0, 0, 2.524817) resume (669257061071, 'Playing', 75, 0, 0, 4.210192) next (669268696071, 'presented', 76, 0, 0, 4.221827) ms from key request 269.710495
+670564833447 app 5.518044s Fullscreen frames=114 decoded=0 loops=0
+670565973447 Mines 17569 fullscreen 1920x1080 True begin 670563121547
+673577756693 app 8.530843s Playing frames=114 decoded=0 loops=0
+673598266692 auto pause (670564828147, 'Fullscreen', 114, 0, 0, 5.518044) resume (673577731393, 'Playing', 114, 0, 0, 8.530843) next (673588621193, 'presented', 115, 0, 0, 8.541822) state ms since fullscreen IPC 0.8739 first submitted ms since workspace IPC 12.5821
+674866644471 app 9.819827s detached frames=153 decoded=0 loops=0
+674994372270 PASS smoke scene exit 0
+
+$ desktop target/fixtures/1080p30.mp4
+675364167666 app LiveR: decoder=openh264dec
+675381061365 app 0.017140s Playing frames=0 decoded=1 loops=0
+677241101144 Sway pixel snapshots [('6d2ebca24c1d8dcd', [(0, 254, 0), (0, 0, 0), (253, 0, 252)]), ('72e9b1aae5ca370e', [(0, 254, 0), (0, 0, 0), (253, 0, 252)]), ('674686552eb42821', [(0, 254, 0), (0, 0, 0), (253, 0, 252)]), ('6fd6d5c9ecfa6b2c', [(0, 254, 0), (0, 0, 0), (253, 0, 252)])]
+677530099040 app 2.166194s Paused frames=65 decoded=66 loops=0
+677791616737 app 2.427437s Paused frames=65 decoded=66 loops=0
+677795188437 Mines 17635 fullscreen 1920x1080 True begin 677784350537
+678602841528 app 3.238907s Paused frames=65 decoded=66 loops=0
+679269062020 app 3.905172s Playing frames=65 decoded=66 loops=0
+679399244518 manual pause preserved during Mines (677530075840, 'Paused', 65, 66, 0, 2.166194) resume (679269055120, 'Playing', 65, 66, 0, 3.905172) next (679298882620, 'presented', 66, 67, 0, 3.934955) ms from key request 285.401797
+680602592704 app 5.238702s Fullscreen frames=105 decoded=106 loops=0
+680603877904 Mines 17659 fullscreen 1920x1080 True begin 680599942104
+683610588554 app 8.246698s Playing frames=105 decoded=106 loops=0
+683640586454 auto pause (680602574204, 'Fullscreen', 105, 106, 0, 5.238702) resume (683610563354, 'Playing', 105, 106, 0, 8.246698) next (683640421154, 'presented', 106, 107, 0, 8.276502) state ms since fullscreen IPC 1.1095 first submitted ms since workspace IPC 30.6328
+684920050720 app 9.556018s detached frames=144 decoded=145 loops=0
+685044213917 PASS smoke mp4 exit 0

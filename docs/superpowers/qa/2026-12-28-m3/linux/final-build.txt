@@ -1,0 +1,239 @@
+LiveR 0.1.0 | Debian 13, Sway headless | 28/12/2026 | UTC+07
+Kiểm tra bổ sung sau đợt đo a16275f.
+Git 2ce7a42cbe180195bfd69b1d0d55d05b0d424737
+SHA-256 tệp thực thi 5c4451acd268f5e661d9c245a6ec96189596fd667fe6ab6d0d80f11bddcef326
+SHA-256 danh sách mã nguồn và mẫu nhỏ aebdf71d92d7b4ce526880f07b733bd0fa542c9ba549bbc621f180b73137b564
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  target/fixtures/1080p30.mp4
+Đối chiếu SHA-256 từng tệp của bản sao ext4 với thư mục dự án sau khi thử.
+Rust 1.100.1, GStreamer 1.26.2, Vulkan llvmpipe và cấu hình Sway trong build.txt.
+Các tệp active, paused, off, frames và profile thuộc đợt a16275f. Không gán chúng cho bản này.
+
+2026-12-28T14:50:16+07:00 cargo fmt --check
+2026-12-28T14:50:16+07:00 fmt passed
+2026-12-28T14:50:16+07:00 cargo clippy --locked --all-targets -- -D warnings
+2026-12-28T14:50:18+07:00 clippy passed
+2026-12-28T14:50:18+07:00 cargo test --locked --test media
+2026-12-28T14:50:33+07:00 media passed
+2026-12-28T14:50:33+07:00 cargo test --locked
+2026-12-28T14:50:51+07:00 test passed
+2026-12-28T14:50:51+07:00 cargo test --locked --all-targets
+2026-12-28T14:51:04+07:00 all passed
+2026-12-28T14:51:04+07:00 cargo test --locked --lib -- --ignored --nocapture
+2026-12-28T14:51:04+07:00 gpu passed
+2026-12-28T14:51:04+07:00 cargo build --locked --release --example desktop
+2026-12-28T14:51:14+07:00 release passed
+5c4451acd268f5e661d9c245a6ec96189596fd667fe6ab6d0d80f11bddcef326  /home/qa/build/release/examples/desktop
+
+Số đạt và bỏ qua, đã loại kết quả tiến trình con của reject_invalid_media
+
+media    3 đạt, 0 bỏ qua
+test     37 đạt, 1 bỏ qua
+all      41 đạt, 1 bỏ qua
+gpu      1 đạt, 0 bỏ qua
+
+Kiểm thử tất cả target
+Compiling liver v0.1.0 (/home/qa/snap-20261228-145014)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running unittests src/lib.rs (/home/qa/build/debug/build/liver/8c21a4a1470af12d/out/liver-8c21a4a1470af12d)
+
+running 31 tests
+test desktop::sway::tests::floating_view_inherits_container_fullscreen_but_not_workspace ... ok
+test desktop::sway::tests::selects_focused_active_output_and_never_substitutes_for_a_lost_target ... ok
+test desktop::sway::tests::only_a_focused_window_without_fullscreen_events_needs_geometry_checks ... ok
+test desktop::sway::tests::title_events_do_not_rescan_the_tree_while_a_game_is_paused ... ok
+test desktop::sway::tests::only_visible_focused_views_on_the_target_count_as_fullscreen ... ok
+test desktop::sway::tests::ipc_framing_rejects_events_and_unbounded_lengths ... ok
+test media::local::tests::checks_the_exact_mount_and_rejects_remote_and_unknown_mounts ... ok
+test media::local::tests::rejects_character_devices ... ok
+test media::local::tests::rejects_a_fifo_without_opening_it ... ok
+test media::local::tests::rejects_urls_network_and_device_names_before_lookup ... ok
+test media::tests::dimensions_allow_portrait_and_reject_oversized_frames ... ok
+test media::local::tests::resolves_a_relative_file_and_accepts_its_canonical_name ... ok
+test media::gif::tests::rejects_invalid_canvas_and_frame_before_playback ... ok
+test media::tests::scene_is_idle_until_started_and_after_stop ... ok
+test media::video::tests::checks_coded_dimensions_in_configuration_and_access_units ... ok
+test media::gif::tests::static_gif_stops_after_one_frame_and_can_be_redrawn ... ok
+test media::video::tests::rejects_empty_truncated_and_mislabeled_parameter_sets ... ok
+test media::video::tests::rejects_unescaped_annex_b_start_codes_in_avc_units ... ok
+test media::gif::tests::reports_a_broken_second_frame_only_when_due ... ok
+test policy::tests::anamorphic_video_is_cropped_in_display_coordinates ... ok
+test media::tests::a_late_decode_error_can_restore_the_last_source ... ok
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ignored, requires a wgpu adapter for offscreen pixel readback
+test render::tests::nv12_matrix_and_range_match_sdr_reference_colors ... ok
+test media::tests::failed_gif_submission_retries_the_same_frame_without_decoding ... ok
+test render::tests::scene_time_excludes_paused_duration ... ok
+test media::tests::gif_waits_for_each_deadline_and_freezes_on_pause ... ok
+test media::gif::tests::composites_partial_frames_and_resets_at_loop ... ok
+test render::tests::builtin_shaders_validate ... ok
+test media::video::tests::reads_plane_offsets_padding_and_full_range ... ok
+test media::video::tests::rejects_unsupported_stream_changes ... ok
+test media::video::tests::wakes_for_due_frames_and_loops ... ok
+
+test result: ok. 30 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/foreground.rs (/home/qa/build/debug/build/liver/914ecfdbf5a6d5c6/out/foreground-914ecfdbf5a6d5c6)
+
+running 2 tests
+test foreground_matrix ... ok
+test manual_game_and_target_loss_remain_independent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/media.rs (/home/qa/build/debug/build/liver/be2f918865321073/out/media-be2f918865321073)
+
+running 3 tests
+test detect_only_local_supported_files ... ok
+
+running 1 test
+test reject_invalid_media ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.07s
+
+test reject_invalid_media ... ok
+test pause_stops_work ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.53s
+
+     Running tests/policy.rs (/home/qa/build/debug/build/liver/2ed41d8ae2569533/out/policy-2ed41d8ae2569533)
+
+running 2 tests
+test all_pause_combinations ... ok
+test center_crop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/desktop.rs (/home/qa/build/debug/build/liver/36259c975800a12a/out/desktop-36259c975800a12a)
+
+running 4 tests
+test tests::retries_back_off_and_stop_on_windows ... ok
+test tests::virtual_keyboard_symbols_take_priority_over_scancodes ... ok
+test tests::command_line_accepts_one_local_source_or_the_default_scene ... ok
+test tests::rejected_replacement_keeps_the_previous_player ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Đọc lại màu từ bề mặt Vulkan ngoài màn hình
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/home/qa/build/debug/build/liver/8c21a4a1470af12d/out/liver-8c21a4a1470af12d)
+
+running 1 test
+llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan)
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.20s
+
+Chạy CLI với mẫu không hợp lệ
+invalid.mp4 exit=1 Error: "expected a local MP4/H.264 or GIF file"
+truncated.mp4 exit=1 Error: "openh264dec: This file is incomplete and cannot be played.; avdec_h264: This file is incomplete and cannot be played."
+wide.gif exit=1 Error: "invalid media size 1921×100: maximum 1920 per side and 2073600 pixels"
+large.gif exit=1 Error: "invalid media size 1600×1600: maximum 1920 per side and 2073600 pixels"
+truncated.gif exit=1 Error: Decoding(DecodingError { format: Exact(Gif), underlying: Some(UnexpectedEof) })
+
+Thử bổ sung với cùng bản release
+Đường dẫn tượng trưng trên ext4 có dấu tiếng Việt, khoảng trắng và đuôi .gif, trỏ tới short.mp4.
+Đã nhận đúng H.264 và lặp năm vòng. Từ chối FIFO, thiết bị và thư mục trước khi phát.
+late-error.gif bị lỗi ở khung hai. Thông báo xuất hiện một lần sau khi trình khung đầu.
+zero.gif chỉ có một khung và không lặp trình khung đó trong khoảng quan sát.
+desktop SHA-256 5c4451acd268f5e661d9c245a6ec96189596fd667fe6ab6d0d80f11bddcef326
+short-local-symlink exit=0 5.306527s detached frames=159 decoded=160 loops=5
+fifo exit=1 Error: "expected a regular file"
+device exit=1 Error: "expected a local filesystem"
+folder exit=1 Error: "expected a regular file"
+late-error exit=0 0.359817s detached frames=1 decoded=1 loops=0
+LiveR: media stopped: Format error decoding Gif: Unexpected End of File
+static exit=0 1.060691s detached frames=1 decoded=1 loops=0
+
+Dùng grim để đọc điểm ảnh từ Sway. Với GIF, lượt đầu chụp toàn màn hình mất khoảng 160 ms,
+trùng chu kỳ GIF nên chỉ bắt được trạng thái chấm xanh. Đã thu hẹp vùng chụp lại còn
+975×10 ở (475,535) và kiểm tra riêng cả hai trạng thái tại cùng tọa độ với smoke.txt.
+
+Đầu ra ảo Sway | mp4
+1953030876179 app LiveR: decoder=openh264dec
+1955105071660 Sway pixel snapshots [('6d2ebca24c1d8dcd', [(0, 254, 0), (0, 0, 0), (253, 0, 252)]), ('cdead99a42e3f5c3', [(0, 254, 0), (0, 0, 0), (253, 0, 252)]), ('6d25c6afe08e5656', [(87, 154, 89), (0, 0, 0), (253, 0, 252)]), ('3e039f48004eb973', [(0, 254, 0), (1, 1, 1), (253, 0, 252)])]
+1957276533759 manual pause preserved during Mines (1955365460008, 'Paused', 70, 71, 0, 2.334836) resume (1957146619035, 'Playing', 70, 71, 0, 4.11597) next (1957179308441, 'presented', 71, 72, 0, 4.148621) ms from key request 287.094853
+1961524489924 auto pause (1958481628734, 'Fullscreen', 110, 111, 0, 5.451001) resume (1961494611324, 'Playing', 110, 111, 0, 8.463981) next (1961523232024, 'presented', 111, 112, 0, 8.492563) state ms since fullscreen IPC 0.992705 first submitted ms since workspace IPC 29.5964
+1962927165119 PASS smoke mp4 exit 0
+
+Đầu ra ảo Sway | gif
+1993287455039 Sway pixel snapshots [('949b50bedf258f39', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('949b50bedf258f39', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('949b50bedf258f39', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('949b50bedf258f39', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('949b50bedf258f39', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('949b50bedf258f39', [(255, 0, 0), (0, 0, 0), (0, 0, 255)]), ('5ae3a398478baecf', [(255, 0, 0), (0, 0, 0), (0, 0, 0)])]
+1995363377316 manual pause preserved during Mines (1993545845611, 'Paused', 18, 18, 0, 1.443796) resume (1995233291330, 'Playing', 18, 18, 0, 3.131228) next (1995254573628, 'presented', 19, 19, 0, 3.152596) ms from key request 274.863271
+1999585307232 auto pause (1996568133787, 'Fullscreen', 35, 35, 0, 4.46607) resume (1999575610432, 'Playing', 35, 35, 0, 7.473614) next (1999581921332, 'presented', 36, 36, 0, 7.479914) state ms since fullscreen IPC 0.9837 first submitted ms since workspace IPC 7.116
+2000982507301 PASS smoke gif exit 0
+
+Đầu ra ảo Sway | scene
+2004004960550 Sway pixel snapshots [('e46d8f8822e13692', [(113, 66, 140), (141, 132, 178), (72, 176, 198)]), ('c33bd93256a4ec92', [(127, 72, 146), (91, 152, 180), (116, 142, 177)]), ('77137f63779b9b66', [(133, 99, 157), (55, 167, 189), (145, 107, 165)]), ('a4e54cd1bbc768cf', [(124, 136, 176), (88, 171, 197), (152, 87, 160)])]
+2006077143292 manual pause preserved during Mines (2004267502763, 'Paused', 91, 0, 0, 3.038947) resume (2005947374059, 'Playing', 91, 0, 0, 4.718839) next (2005974029866, 'presented', 92, 0, 0, 4.745545) ms from key request 281.809833
+2010322867663 auto pause (2007285884297, 'Fullscreen', 131, 0, 0, 6.057378) resume (2010293070456, 'Playing', 131, 0, 0, 9.06452) next (2010319435262, 'presented', 132, 0, 0, 9.09092) state ms since fullscreen IPC 1.0078 first submitted ms since workspace IPC 27.390207
+2011717197115 PASS smoke scene exit 0
+
+Giới hạn kéo thả trên Wayland gốc
+Khi chạy WAYLAND_DEBUG=client desktop tests/fixtures/zero.gif, Sway công bố wl_data_device_manager v3.
+Nhật trình từ khởi động tới Esc có 38 dòng thông báo registry về giao thức này, 0 lần bind
+wl_data_device_manager và 0 yêu cầu get_data_device. Trong winit 0.30.13, mã Linux X11 phát
+WindowEvent::DroppedFile ở x11/event_processor.rs, còn mã Wayland không có nhánh tương ứng.
+Đã thử mở tệp bằng tham số dòng lệnh. Chưa xác nhận thao tác kéo thả trên Wayland gốc.
+
+Kiểm tra sau rà soát | b09129fd43fc43756daed95d7ae15ccd5de44403
+Bản Linux sau hai sửa đổi về nguồn dự phòng khi thay liên tiếp và thời hạn vẽ lại GIF.
+Đã đối chiếu từng tệp trên ext4 trước và sau khi chạy. Cùng môi trường và mẫu video.
+Các số đo 300 giây thuộc a16275f, bài kiểm tra hai bộ nhập liệu thuộc 2ce7a42.
+SHA-256 tệp thực thi a4234141db254f3d3acae38963e48fdc16ad92c21f3f1df639357e526f41beb4
+SHA-256 danh sách mã nguồn và mẫu nhỏ 560076b7a3ecfc9d90e097d1da3dd08e712fd3c1ab39797dcc4d899e3a10d08f
+
+2026-12-28T14:57:13+07:00 cargo fmt --check
+2026-12-28T14:57:13+07:00 fmt passed
+2026-12-28T14:57:13+07:00 cargo clippy --locked --all-targets -- -D warnings
+2026-12-28T14:57:14+07:00 clippy passed
+2026-12-28T14:57:14+07:00 cargo test --locked --test media
+2026-12-28T14:57:29+07:00 media passed
+2026-12-28T14:57:29+07:00 cargo test --locked
+2026-12-28T14:57:45+07:00 test passed
+2026-12-28T14:57:45+07:00 cargo test --locked --all-targets
+2026-12-28T14:57:58+07:00 all passed
+2026-12-28T14:57:58+07:00 cargo test --locked --lib -- --ignored --nocapture
+2026-12-28T14:57:58+07:00 gpu passed
+2026-12-28T14:57:58+07:00 cargo build --locked --release --example desktop
+2026-12-28T14:58:06+07:00 release passed
+a4234141db254f3d3acae38963e48fdc16ad92c21f3f1df639357e526f41beb4  /home/qa/build/release/examples/desktop
+
+media    3 đạt, 0 bỏ qua
+test     37 đạt, 1 bỏ qua
+all      41 đạt, 1 bỏ qua
+gpu      1 đạt, 0 bỏ qua
+
+test media::tests::failed_gif_submission_retries_the_same_frame_without_decoding ... ok
+test media::tests::a_late_decode_error_can_restore_the_last_source ... ok
+test tests::rejected_replacement_keeps_the_previous_player ... ok
+llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan)
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ok
+
+Desktop mp4
+2365912799419 app LiveR: decoder=openh264dec
+2370063799422 manual pause preserved during Mines (2368238229820, 'Paused', 69, 71, 0, 2.32569) resume (2369933826621, 'Playing', 69, 71, 0, 4.021331) next (2369943790621, 'presented', 70, 71, 0, 4.031215) ms from key request 263.6273
+2374331023525 auto pause (2371290980723, 'Fullscreen', 110, 111, 0, 5.378486) resume (2374300741625, 'Playing', 110, 111, 0, 8.38825) next (2374323413325, 'presented', 111, 112, 0, 8.410865) state ms since fullscreen IPC 0.969 first submitted ms since workspace IPC 23.1553
+2375735850526 PASS smoke mp4 exit 0
+Desktop gif
+2379766908130 manual pause preserved during Mines (2377959575529, 'Paused', 18, 18, 0, 1.420127) resume (2379636838230, 'Playing', 18, 18, 0, 3.097363) next (2379681167730, 'presented', 19, 19, 0, 3.141736) ms from key request 298.4038
+2383972690836 auto pause (2380946277032, 'Fullscreen', 34, 34, 0, 4.406772) resume (2383953041636, 'Playing', 34, 34, 0, 7.413656) next (2383967959036, 'presented', 35, 35, 0, 7.428565) state ms since fullscreen IPC 1.2237 first submitted ms since workspace IPC 15.6946
+2385371519938 PASS smoke gif exit 0
+Desktop scene
+2390027515245 manual pause preserved during Mines (2388206521443, 'Paused', 78, 0, 0, 2.628493) resume (2389897561145, 'Playing', 78, 0, 0, 4.319464) next (2389905058445, 'presented', 79, 0, 0, 4.327033) ms from key request 263.1248
+2394260771045 auto pause (2391231939746, 'Fullscreen', 118, 0, 0, 5.653914) resume (2394239292945, 'Playing', 118, 0, 0, 8.661289) next (2394250936845, 'presented', 119, 0, 0, 8.672944) state ms since fullscreen IPC 0.9812 first submitted ms since workspace IPC 12.4005
+2395660217044 PASS smoke scene exit 0
+
+invalid.mp4 exit=1 Error: "expected a local MP4/H.264 or GIF file"
+truncated.mp4 exit=1 Error: "openh264dec: This file is incomplete and cannot be played.; avdec_h264: This file is incomplete and cannot be played."
+wide.gif exit=1 Error: "invalid media size 1921×100: maximum 1920 per side and 2073600 pixels"
+large.gif exit=1 Error: "invalid media size 1600×1600: maximum 1920 per side and 2073600 pixels"
+truncated.gif exit=1 Error: Decoding(DecodingError { format: Exact(Gif), underlying: Some(UnexpectedEof) })
+
+Kiểm tra bù sau rà soát | d2a6bf6c7192f523f89e329df49194bfea145051
+SHA-256 executable: afde9eb7b37fa811e8c44e9ee0b570cc17a35e373746c1d9f7cdbc3d7c511bec
+Snapshot source manifest: e62f6a1b20afebee0283a71854896fe8dc57c32d47ce671199943e3dd7ce7d76
+fmt, Clippy -D warnings, cargo test --locked, all-targets, ignored Vulkan readback and release build all passed.
+The all-target test run had 33 passed and 1 default ignored. Vulkan readback had 1 passed.
+Three-source Sway smoke and reattach passed. Static GIF stayed at 1/1 and animated GIF at 7/7 while paused,
+then R reattached and Space presented the next frame. MP4, GIF and Scene each passed manual and Mines pause.
+Preview focus supplemental test failed in this headless Sway session. P changed the 530x72 control window
+to a 960x540 preview, then Sway focused Mines. LiveR remained in Preview and presented frames instead
+of pausing. The failed test is recorded in preview-focus-gap-d2a6bf.txt. No production files were changed.

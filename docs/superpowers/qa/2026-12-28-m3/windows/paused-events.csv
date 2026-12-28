@@ -1,0 +1,6 @@
+event,qpc,state
+before_manual,40003512621,Playing
+manual_stable,40003667628,Paused
+manual_release,43306964062,Paused
+reported_resume,43307118243,Playing
+finished,43318139896,Playing

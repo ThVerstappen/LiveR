@@ -62,8 +62,7 @@ impl Gif {
             return Ok(None);
         }
 
-        let delay = Duration::from(self.current.delay()).max(Duration::from_millis(10));
-        Ok(Some((self.current(), delay)))
+        Ok(Some((self.current(), self.current_delay())))
     }
 
     pub(super) fn current(&self) -> Frame<'_> {

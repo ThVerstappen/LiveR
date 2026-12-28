@@ -1,0 +1,23 @@
+QA-03 · Windows 11 · 28/12/2026 · Bản 2ce7a42
+SHA-256 desktop.exe 123995e7a3b79e9d7214226bcd74b014ac0345a4ec62d7bc82f12c8a7d96e945
+Đo tách hai tình huống. Không gộp mẫu từ các lần bị gián đoạn.
+
+A. Dừng theo danh sách game
+Cửa sổ nhỏ Win32 tự tạo, tên tệp game.exe khớp danh sách thử trong ví dụ. Đây là ứng dụng thử.
+Gửi Space cho cửa sổ điều khiển của LiveR, mở cửa sổ game, gửi Space lần nữa khi game còn ở trước.
+Trạng thái đổi từ Paused sang Game. Khi người dùng chuyển ứng dụng, LiveR tiếp tục phát.
+Đã quan sát trạng thái Game 116,942 giây gồm phần làm nóng. Số khung giữ nguyên ở 47 và 48.
+Đã lấy mẫu từ mốc 0 đến mốc 86 trước khi mất tiêu điểm. Không dùng lượt này tính CPU 300 giây.
+Xem game.txt, game-events.csv và game-partial.csv. Thời gian của các sự kiện là QPC trên cùng máy.
+Một lượt khác không đưa được game lên trước và một lượt bị gián đoạn trong giai đoạn làm nóng.
+Dữ liệu trước bản này có một lượt mất tiêu điểm trước mẫu 254. Các lượt này đều bị loại.
+
+B. Dừng tay liên tục
+Đo độc lập sau khi làm nóng 30 giây. Từ mốc 0 qua 300 khoảng lấy mẫu, tất cả đều Paused.
+Thời gian thực 299,999917 giây. Thời gian CPU tăng từ 3,515625 đến 3,562500 giây trên 8 CPU logic.
+CPU trung bình 0,001953%, Working Set đỉnh 194,2422 MiB. Tải 3D và VideoDecode đều bằng 0
+trong 300 mẫu PDH. Số khung gửi=31, giải mã=32, DXGI=31 không đổi từ khi dừng tới lúc tiếp tục.
+Phiên này dùng phím Space gửi thẳng tới cửa sổ điều khiển LiveR đang ẩn, không chiếm tiêu điểm.
+Theo paused-events.csv, gửi lệnh tiếp tục ở QPC 43306964062, trong paused.txt khung DXGI 32
+có QPC 43307269038. Khoảng cách 304.976 tick, tức 30,4976 ms. Ứng dụng thoát mã 0.
+Kết quả này không thay cho thời gian đo tự dừng 300 giây trên Windows khi game giữ tiêu điểm.

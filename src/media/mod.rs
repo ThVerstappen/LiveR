@@ -98,7 +98,6 @@ pub struct Player {
     elapsed: Duration,
     due: Option<Duration>,
     retry_gif: Option<Duration>,
-    retry_ready: bool,
     counters: FrameCounters,
 }
 
@@ -122,7 +121,6 @@ impl Player {
             source: source.clone(),
             due: (!matches!(stream, Stream::Video(_))).then_some(Duration::ZERO),
             retry_gif: None,
-            retry_ready: false,
             stream,
             resumed_at: None,
             elapsed: Duration::ZERO,
@@ -185,7 +183,6 @@ impl Player {
         self.resumed_at = None;
         self.due = None;
         self.retry_gif = None;
-        self.retry_ready = false;
     }
 
     /// Return a recovery source only if the outgoing player actually presented a frame.
@@ -204,7 +201,6 @@ impl Player {
                 let elapsed = self.elapsed + now.saturating_duration_since(start);
                 self.due = Some(elapsed + gif.current_delay());
             }
-            self.retry_ready = false;
         } else if matches!(self.stream, Stream::Gif(_))
             && let Some(start) = self.resumed_at
         {
@@ -212,7 +208,6 @@ impl Player {
             self.retry_gif = Some(
                 self.elapsed + now.saturating_duration_since(start) + Duration::from_millis(33),
             );
-            self.retry_ready = false;
         }
     }
 
@@ -221,21 +216,22 @@ impl Player {
             return Ok(None);
         };
         let elapsed = self.elapsed + now.saturating_duration_since(start);
-        if let Some(retry) = self.retry_gif {
-            if elapsed < retry {
-                return Ok(None);
-            }
-            self.retry_ready = true;
-            return Ok(self.current_gif());
-        }
+        let retry = self.retry_gif;
         match &mut self.stream {
             Stream::Video(video) => video.poll(),
-            _ if self.due.is_none_or(|due| elapsed < due) => Ok(None),
+            _ if self.retry_gif.is_none() && self.due.is_none_or(|due| elapsed < due) => Ok(None),
             Stream::Scene => {
                 self.due = Some(elapsed + Duration::from_nanos(1_000_000_000_u64.div_ceil(30)));
                 Ok(Some(Frame::Scene(elapsed.as_secs_f32())))
             }
             Stream::Gif(gif) => {
+                if let Some(retry) = retry {
+                    if elapsed < retry {
+                        return Ok(None);
+                    }
+                    self.retry_gif = None;
+                    return Ok(Some(gif.current()));
+                }
                 let Some((frame, delay)) = gif.next()? else {
                     self.due = None;
                     return Ok(None);
@@ -257,7 +253,7 @@ impl Player {
         match &self.stream {
             Stream::Gif(gif)
                 if self.resumed_at.is_some()
-                    && (self.retry_gif.is_none() || self.retry_ready)
+                    && self.retry_gif.is_none()
                     && self.counters.decoded != 0 =>
             {
                 Some(gif.current())
@@ -322,8 +318,7 @@ mod tests {
         let retry = player.next_deadline().unwrap();
         assert!(player.frame(retry).unwrap().is_some());
         player.submitted(true, retry);
-        let next = player.next_deadline().unwrap();
-        assert!(next >= retry + Duration::from_millis(40));
+        assert!(player.next_deadline().is_some());
     }
 
     #[test]

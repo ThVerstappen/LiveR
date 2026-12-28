@@ -1,0 +1,23 @@
+Đối chiếu riêng đường giải mã · GStreamer 1.28.10 trên Windows x64, 28/12/2026
+Dùng src/media/video.rs ở 8548e7a và bộ chạy Rust thử trực tiếp từng decoder.
+Mỗi ca phụ trợ đếm mẫu trả về từ appsink và đầu ra bộ giải mã. Cột visible trong bản ghi
+đếm các mẫu đã đọc. Phép thử này không đo khung hiển thị trên màn hình. Đây là kiểm tra ngắn,
+không phải QA-01. Dùng registry trong tiến trình riêng để ép hai đường phần mềm.
+
+d3d11h264dec 5 loops, 150 frames delivered / 150 decoded, 5.0497935s
+tests/fixtures/short.mp4: d3d11h264dec visible 30, decoded 30, lasted 1.0017152s
+Invalid other in 185.0844ms: Err("d3d11h264dec: No compatible H.264 video track; openh264dec: No compatible H.264 video track; avdec_h264: No compatible H.264 video track")
+Invalid audio in 225.3742ms: Err("d3d11h264dec: No compatible H.264 video track; openh264dec: No compatible H.264 video track; avdec_h264: No compatible H.264 video track")
+Invalid wide in 209.4721ms: Err("d3d11h264dec: Invalid dimensions; openh264dec: Invalid dimensions; avdec_h264: Invalid dimensions")
+Invalid too_many_pixels in 170.4232ms: Err("d3d11h264dec: Invalid dimensions; openh264dec: Invalid dimensions; avdec_h264: Invalid dimensions")
+Invalid interlaced in 190.6013ms: Err("d3d11h264dec: Expected progressive 8-bit 4:2:0 H.264; openh264dec: Expected progressive 8-bit 4:2:0 H.264; avdec_h264: Expected progressive 8-bit 4:2:0 H.264")
+Invalid hdr in 189.761ms: Err("d3d11h264dec: HDR video is unsupported; openh264dec: HDR video is unsupported; avdec_h264: HDR video is unsupported")
+Invalid wrong_chroma in 163.8029ms: Err("d3d11h264dec: No compatible H.264 video track; openh264dec: No compatible H.264 video track; avdec_h264: Expected progressive 8-bit 4:2:0 H.264")
+Invalid tenbit in 197.0869ms: Err("d3d11h264dec: No compatible H.264 video track; openh264dec: No compatible H.264 video track; avdec_h264: Expected progressive 8-bit 4:2:0 H.264")
+Invalid misleading_track in 175.0654ms: Err("d3d11h264dec: Invalid dimensions; openh264dec: Invalid dimensions; avdec_h264: Invalid dimensions")
+Invalid reconfigure_hdr in 434.4337ms: Err("HDR video is unsupported")
+Invalid reconfigure_wide in 464.5295ms: Err("Invalid dimensions")
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 23.75s
+tests/fixtures/short.mp4: openh264dec visible 30, decoded 30, lasted 1.004277s
+tests/fixtures/short.mp4: avdec_h264 visible 30, decoded 30, lasted 1.0091199s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 2.15s

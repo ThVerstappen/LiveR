@@ -1,0 +1,70 @@
+QA-03 bổ sung | LiveR 2ce7a42cbe180195bfd69b1d0d55d05b0d424737 | 28/12/2026
+Thử riêng việc bỏ dừng tay khi game vẫn có tiêu điểm chính, dùng hai bộ nhập liệu trong Sway ảo.
+Đây là kiểm tra chức năng trên bản release sau đợt đo 300 giây của a16275f.
+
+Chạy desktop lần lượt với MP4, GIF và không tham số. Bấm Space để dừng tay.
+Mở trò chơi thật bằng /usr/games/sgt-mines --name=liver-test-game, cửa sổ nổi 240×304.
+Dùng app ID trong danh sách game mẫu. Giữ tiêu điểm seat0 ở Mines.
+Đưa riêng con trỏ qa2 tới (160,40) trên thanh điều khiển, bấm rồi nhả nút trái.
+Gửi Space qua wtype trên qa2. Trạng thái chuyển từ Paused sang Game.
+Kiểm tra get_seats và get_tree khoảng 4 lần/giây trong ít nhất 10 giây cho mỗi nguồn.
+Mines vẫn là cửa sổ có focused=true, bộ đếm không đổi và không có dòng presented mới.
+Đóng Mines rồi xác nhận lệnh trình khung kế tiếp, sau đó thoát LiveR bằng Esc.
+
+Mỗi bộ số là (giây trong LiveR, trạng thái, số khung trình, số khung giải mã, số vòng).
+Thời gian tính từ lúc gửi lệnh đóng game đến khi đọc thấy dòng presented mới.
+Phép đo này gồm thời gian lệnh IPC và thăm dò, chưa đo khung trên màn hình vật lý.
+
+desktop SHA-256 5c4451acd268f5e661d9c245a6ec96189596fd667fe6ab6d0d80f11bddcef326
+Sway 1.10.1
+output HEADLESS-1 {'width': 1920, 'height': 1080, 'refresh': 60000}
+$ desktop target/fixtures/1080p30.mp4
+control 7 Mines 8 focus before Space {'qa2': 7, 'seat0': 8}
+focus after Space {'qa2': 7, 'seat0': 8} checks 42 held seconds 10.234
+Paused (1.036295, 'Paused', 31, 32, 0) Game (1.525492, 'Game', 31, 32, 0) Playing (11.89354, 'Playing', 31, 32, 0) next (11.925687, 'presented', 32, 32, 0)
+ms command to observed next submission 36.352
+PASS mp4 exit 0
+$ desktop tests/fixtures/transparent.gif
+control 9 Mines 10 focus before Space {'qa2': 9, 'seat0': 10}
+focus after Space {'qa2': 9, 'seat0': 10} checks 41 held seconds 10.056
+Paused (1.011682, 'Paused', 13, 13, 0) Game (1.503131, 'Game', 13, 13, 0) Playing (11.699325, 'Playing', 13, 13, 0) next (11.722762, 'presented', 14, 14, 0)
+ms command to observed next submission 33.96
+PASS gif exit 0
+$ desktop
+control 11 Mines 12 focus before Space {'qa2': 11, 'seat0': 12}
+focus after Space {'qa2': 11, 'seat0': 12} checks 41 held seconds 10.042
+Paused (1.007981, 'Paused', 30, 0, 0) Game (1.517796, 'Game', 30, 0, 0) Playing (11.695719, 'Playing', 30, 0, 0) next (11.720285, 'presented', 31, 0, 0)
+ms command to observed next submission 39.759
+PASS scene exit 0
+
+Trích nhật trình LiveR
+
+mp4
+1.036295s Paused frames=31 decoded=32 loops=0
+1.250685s transition frames=31 decoded=32 loops=0
+1.250723s Paused frames=31 decoded=32 loops=0
+1.525449s transition frames=31 decoded=32 loops=0
+1.525492s Game frames=31 decoded=32 loops=0
+11.893227s transition frames=31 decoded=32 loops=0
+11.893540s Playing frames=31 decoded=32 loops=0
+11.925687s presented frames=32 decoded=32 loops=0
+
+gif
+1.011682s Paused frames=13 decoded=13 loops=0
+1.234509s transition frames=13 decoded=13 loops=0
+1.234546s Paused frames=13 decoded=13 loops=0
+1.503105s transition frames=13 decoded=13 loops=0
+1.503131s Game frames=13 decoded=13 loops=0
+11.699266s transition frames=13 decoded=13 loops=0
+11.699325s Playing frames=13 decoded=13 loops=0
+11.722762s presented frames=14 decoded=14 loops=0
+
+scene
+1.007981s Paused frames=30 decoded=0 loops=0
+1.246268s transition frames=30 decoded=0 loops=0
+1.246292s Paused frames=30 decoded=0 loops=0
+1.517768s transition frames=30 decoded=0 loops=0
+1.517796s Game frames=30 decoded=0 loops=0
+11.695665s transition frames=30 decoded=0 loops=0
+11.695719s Playing frames=30 decoded=0 loops=0
+11.720285s presented frames=31 decoded=0 loops=0

@@ -1,0 +1,44 @@
+LiveR M3 · Windows 11 Pro x64 10.0.26300.10251 · 28/12/2026 · UTC+07
+CPU Intel Core i5-10300H, 8 luồng logic, nguồn AC, 1 màn hình 1920 × 1080 ở 60 Hz, 120 DPI.
+Intel UHD Graphics 31.0.101.2145 và NVIDIA GeForce GTX 1650 Ti 32.0.16.1714.
+D3D11/DXVA H.264 trên Intel UHD. Desktop dùng DX12, cửa sổ con Win32 với DirectComposition.
+Rust 1.100.1 x86_64-pc-windows-msvc. Bản dựng cargo build --locked --release --example desktop.
+GStreamer 1.28.10 MSVC x64, GLib 2.82.4, gstreamer-rs 0.25.4, gstreamer-app 0.25.2.
+Tệp target/fixtures/1080p30.mp4, H.264 Constrained Baseline 8-bit 4:2:0 BT.709 dải giới hạn.
+SHA-256 dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822.
+Gọi desktop.exe với đường dẫn MP4 và LIVER_TRACE_FRAMES=1. Không có đầu ra âm thanh.
+
+Cách lấy mẫu
+Dùng Python 3.14, psutil 7.2.2 và pywin32 312. Phiên lấy mẫu tách khỏi LiveR.
+Làm nóng 30 giây, ghi mốc 0 rồi 300 mẫu cách nhau một giây theo đồng hồ đơn điệu.
+Cộng CPU user + kernel và Working Set cho LiveR và toàn bộ cây tiến trình tại mỗi mốc.
+Hai tiến trình trong lượt đang chạy là desktop.exe và conhost.exe. Không cộng công cụ đo hay game.
+CPU toàn máy (%) = 100 × (cpu_s cuối − cpu_s đầu) / chênh lệch elapsed / 8.
+Đỉnh RAM tính từ cột rss_bytes. Không cộng lại bộ nhớ GPU dùng chung vào RAM.
+Với các cột 3D, Copy, VideoDecode và VideoProcessing, cộng các bộ đếm PDH Utilization Percentage
+của đúng PID LiveR theo loại engine. Không suy ra tải CPU từ những số này. Với trạng thái thoát,
+global_dedicated_bytes và global_shared_bytes là bộ nhớ GPU toàn máy, không quy cho LiveR.
+Dữ liệu trạng thái Playing-window cho biết một cửa sổ khác ngoài desktop đang ở phía trước.
+LiveR vẫn dùng một lớp nền. Cửa sổ điều khiển được ẩn trong thời gian đo.
+Không ghi tiêu đề của ứng dụng khác. Kiểm tra PID, tiêu điểm và trạng thái trong suốt bài dừng.
+
+Thời điểm trên Windows
+PresentMon 2.6.1 không mở được phiên ETW ở quyền hiện có. Không nâng quyền hoặc đổi nhóm người dùng.
+Dùng IDXGISwapChain::GetFrameStatistics từ chính swap chain của lớp LiveR. Chỉ giữ bản ghi
+PresentRefreshCount = SyncRefreshCount có SyncQPCTime nằm trong khoảng [QPC đầu, QPC cuối).
+Trường dxgi là PresentCount, refresh là PresentRefreshCount, sync là SyncRefreshCount.
+qpc là SyncQPCTime và tần số của máy trong bảng là 10.000.000 Hz.
+Đếm các mã dxgi khác nhau và bỏ lần đọc lặp cùng mã. Không bù các mã đã bị nhảy qua.
+Tính khoảng cách bằng chênh lệch qpc. So sánh nghiêm ngặt với 500.000 tick (50 ms).
+Thời gian đầu dòng là giờ đơn điệu nội bộ của phiên LiveR tính bằng giây.
+frames đếm lệnh present thành công. decoded đếm tại đầu ra bộ giải mã. loops đếm lần tua lại.
+Thông số DXGI cung cấp đối chứng từ hệ điều hành, có thể chậm hơn một hoặc vài lệnh present.
+Đây không phải phép đo quang học hay kiểm tra trực tiếp màu của mọi điểm ảnh trên màn hình.
+
+Lượt thăm dò
+Bản a16275f, SHA-256 3462726f357c7093504dbbc3d53b526f755ff36f0f1da4ad6309d2c6dba0fffb.
+Trong 299,999757 giây, CPU 1,089845%, RAM đỉnh 204,0625 MiB. Quan sát 8.954 mã DXGI khác nhau.
+202/8.953 khoảng QPC dài hơn 50 ms. Cửa sổ khác ở phía trước trong 257/301 lần kiểm tra.
+Lượt dừng với game.exe mất tiêu điểm trước mẫu 254. Loại toàn bộ lượt đó khỏi bảng kết quả.
+Bản sau yêu cầu hẹn giờ 1 ms trên Windows khi video thực sự chạy, trả lại khi dừng hoặc giải phóng.
+Điều kiện che phủ desktop khác nhau giữa hai lượt. Không quy toàn bộ chênh lệch cho độ phân giải hẹn giờ.

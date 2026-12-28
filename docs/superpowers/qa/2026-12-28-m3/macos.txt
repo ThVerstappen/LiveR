@@ -1,0 +1,23 @@
+LiveR 0.1.0 · kiểm tra chéo Apple silicon · 28/12/2026
+Máy dựng Windows 11 x64. Đích Rust aarch64-apple-darwin. Không có máy macOS trong phiên này.
+Nguồn SDK GStreamer chính thức https://gstreamer.freedesktop.org/data/pkg/osx/1.28.10/
+Đã đối chiếu SHA-256 hai gói universal với tệp .sha256sum của dự án.
+verified gstreamer-1.0-devel-1.28.10-universal.pkg 1ba986f922cf2c939b4cf43492f683cb787c4aa8ef52b43b6239c6f6dc5c6a40
+verified gstreamer-1.0-1.28.10-universal.pkg aefcfc170d13fdefc88823bfd0705da5e6cf7d9e99fd4c6f97145777aa3a67b9
+libglib-2.0.0.dylib slices 0x1000007,arm64
+libgobject-2.0.0.dylib slices 0x1000007,arm64
+libgio-2.0.0.dylib slices 0x1000007,arm64
+libgstreamer-1.0.0.dylib slices 0x1000007,arm64
+libgstbase-1.0.0.dylib slices 0x1000007,arm64
+libgstapp-1.0.0.dylib slices 0x1000007,arm64
+libgstvideo-1.0.0.dylib slices 0x1000007,arm64
+Dùng metadata pkg-config lấy từ hai gói này, gồm GStreamer 1.28.10 và GLib 2.82.4.
+Không dùng DOCS_RS để bỏ qua kiểm tra phụ thuộc native.
+Git b09129fd43fc43756daed95d7ae15ccd5de44403
+cargo check --locked --target aarch64-apple-darwin --all-targets -j 2 exit 0
+cargo clippy --locked --target aarch64-apple-darwin --all-targets -j 2 -- -D warnings exit 0
+cargo build --locked --target aarch64-apple-darwin --lib -j 2 exit 0
+Mach-O arm64 objects: 258 other Mach-O objects: 0
+Đếm trực tiếp header Mach-O trong libliver.rlib. Chưa liên kết bản thực thi hoặc chạy kiểm thử.
+Cargo cảnh báo về tương thích Rust tương lai của phụ thuộc gián tiếp block 0.1.6 từ M2.
+Chưa kiểm chứng AppKit, Metal, vtdec_hw, phát lặp, tự dừng hoặc thời điểm hiển thị trên macOS.

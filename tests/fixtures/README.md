@@ -27,7 +27,11 @@ cargo run --locked --release --example desktop -- tests/fixtures/short.mp4
 cargo run --locked --release --example desktop -- target/fixtures/1080p30.mp4
 ```
 
-Chạy từng lệnh riêng. Cảnh WGSL mặc định không cần đối số. Khi cửa sổ điều khiển có tiêu điểm, **Space** đổi chế độ tạm dừng, **P** chuyển giữa desktop và xem trước, **R** gắn lại, **Esc** thoát. Có thể thả một tệp lên cửa sổ để thử đổi nguồn. Thử thả `invalid.mp4` để kiểm tra giữ nguồn cũ và `late-error.gif` để kiểm tra khôi phục sau khi đã phát khung đầu.
+Chạy từng lệnh riêng. Cảnh WGSL mặc định không cần đối số. Khi cửa sổ điều khiển có tiêu điểm, **Space** đổi chế độ tạm dừng, **P** chuyển giữa desktop và xem trước, **R** gắn lại, **Esc** thoát.
+
+Trên hệ thống gửi sự kiện thả tệp cho winit, có thể thả một tệp lên cửa sổ để thử đổi nguồn. Thử `invalid.mp4` để kiểm tra giữ nguồn cũ và `late-error.gif` để kiểm tra khôi phục sau khi đã phát khung đầu. Với Sway/Wayland dùng đối số dòng lệnh. Bản winit đang dùng chưa phát sự kiện thả tệp trên Wayland.
+
+Chỉ dùng tệp thông thường trên ổ cục bộ. Linux cần `STATX_MNT_ID` và `/proc/self/mountinfo`, loại hệ thống tệp chưa nhận diện sẽ bị từ chối. Trên Windows một số tệp đám mây có thể cần tải về thư mục cục bộ trước. Video hỗ trợ H.264 Baseline, Main và High quét liên tục, 8 bit 4:2:0 SDR. LiveR giữ tỉ lệ điểm ảnh, chưa áp dụng góc xoay lưu trong metadata MP4.
 
 Đặt biến môi trường `LIVER_TRACE_FRAMES=1` cho tiến trình thử để ghi thời điểm từng khung vào stderr. Mặc định chỉ ghi thay đổi trạng thái và khung đầu sau khi tiếp tục. Bài đọc điểm ảnh GPU và bài dừng trên bề mặt DX12 của Windows cần phiên đồ họa. Chạy chúng bằng `cargo test --locked --all-targets -- --include-ignored`.
 
