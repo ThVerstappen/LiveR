@@ -30,6 +30,17 @@ const DECODERS: &[&str] = &[
 
 type Wake = Arc<dyn Fn() + Send + Sync>;
 
+#[cfg(windows)]
+struct PlaybackTimer;
+
+#[cfg(windows)]
+impl Drop for PlaybackTimer {
+    fn drop(&mut self) {
+        // SAFETY: each guard pairs with one successful timeBeginPeriod(1).
+        unsafe { windows_sys::Win32::Media::timeEndPeriod(1) };
+    }
+}
+
 #[derive(Default)]
 struct Events {
     error: OnceLock<String>,
@@ -68,6 +79,8 @@ pub(super) struct Video {
     mapped: Option<MappedFrame>,
     loops: u64,
     paused: bool,
+    #[cfg(windows)]
+    timer: Option<PlaybackTimer>,
 }
 
 impl Video {
@@ -214,6 +227,8 @@ impl Video {
             mapped: None,
             loops: 0,
             paused: false,
+            #[cfg(windows)]
+            timer: None,
         };
         player.set_paused(true)?;
         let preroll = player
@@ -239,6 +254,13 @@ impl Video {
             return Err(format!("Timed out waiting for {target:?}").into());
         }
         self.paused = paused;
+        #[cfg(windows)]
+        {
+            // A 15.6 ms clock tick can push a due 30 fps sample past the next vblank.
+            // SAFETY: this process only requests higher timer precision while playing.
+            self.timer = (!paused && unsafe { windows_sys::Win32::Media::timeBeginPeriod(1) } == 0)
+                .then(|| PlaybackTimer);
+        }
         Ok(())
     }
 

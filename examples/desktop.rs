@@ -27,11 +27,6 @@ fn source_from_args(mut args: impl Iterator<Item = std::ffi::OsString>) -> AppRe
     Source::from_path(path.into())
 }
 
-fn replace_source(active: &mut Player, path: std::path::PathBuf) -> AppResult<()> {
-    *active = Player::open(&Source::from_path(path)?)?;
-    Ok(())
-}
-
 fn shortcut(key: &Key, physical: PhysicalKey) -> Option<KeyCode> {
     match key {
         Key::Named(NamedKey::Escape) => Some(KeyCode::Escape),
@@ -55,10 +50,13 @@ fn retry_delay(failures: u32, bounded: bool) -> Option<Duration> {
 
 struct Session {
     player: Player,
+    previous: Option<Source>,
+    proxy: EventLoopProxy<Event>,
     desktop: Desktop,
     instance: wgpu::Instance,
     control: Arc<Window>,
     preview: bool,
+    preview_occluded: bool,
     retry_at: Option<Instant>,
     failures: u32,
     start: Instant,
@@ -113,10 +111,13 @@ impl Session {
         desktop.detach();
         let mut session = Self {
             player,
+            previous: None,
+            proxy,
             desktop,
             instance,
             control,
             preview: false,
+            preview_occluded: false,
             retry_at: None,
             failures: 0,
             start: Instant::now(),
@@ -124,16 +125,17 @@ impl Session {
             first_frame: true,
             media_failed: false,
         };
-        session.bind_player(proxy);
+        session.bind_player();
         session.connect();
         Ok(session)
     }
 
-    fn bind_player(&mut self, proxy: EventLoopProxy<Event>) {
+    fn bind_player(&mut self) {
         self.media_failed = false;
         if let Some(decoder) = self.player.decoder() {
             eprintln!("LiveR: decoder={decoder}");
         }
+        let proxy = self.proxy.clone();
         self.player.set_wake(move || {
             let _ = proxy.send_event(Event::Sample);
         });
@@ -173,6 +175,22 @@ impl Session {
 
     fn media_error(&mut self, error: Box<dyn std::error::Error>) {
         self.player.stop();
+        if let Some(previous) = self.previous.take() {
+            match self.player.replace(&previous) {
+                Ok(_) => {
+                    self.bind_player();
+                    self.first_frame = true;
+                    eprintln!("LiveR: restored previous source after: {error}");
+                    self.control
+                        .set_title(&format!("LiveR · Restored previous source · {error}"));
+                    self.set_paused(self.desktop.pause().paused() || self.preview_hidden());
+                    return;
+                }
+                Err(restore) => eprintln!("LiveR: cannot restore previous source: {restore}"),
+            }
+        }
+        self.retry_at = None;
+        self.desktop.detach();
         self.media_failed = true;
         eprintln!("LiveR: media stopped: {error}");
         self.control
@@ -250,7 +268,7 @@ impl Session {
     }
 
     fn preview_hidden(&self) -> bool {
-        self.preview && self.control.is_minimized() == Some(true)
+        self.preview && (self.preview_occluded || self.control.is_minimized() == Some(true))
     }
 
     fn refresh(&mut self) {
@@ -341,12 +359,21 @@ impl ApplicationHandler<Event> for App {
         };
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::Occluded(occluded) => {
+                session.preview_occluded = occluded;
+                session.tick(event_loop);
+            }
             WindowEvent::DroppedFile(path) => {
                 session.set_paused(true);
-                match replace_source(&mut session.player, path) {
-                    Ok(()) => {
-                        session.bind_player(self.proxy.clone());
-                        session.status();
+                match Source::from_path(path).and_then(|source| session.player.replace(&source)) {
+                    Ok(previous) => {
+                        session.previous = (!session.media_failed).then_some(previous);
+                        session.bind_player();
+                        if session.desktop.pause().target_lost {
+                            session.connect();
+                        } else {
+                            session.status();
+                        }
                     }
                     Err(error) => {
                         session.status();
@@ -435,10 +462,16 @@ mod tests {
         let before = player.next_deadline().unwrap();
         for file in ["invalid.mp4", "wide.gif", "truncated.gif"] {
             let path = std::path::Path::new("tests/fixtures").join(file);
-            assert!(replace_source(&mut player, path).is_err());
+            assert!(
+                Source::from_path(path)
+                    .and_then(|source| player.replace(&source))
+                    .is_err()
+            );
             assert_eq!(player.next_deadline(), Some(before));
         }
-        replace_source(&mut player, "tests/fixtures/transparent.gif".into()).unwrap();
+        player
+            .replace(&Source::Gif("tests/fixtures/transparent.gif".into()))
+            .unwrap();
         assert!(player.next_deadline().is_none(), "new player starts paused");
     }
 

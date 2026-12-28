@@ -104,3 +104,64 @@ fn pause_stops_work() {
     player.stop();
     assert!(player.next_deadline().is_none());
 }
+
+#[cfg(windows)]
+#[test]
+#[ignore = "requires a Windows session with a DX12 adapter"]
+fn pause_stops_work_on_a_live_surface() {
+    use liver::Desktop;
+    use winit::application::ApplicationHandler;
+    use winit::event::WindowEvent;
+    use winit::event_loop::{ActiveEventLoop, EventLoop};
+    use winit::platform::windows::EventLoopBuilderExtWindows;
+    use winit::window::{Window, WindowId};
+
+    struct Preview;
+    impl ApplicationHandler for Preview {
+        fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+            let window = event_loop
+                .create_window(Window::default_attributes().with_visible(false))
+                .unwrap();
+            let mut desktop = Desktop::new(window.into(), vec![], || {});
+            let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+                backends: wgpu::Backends::DX12,
+                ..Default::default()
+            });
+            desktop.preview(&instance).unwrap();
+            let mut player = Player::open(&Source::Video(fixture("short.mp4"))).unwrap();
+            let (tx, rx) = std::sync::mpsc::channel();
+            player.set_wake(move || {
+                let _ = tx.send(());
+            });
+            let draw = |desktop: &mut Desktop, player: &mut Player| {
+                let until = std::time::Instant::now() + Duration::from_secs(3);
+                while !desktop.render_player(player).unwrap() {
+                    rx.recv_timeout(until.saturating_duration_since(std::time::Instant::now()))
+                        .unwrap();
+                }
+            };
+            player.set_paused(false).unwrap();
+            draw(&mut desktop, &mut player);
+            player.set_paused(true).unwrap();
+            let paused = player.counters();
+            assert!(paused.presented > 0 && paused.decoded > 0);
+            std::thread::sleep(Duration::from_secs(10));
+            assert!(!desktop.render_player(&mut player).unwrap());
+            assert_eq!(player.counters(), paused);
+            player.set_paused(false).unwrap();
+            draw(&mut desktop, &mut player);
+            assert!(player.counters().presented > paused.presented);
+            player.stop();
+            desktop.detach();
+            event_loop.exit();
+        }
+        fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, _: WindowEvent) {}
+    }
+
+    EventLoop::builder()
+        .with_any_thread(true)
+        .build()
+        .unwrap()
+        .run_app(&mut Preview)
+        .unwrap();
+}

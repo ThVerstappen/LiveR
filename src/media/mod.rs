@@ -2,13 +2,14 @@
 
 use std::fs::File;
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::AppResult;
 
 mod gif;
+mod local;
 mod video;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -62,52 +63,25 @@ fn validate_size([width, height]: [u32; 2]) -> AppResult<()> {
 
 impl Source {
     pub fn from_path(path: PathBuf) -> AppResult<Self> {
-        check_local_file(&path)?;
+        Self::inspect(path).map(|(source, _)| source)
+    }
+
+    fn inspect(path: PathBuf) -> AppResult<(Self, PathBuf)> {
+        let local = local::resolve(&path)?;
         let mut header = [0; 12];
-        File::open(&path)?.read_exact(&mut header)?;
+        File::open(&local)?.read_exact(&mut header)?;
         if matches!(&header[..6], b"GIF87a" | b"GIF89a") {
-            return Ok(Self::Gif(path));
+            return Ok((Self::Gif(path), local));
         }
         let brand = &header[8..];
         if &header[4..8] == b"ftyp"
             && (matches!(brand, b"isom" | b"mp41" | b"mp42" | b"avc1" | b"M4V ")
                 || (brand.starts_with(b"iso") && brand[3].is_ascii_digit()))
         {
-            return Ok(Self::Video(path));
+            return Ok((Self::Video(path), local));
         }
         Err("expected a local MP4/H.264 or GIF file".into())
     }
-}
-
-fn check_local_file(path: &Path) -> AppResult<()> {
-    let name = path.to_string_lossy();
-    if name.contains("://") || name.starts_with("//") || (!cfg!(windows) && name.starts_with(r"\\"))
-    {
-        return Err("network and device paths are unsupported".into());
-    }
-    #[cfg(windows)]
-    {
-        use std::path::{Component, Prefix};
-        use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
-        use windows_sys::Win32::System::WindowsProgramming::DRIVE_REMOTE;
-
-        let absolute = std::path::absolute(path)?;
-        let Some(Component::Prefix(prefix)) = absolute.components().next() else {
-            return Err("expected a local drive".into());
-        };
-        let (Prefix::Disk(letter) | Prefix::VerbatimDisk(letter)) = prefix.kind() else {
-            return Err("network and device paths are unsupported".into());
-        };
-        let root = [u16::from(letter), b':' as u16, b'\\' as u16, 0];
-        // SAFETY: root is a NUL-terminated drive root, valid for the duration of the call.
-        if unsafe { GetDriveTypeW(root.as_ptr()) } == DRIVE_REMOTE {
-            return Err("mapped network drives are unsupported".into());
-        }
-    }
-    if !path.metadata()?.is_file() {
-        return Err("expected a regular file".into());
-    }
-    Ok(())
 }
 
 enum Stream {
@@ -118,28 +92,35 @@ enum Stream {
 }
 
 pub struct Player {
+    source: Source,
     stream: Stream,
     resumed_at: Option<Instant>,
     elapsed: Duration,
     due: Option<Duration>,
+    retry_gif: Option<Duration>,
     counters: FrameCounters,
 }
 
 impl Player {
     /// Validate and prepare the first frame without starting the playback clock.
     pub fn open(source: &Source) -> AppResult<Self> {
-        if let Source::Gif(path) | Source::Video(path) = source
-            && Source::from_path(path.clone())? != *source
-        {
-            return Err("file content does not match the selected media type".into());
-        }
         let stream = match source {
             Source::Scene => Stream::Scene,
-            Source::Gif(path) => Stream::Gif(gif::Gif::open(path)?),
-            Source::Video(path) => Stream::Video(Box::new(video::Video::open(path)?)),
+            Source::Gif(path) | Source::Video(path) => {
+                let (detected, local) = Source::inspect(path.clone())?;
+                match (source, detected) {
+                    (Source::Gif(_), Source::Gif(_)) => Stream::Gif(gif::Gif::open(&local)?),
+                    (Source::Video(_), Source::Video(_)) => {
+                        Stream::Video(Box::new(video::Video::open(&local)?))
+                    }
+                    _ => return Err("file content does not match the selected media type".into()),
+                }
+            }
         };
         Ok(Self {
+            source: source.clone(),
             due: (!matches!(stream, Stream::Video(_))).then_some(Duration::ZERO),
+            retry_gif: None,
             stream,
             resumed_at: None,
             elapsed: Duration::ZERO,
@@ -170,7 +151,7 @@ impl Player {
     }
 
     pub fn next_deadline(&self) -> Option<Instant> {
-        Some(self.resumed_at? + self.due?.saturating_sub(self.elapsed))
+        Some(self.resumed_at? + self.retry_gif.or(self.due)?.saturating_sub(self.elapsed))
     }
 
     pub fn decoder(&self) -> Option<&str> {
@@ -196,10 +177,27 @@ impl Player {
         self.stream = Stream::Stopped;
         self.resumed_at = None;
         self.due = None;
+        self.retry_gif = None;
     }
 
-    pub(crate) fn presented(&mut self) {
-        self.counters.presented += 1;
+    /// Prepare the replacement before releasing this player. Return the source for error recovery.
+    pub fn replace(&mut self, source: &Source) -> AppResult<Source> {
+        let replacement = Self::open(source)?;
+        Ok(std::mem::replace(self, replacement).source)
+    }
+
+    pub(crate) fn submitted(&mut self, presented: bool, now: Instant) {
+        if presented {
+            self.counters.presented += 1;
+            self.retry_gif = None;
+        } else if matches!(self.stream, Stream::Gif(_))
+            && let Some(start) = self.resumed_at
+        {
+            // A timeout must not consume the only frame of a static GIF.
+            self.retry_gif = Some(
+                self.elapsed + now.saturating_duration_since(start) + Duration::from_millis(33),
+            );
+        }
     }
 
     pub(crate) fn frame(&mut self, now: Instant) -> AppResult<Option<Frame<'_>>> {
@@ -207,6 +205,13 @@ impl Player {
             return Ok(None);
         };
         let elapsed = self.elapsed + now.saturating_duration_since(start);
+        if let Some(retry) = self.retry_gif {
+            return Ok(if elapsed >= retry {
+                self.current_gif()
+            } else {
+                None
+            });
+        }
         match &mut self.stream {
             Stream::Video(video) => video.poll(),
             _ if self.due.is_none_or(|due| elapsed < due) => Ok(None),
@@ -243,6 +248,47 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn failed_gif_submission_retries_the_same_frame_without_decoding() {
+        let mut player = Player::open(&Source::Gif("tests/fixtures/zero.gif".into())).unwrap();
+        player.set_paused(false).unwrap();
+        let start = player.next_deadline().unwrap();
+        assert!(player.frame(start).unwrap().is_some());
+        player.submitted(false, start);
+        let retry = player.next_deadline().unwrap();
+        assert!(retry > start && retry < start + Duration::from_secs(1));
+        assert!(player.frame(retry).unwrap().is_some());
+        player.submitted(true, retry);
+        assert!(
+            player
+                .frame(retry + Duration::from_secs(1))
+                .unwrap()
+                .is_none()
+        );
+        assert!(player.next_deadline().is_none());
+        assert_eq!(player.counters().decoded, 1);
+        assert_eq!(player.counters().presented, 1);
+    }
+
+    #[test]
+    fn a_late_decode_error_can_restore_the_last_source() {
+        let mut player = Player::open(&Source::Scene).unwrap();
+        let broken = Source::Gif("tests/fixtures/late-error.gif".into());
+        let last = player.replace(&broken).unwrap();
+        player.set_paused(false).unwrap();
+        let now = player.next_deadline().unwrap();
+        assert!(player.frame(now).unwrap().is_some());
+        assert!(player.frame(now + Duration::from_millis(50)).is_err());
+        player.stop();
+        player.replace(&last).unwrap();
+        assert!(player.next_deadline().is_none());
+        player.set_paused(false).unwrap();
+        assert!(matches!(
+            player.frame(Instant::now()).unwrap(),
+            Some(Frame::Scene(_))
+        ));
+    }
 
     #[test]
     fn gif_waits_for_each_deadline_and_freezes_on_pause() {

@@ -293,9 +293,7 @@ impl Desktop {
             return Ok(false);
         };
         let presented = self.render_frame(Some(&frame))?;
-        if presented {
-            player.presented();
-        }
+        player.submitted(presented, now);
         Ok(presented)
     }
 

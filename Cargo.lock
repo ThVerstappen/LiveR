@@ -1052,6 +1052,7 @@ dependencies = [
  "gstreamer-video",
  "h264-reader",
  "image",
+ "libc",
  "memchr",
  "objc2",
  "objc2-app-kit",
