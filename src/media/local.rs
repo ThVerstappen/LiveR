@@ -18,7 +18,7 @@ pub(super) fn resolve(path: &Path) -> AppResult<PathBuf> {
     Ok(path)
 }
 
-fn local_name(path: &Path) -> bool {
+pub(crate) fn local_name(path: &Path) -> bool {
     #[cfg(windows)]
     if let Some(std::path::Component::Prefix(prefix)) = path.components().next() {
         use std::path::Prefix;

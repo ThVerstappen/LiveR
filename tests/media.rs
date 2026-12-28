@@ -123,9 +123,9 @@ fn pause_stops_work_on_a_live_surface() {
                 .create_window(Window::default_attributes().with_visible(false))
                 .unwrap();
             let mut desktop = Desktop::new(window.into(), vec![], || {});
-            let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+            let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
                 backends: wgpu::Backends::DX12,
-                ..Default::default()
+                ..wgpu::InstanceDescriptor::new_without_display_handle()
             });
             desktop.preview(&instance).unwrap();
             let mut player = Player::open(&Source::Video(fixture("short.mp4"))).unwrap();

@@ -89,13 +89,13 @@ impl Session {
         };
         let control = Arc::new(event_loop.create_window(attributes)?);
         // The Win32 composition visual needs DX12. Probing Vulkan also loads both GPU drivers.
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: if cfg!(windows) {
                 wgpu::Backends::DX12
             } else {
                 wgpu::Backends::PRIMARY
             },
-            ..Default::default()
+            ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let games = vec![
             "game.exe".into(),

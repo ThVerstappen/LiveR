@@ -130,3 +130,15 @@
 - Đã hoàn thành kiểm thử lại sau rà soát. `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` và `cargo test --locked` đạt 29 bài, 1 bài GPU được đánh dấu cần adapter. Smoke release cho MP4, GIF, cảnh WGSL, tệp lỗi và gắn lại đạt.
 - Đã ghi báo cáo M3, CSV gốc, nhật ký DXGI/Sway, kiểm tra chéo Apple silicon và hướng dẫn môi trường vào `docs/superpowers/qa/2026-12-28-m3/`. Đã nêu rõ giới hạn chưa có Mac thật, Linux GPU thật và preview focus trên Sway headless.
 - M3 hoàn thành phần mã và bằng chứng trên môi trường sẵn có. Còn lại là nghiệm thu phần cứng bổ sung được đánh dấu trong kế hoạch và các hạng mục M4/M5.
+
+## 2026-12-28 17:26 +07:00 — Khởi động M4
+
+- Người dùng chọn ưu tiên Windows, kiểm tra thêm môi trường sẵn có và ghi rõ giới hạn máy thật. Được thử giao diện và đổi nền 30 lần bằng cấu hình riêng, giữ nguyên Explorer và thiết lập hình nền hệ thống.
+- Đã tạo nhánh liver-m4 từ d1f8da5 và đối chiếu kế hoạch với đặc tả. GStreamer của M3 còn bộ chạy nhưng đã dọn tệp liên kết phát triển.
+- Đang chuẩn bị môi trường và các ca khôi phục, phân công giao diện, cấu hình và nhận diện phiên. Còn tích hợp một bộ phát, đo bản release và lưu bằng chứng. M5 nằm ngoài phạm vi.
+
+## 2026-12-28 17:36 +07:00 — Khôi phục phiên M4 và kiểm soát lần mở thứ hai
+
+- Đã kiểm tra nền M3 trên Windows với 37 bài đạt và 2 bài cần phần cứng chờ chạy riêng. Dùng bộ chạy GStreamer 1.28.10 tại máy và tạo lại tệp liên kết trong thư mục thử, không thay đổi thiết lập hệ thống.
+- Đã chạy cargo test --test session trước khi có App, Command và Settings. Sau khi nối mã, 5/5 ca phiên đạt, gồm tệp di chuyển trong thư mục tiếng Việt, lỗi JSON, lưu thất bại sau khi trình khung, ẩn và mở lại. Cơ chế một phiên đã qua các bài khởi động đồng thời, mở lần hai và tiến trình dừng đột ngột.
+- Đang kiểm tra lại tình huống JSON bị thay thành dữ liệu lỗi trong lúc ứng dụng mở. Còn nối egui, xem thử trên GPU, phát hành nội bộ bản thử và nghiệm thu 30 lần đổi.

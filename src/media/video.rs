@@ -235,8 +235,13 @@ impl Video {
             .sink
             .try_pull_preroll(ClockTime::ZERO)
             .ok_or("No H.264 video frame")?;
-        nv12(&map_sample(&preroll)?)?;
+        player.mapped = Some(map_sample(&preroll)?);
+        player.current()?;
         Ok(player)
+    }
+
+    pub(super) fn current(&self) -> AppResult<Frame<'_>> {
+        nv12(self.mapped.as_ref().ok_or("No H.264 video frame")?)
     }
 
     pub(super) fn set_paused(&mut self, paused: bool) -> AppResult<()> {

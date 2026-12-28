@@ -1,9 +1,10 @@
-use std::error::Error;
 use std::time::{Duration, Instant};
 
+use egui_wgpu::WgpuSetupExisting;
 use wgpu as gpu;
 
 use crate::media::{Frame, Matrix};
+use crate::{AppResult, Player, Source};
 
 const SCENE: &str = include_str!("../assets/scene.wgsl");
 const VIDEO: &str = include_str!("../assets/video.wgsl");
@@ -16,29 +17,46 @@ pub struct Renderer<'window> {
     clock: AnimationClock,
 }
 
+pub async fn graphics(
+    instance: &gpu::Instance,
+    compatible_surface: Option<&gpu::Surface<'_>>,
+) -> AppResult<WgpuSetupExisting> {
+    let adapter = instance
+        .request_adapter(&gpu::RequestAdapterOptions {
+            compatible_surface,
+            ..Default::default()
+        })
+        .await?;
+    let (device, queue) = adapter
+        .request_device(&gpu::DeviceDescriptor {
+            memory_hints: gpu::MemoryHints::MemoryUsage,
+            ..Default::default()
+        })
+        .await?;
+    Ok(WgpuSetupExisting {
+        instance: instance.clone(),
+        adapter,
+        device,
+        queue,
+    })
+}
+
 impl<'window> Renderer<'window> {
-    pub async fn new(
-        instance: &gpu::Instance,
+    pub async fn new(instance: &gpu::Instance, surface: gpu::Surface<'window>) -> AppResult<Self> {
+        let gpu = graphics(instance, Some(&surface)).await?;
+        Self::shared(surface, &gpu)
+    }
+
+    pub(crate) fn shared(
         surface: gpu::Surface<'window>,
-    ) -> Result<Self, Box<dyn Error>> {
-        let adapter = instance
-            .request_adapter(&gpu::RequestAdapterOptions {
-                compatible_surface: Some(&surface),
-                ..Default::default()
-            })
-            .await?;
-        let (device, queue) = adapter
-            .request_device(&gpu::DeviceDescriptor {
-                memory_hints: gpu::MemoryHints::MemoryUsage,
-                ..Default::default()
-            })
-            .await?;
+        gpu: &WgpuSetupExisting,
+    ) -> AppResult<Self> {
         let config = surface
-            .get_default_config(&adapter, 0, 0)
+            .get_default_config(&gpu.adapter, 0, 0)
             .ok_or("the graphics adapter does not support the window surface")?;
         Ok(Self {
             surface,
-            canvas: Canvas::new(device, queue, config.format),
+            canvas: Canvas::new(gpu.device.clone(), gpu.queue.clone(), config.format),
             config,
             clock: AnimationClock::new(Instant::now()),
         })
@@ -61,16 +79,12 @@ impl<'window> Renderer<'window> {
     }
 
     /// Returns true only when a new frame was submitted for presentation.
-    pub fn render(&mut self, size: [u32; 2]) -> Result<bool, gpu::SurfaceError> {
+    pub fn render(&mut self, size: [u32; 2]) -> AppResult<bool> {
         let time = self.clock.elapsed(Instant::now()).as_secs_f32();
         self.render_frame(size, &Frame::Scene(time))
     }
 
-    pub(crate) fn render_frame(
-        &mut self,
-        size: [u32; 2],
-        input: &Frame<'_>,
-    ) -> Result<bool, gpu::SurfaceError> {
+    pub(crate) fn render_frame(&mut self, size: [u32; 2], input: &Frame<'_>) -> AppResult<bool> {
         if self.clock.resumed_at.is_none() || size.contains(&0) {
             return Ok(false);
         }
@@ -78,17 +92,69 @@ impl<'window> Renderer<'window> {
             [self.config.width, self.config.height] = size;
             self.surface.configure(&self.canvas.device, &self.config);
         }
+        use gpu::CurrentSurfaceTexture as Output;
         let frame = match self.surface.get_current_texture() {
-            Ok(frame) => frame,
-            Err(gpu::SurfaceError::Outdated) => {
+            Output::Success(frame) | Output::Suboptimal(frame) => frame,
+            Output::Outdated => {
                 self.surface.configure(&self.canvas.device, &self.config);
                 return Ok(false);
             }
-            Err(gpu::SurfaceError::Timeout) => return Ok(false),
-            Err(error) => return Err(error),
+            Output::Timeout | Output::Occluded => return Ok(false),
+            Output::Lost => return Err("display surface was lost".into()),
+            Output::Validation => return Err("display surface validation failed".into()),
         };
         self.canvas.draw(&frame.texture, input);
         frame.present();
+        Ok(true)
+    }
+}
+
+/// Offscreen media uses the same sizing, shader and color conversion as the wallpaper.
+pub struct PreviewRenderer(Canvas);
+
+impl PreviewRenderer {
+    pub fn new(gpu: &WgpuSetupExisting) -> Self {
+        Self(Canvas::new(
+            gpu.device.clone(),
+            gpu.queue.clone(),
+            gpu::TextureFormat::Rgba8Unorm,
+        ))
+    }
+
+    fn target(&self, size: [u32; 2]) -> gpu::Texture {
+        texture(
+            &self.0.device,
+            size,
+            gpu::TextureFormat::Rgba8Unorm,
+            gpu::TextureUsages::RENDER_ATTACHMENT | gpu::TextureUsages::TEXTURE_BINDING,
+        )
+    }
+
+    pub fn thumbnail(&mut self, source: &Source) -> AppResult<(gpu::Texture, Option<[u32; 2]>)> {
+        source.with_still(|frame| {
+            let size = match frame {
+                Frame::Scene(_) => None,
+                Frame::Rgba { size, .. } | Frame::Nv12 { size, .. } => Some(size),
+            };
+            let target = self.target([480, 270]);
+            self.0.draw(&target, &frame);
+            (target, size)
+        })
+    }
+
+    pub fn live_frame(
+        &mut self,
+        player: &mut Player,
+        target: &mut Option<gpu::Texture>,
+    ) -> AppResult<bool> {
+        let Some(frame) = player.frame(Instant::now())? else {
+            return Ok(false);
+        };
+        self.0.draw(
+            target.get_or_insert_with(|| self.target([960, 540])),
+            &frame,
+        );
+        player.submitted(true, Instant::now());
         Ok(true)
     }
 }
@@ -431,7 +497,8 @@ mod tests {
         use crate::desktop::block_on;
         use gpu::TextureFormat::{Rgba8Unorm, Rgba8UnormSrgb};
 
-        let instance = gpu::Instance::new(&gpu::InstanceDescriptor::from_env_or_default());
+        let instance =
+            gpu::Instance::new(gpu::InstanceDescriptor::new_without_display_handle_from_env());
         let adapter = block_on(instance.request_adapter(&Default::default())).unwrap();
         let info = adapter.get_info();
         eprintln!("{} ({:?})", info.name, info.backend);

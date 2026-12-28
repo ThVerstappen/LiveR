@@ -12,7 +12,9 @@ mod gif;
 mod local;
 mod video;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) use local::local_name;
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Source {
     Video(PathBuf),
     Gif(PathBuf),
@@ -66,6 +68,11 @@ impl Source {
         Self::inspect(path).map(|(source, _)| source)
     }
 
+    pub(crate) fn with_still<T>(&self, draw: impl FnOnce(Frame<'_>) -> T) -> AppResult<T> {
+        let stream = Stream::open(self)?;
+        Ok(draw(stream.still()?))
+    }
+
     fn inspect(path: PathBuf) -> AppResult<(Self, PathBuf)> {
         let local = local::resolve(&path)?;
         let mut header = [0; 12];
@@ -101,10 +108,9 @@ pub struct Player {
     counters: FrameCounters,
 }
 
-impl Player {
-    /// Validate and prepare the first frame without starting the playback clock.
-    pub fn open(source: &Source) -> AppResult<Self> {
-        let stream = match source {
+impl Stream {
+    fn open(source: &Source) -> AppResult<Self> {
+        Ok(match source {
             Source::Scene => Stream::Scene,
             Source::Gif(path) | Source::Video(path) => {
                 let (detected, local) = Source::inspect(path.clone())?;
@@ -116,7 +122,27 @@ impl Player {
                     _ => return Err("file content does not match the selected media type".into()),
                 }
             }
-        };
+        })
+    }
+
+    fn still(&self) -> AppResult<Frame<'_>> {
+        match self {
+            Self::Scene => Ok(Frame::Scene(0.0)),
+            Self::Gif(gif) => Ok(gif.current()),
+            Self::Video(video) => video.current(),
+            Self::Stopped => Err("Bộ phát đã dừng".into()),
+        }
+    }
+}
+
+impl Player {
+    pub fn source(&self) -> &Source {
+        &self.source
+    }
+
+    /// Validate and prepare the first frame without starting the playback clock.
+    pub fn open(source: &Source) -> AppResult<Self> {
+        let stream = Stream::open(source)?;
         Ok(Self {
             source: source.clone(),
             due: (!matches!(stream, Stream::Video(_))).then_some(Duration::ZERO),
@@ -266,6 +292,31 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn still_images_use_the_validated_first_frame_without_playback() {
+        let gif = Stream::open(&Source::Gif("tests/fixtures/transparent.gif".into())).unwrap();
+        assert!(matches!(
+            gif.still().unwrap(),
+            Frame::Rgba {
+                size: [160, 90],
+                ..
+            }
+        ));
+        let video = Stream::open(&Source::Video("tests/fixtures/short.mp4".into())).unwrap();
+        assert!(matches!(
+            video.still().unwrap(),
+            Frame::Nv12 {
+                size: [320, 180],
+                ..
+            }
+        ));
+        assert!(matches!(
+            Stream::open(&Source::Scene).unwrap().still().unwrap(),
+            Frame::Scene(_)
+        ));
+        assert!(Stream::open(&Source::Gif("tests/fixtures/large.gif".into())).is_err());
+    }
 
     #[test]
     fn failed_gif_submission_retries_the_same_frame_without_decoding() {

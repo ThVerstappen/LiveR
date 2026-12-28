@@ -164,6 +164,14 @@ impl Desktop {
         self.sync_clock();
     }
 
+    pub fn set_games(&mut self, games: &[String]) -> AppResult<()> {
+        if self.games != games {
+            self.games = games.to_vec();
+            self.refresh()?;
+        }
+        Ok(())
+    }
+
     /// Some compositors do not send a notification for a borderless resize.
     pub fn next_check(&self) -> Option<Instant> {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -180,6 +188,18 @@ impl Desktop {
     }
 
     pub fn attach(&mut self, instance: &wgpu::Instance) -> AppResult<()> {
+        self.attach_with(instance, None)
+    }
+
+    pub fn attach_shared(&mut self, gpu: &egui_wgpu::WgpuSetupExisting) -> AppResult<()> {
+        self.attach_with(&gpu.instance, Some(gpu))
+    }
+
+    fn attach_with(
+        &mut self,
+        instance: &wgpu::Instance,
+        gpu: Option<&egui_wgpu::WgpuSetupExisting>,
+    ) -> AppResult<()> {
         self.detach();
         let mut native = Native::attach(&*self.control, self.wake.clone(), self.target.as_deref())?;
         self.target = Some(native.target().to_owned());
@@ -192,11 +212,14 @@ impl Desktop {
         #[cfg(not(windows))]
         let surface = unsafe {
             instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
-                raw_display_handle,
+                raw_display_handle: Some(raw_display_handle),
                 raw_window_handle,
             })?
         };
-        let renderer = block_on(Renderer::new(instance, surface))?;
+        let renderer = match gpu {
+            Some(gpu) => Renderer::shared(surface, gpu)?,
+            None => block_on(Renderer::new(instance, surface))?,
+        };
         let event = native.refresh()?;
         if event == DesktopEvent::TargetLost || native.size().contains(&0) {
             return Err("desktop target lost during attachment".into());
@@ -316,7 +339,7 @@ impl Desktop {
             Ok(presented) => presented,
             Err(error) => {
                 self.detach();
-                return Err(error.into());
+                return Err(error);
             }
         };
         if presented && !attached.shown {
@@ -338,7 +361,7 @@ impl Drop for Desktop {
     }
 }
 
-pub(crate) fn block_on<T>(future: impl Future<Output = T>) -> T {
+pub fn block_on<T>(future: impl Future<Output = T>) -> T {
     struct ThreadWake(thread::Thread);
 
     impl TaskWake for ThreadWake {
