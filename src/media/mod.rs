@@ -180,10 +180,11 @@ impl Player {
         self.retry_gif = None;
     }
 
-    /// Prepare the replacement before releasing this player. Return the source for error recovery.
-    pub fn replace(&mut self, source: &Source) -> AppResult<Source> {
+    /// Return a recovery source only if the outgoing player actually presented a frame.
+    pub fn replace(&mut self, source: &Source) -> AppResult<Option<Source>> {
         let replacement = Self::open(source)?;
-        Ok(std::mem::replace(self, replacement).source)
+        let old = std::mem::replace(self, replacement);
+        Ok((old.counters.presented > 0).then_some(old.source))
     }
 
     pub(crate) fn submitted(&mut self, presented: bool, now: Instant) {
@@ -206,11 +207,11 @@ impl Player {
         };
         let elapsed = self.elapsed + now.saturating_duration_since(start);
         if let Some(retry) = self.retry_gif {
-            return Ok(if elapsed >= retry {
-                self.current_gif()
-            } else {
-                None
-            });
+            if elapsed < retry {
+                return Ok(None);
+            }
+            self.retry_gif = None;
+            return Ok(self.current_gif());
         }
         match &mut self.stream {
             Stream::Video(video) => video.poll(),
@@ -239,7 +240,9 @@ impl Player {
 
     pub(crate) fn current_gif(&self) -> Option<Frame<'_>> {
         match &self.stream {
-            Stream::Gif(gif) if self.counters.decoded != 0 => Some(gif.current()),
+            Stream::Gif(gif) if self.retry_gif.is_none() && self.counters.decoded != 0 => {
+                Some(gif.current())
+            }
             _ => None,
         }
     }
@@ -256,6 +259,10 @@ mod tests {
         let start = player.next_deadline().unwrap();
         assert!(player.frame(start).unwrap().is_some());
         player.submitted(false, start);
+        assert!(
+            player.current_gif().is_none(),
+            "an unrelated wake bypassed the retry deadline"
+        );
         let retry = player.next_deadline().unwrap();
         assert!(retry > start && retry < start + Duration::from_secs(1));
         assert!(player.frame(retry).unwrap().is_some());
@@ -274,8 +281,19 @@ mod tests {
     #[test]
     fn a_late_decode_error_can_restore_the_last_source() {
         let mut player = Player::open(&Source::Scene).unwrap();
+        player.set_paused(false).unwrap();
+        let now = player.next_deadline().unwrap();
+        assert!(player.frame(now).unwrap().is_some());
+        player.submitted(true, now);
+        player.set_paused(true).unwrap();
         let broken = Source::Gif("tests/fixtures/late-error.gif".into());
-        let last = player.replace(&broken).unwrap();
+        let last = player.replace(&broken).unwrap().unwrap();
+        assert_eq!(last, Source::Scene);
+        assert_eq!(
+            player.replace(&broken).unwrap(),
+            None,
+            "unpresented candidate replaced the fallback"
+        );
         player.set_paused(false).unwrap();
         let now = player.next_deadline().unwrap();
         assert!(player.frame(now).unwrap().is_some());

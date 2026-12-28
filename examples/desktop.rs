@@ -367,7 +367,9 @@ impl ApplicationHandler<Event> for App {
                 session.set_paused(true);
                 match Source::from_path(path).and_then(|source| session.player.replace(&source)) {
                     Ok(previous) => {
-                        session.previous = (!session.media_failed).then_some(previous);
+                        if !session.media_failed && previous.is_some() {
+                            session.previous = previous;
+                        }
                         session.bind_player();
                         if session.desktop.pause().target_lost {
                             session.connect();
