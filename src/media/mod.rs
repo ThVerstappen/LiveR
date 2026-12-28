@@ -98,6 +98,7 @@ pub struct Player {
     elapsed: Duration,
     due: Option<Duration>,
     retry_gif: Option<Duration>,
+    retry_ready: bool,
     counters: FrameCounters,
 }
 
@@ -121,6 +122,7 @@ impl Player {
             source: source.clone(),
             due: (!matches!(stream, Stream::Video(_))).then_some(Duration::ZERO),
             retry_gif: None,
+            retry_ready: false,
             stream,
             resumed_at: None,
             elapsed: Duration::ZERO,
@@ -146,6 +148,11 @@ impl Player {
             self.elapsed += start.elapsed();
         } else {
             self.resumed_at = Some(Instant::now());
+            if matches!(self.stream, Stream::Scene) {
+                // A newly attached surface needs a sample even when the prior
+                // scene deadline elapsed while the target was unavailable.
+                self.due = Some(self.elapsed);
+            }
         }
         Ok(())
     }
@@ -178,6 +185,7 @@ impl Player {
         self.resumed_at = None;
         self.due = None;
         self.retry_gif = None;
+        self.retry_ready = false;
     }
 
     /// Return a recovery source only if the outgoing player actually presented a frame.
@@ -190,7 +198,13 @@ impl Player {
     pub(crate) fn submitted(&mut self, presented: bool, now: Instant) {
         if presented {
             self.counters.presented += 1;
-            self.retry_gif = None;
+            if self.retry_gif.take().is_some()
+                && let (Some(start), Stream::Gif(gif)) = (self.resumed_at, &self.stream)
+            {
+                let elapsed = self.elapsed + now.saturating_duration_since(start);
+                self.due = Some(elapsed + gif.current_delay());
+            }
+            self.retry_ready = false;
         } else if matches!(self.stream, Stream::Gif(_))
             && let Some(start) = self.resumed_at
         {
@@ -198,6 +212,7 @@ impl Player {
             self.retry_gif = Some(
                 self.elapsed + now.saturating_duration_since(start) + Duration::from_millis(33),
             );
+            self.retry_ready = false;
         }
     }
 
@@ -210,7 +225,7 @@ impl Player {
             if elapsed < retry {
                 return Ok(None);
             }
-            self.retry_gif = None;
+            self.retry_ready = true;
             return Ok(self.current_gif());
         }
         match &mut self.stream {
@@ -240,7 +255,11 @@ impl Player {
 
     pub(crate) fn current_gif(&self) -> Option<Frame<'_>> {
         match &self.stream {
-            Stream::Gif(gif) if self.retry_gif.is_none() && self.counters.decoded != 0 => {
+            Stream::Gif(gif)
+                if self.resumed_at.is_some()
+                    && (self.retry_gif.is_none() || self.retry_ready)
+                    && self.counters.decoded != 0 =>
+            {
                 Some(gif.current())
             }
             _ => None,
@@ -276,6 +295,56 @@ mod tests {
         assert!(player.next_deadline().is_none());
         assert_eq!(player.counters().decoded, 1);
         assert_eq!(player.counters().presented, 1);
+    }
+
+    #[test]
+    fn paused_gif_has_no_current_frame_for_reattach_redraw() {
+        let mut player = Player::open(&Source::Gif("tests/fixtures/zero.gif".into())).unwrap();
+        player.set_paused(false).unwrap();
+        let start = player.next_deadline().unwrap();
+        assert!(player.frame(start).unwrap().is_some());
+        assert!(player.current_gif().is_some());
+        player.set_paused(true).unwrap();
+        assert!(player.current_gif().is_none());
+    }
+
+    #[test]
+    fn animated_gif_retry_resets_the_frame_deadline() {
+        let mut player =
+            Player::open(&Source::Gif("tests/fixtures/transparent.gif".into())).unwrap();
+        player.set_paused(false).unwrap();
+        let first = player.next_deadline().unwrap();
+        assert!(player.frame(first).unwrap().is_some());
+        player.submitted(false, first);
+        let retry = player.next_deadline().unwrap();
+        assert!(player.frame(retry).unwrap().is_some());
+        player.submitted(false, retry);
+        let retry = player.next_deadline().unwrap();
+        assert!(player.frame(retry).unwrap().is_some());
+        player.submitted(true, retry);
+        let next = player.next_deadline().unwrap();
+        assert!(next >= retry + Duration::from_millis(40));
+    }
+
+    #[test]
+    fn scene_resume_draws_immediately_without_resetting_elapsed_time() {
+        let mut player = Player::open(&Source::Scene).unwrap();
+        player.set_paused(false).unwrap();
+        let start = player.next_deadline().unwrap();
+        assert!(player.frame(start).unwrap().is_some());
+        player.set_paused(true).unwrap();
+        assert_eq!(player.next_deadline(), None);
+        assert!(player.frame(Instant::now()).unwrap().is_none());
+        let elapsed = player.elapsed;
+        player.set_paused(false).unwrap();
+        let resumed = player.resumed_at.unwrap();
+        assert_eq!(player.next_deadline(), Some(resumed));
+        assert!(
+            matches!(player.frame(resumed).unwrap(), Some(Frame::Scene(t)) if t == elapsed.as_secs_f32())
+        );
+        player.set_paused(false).unwrap();
+        assert!(player.frame(resumed).unwrap().is_none());
+        assert!(player.next_deadline().unwrap() > resumed);
     }
 
     #[test]

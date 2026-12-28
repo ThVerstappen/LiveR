@@ -48,6 +48,10 @@ fn retry_delay(failures: u32, bounded: bool) -> Option<Duration> {
     Some(Duration::from_millis(250 << failures.min(4)))
 }
 
+fn preview_hidden_state(preview: bool, focused: bool, occluded: bool, minimized: bool) -> bool {
+    preview && (!focused || occluded || minimized)
+}
+
 struct Session {
     player: Player,
     previous: Option<Source>,
@@ -268,7 +272,12 @@ impl Session {
     }
 
     fn preview_hidden(&self) -> bool {
-        self.preview && (self.preview_occluded || self.control.is_minimized() == Some(true))
+        preview_hidden_state(
+            self.preview,
+            self.control.has_focus(),
+            self.preview_occluded,
+            self.control.is_minimized() == Some(true),
+        )
     }
 
     fn refresh(&mut self) {
@@ -361,6 +370,9 @@ impl ApplicationHandler<Event> for App {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::Occluded(occluded) => {
                 session.preview_occluded = occluded;
+                session.tick(event_loop);
+            }
+            WindowEvent::Focused(_) => {
                 session.tick(event_loop);
             }
             WindowEvent::DroppedFile(path) => {
@@ -541,5 +553,17 @@ mod tests {
         assert_eq!(retry_delay(5, true), Some(Duration::from_secs(4)));
         assert_eq!(retry_delay(6, true), None);
         assert_eq!(retry_delay(u32::MAX, false), Some(Duration::from_secs(4)));
+    }
+
+    #[test]
+    fn preview_focus_only_pauses_preview() {
+        assert!(preview_hidden_state(true, false, false, false));
+        assert!(preview_hidden_state(true, true, true, false));
+        assert!(!preview_hidden_state(true, true, false, false));
+        assert!(!preview_hidden_state(false, false, true, true));
+
+        let mut pause = Pause::default();
+        pause.manual = true;
+        assert!(pause.paused() || preview_hidden_state(true, true, false, false));
     }
 }

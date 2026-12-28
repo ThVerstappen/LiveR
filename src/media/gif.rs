@@ -73,6 +73,10 @@ impl Gif {
             data: buffer,
         }
     }
+
+    pub(super) fn current_delay(&self) -> Duration {
+        Duration::from(self.current.delay()).max(Duration::from_millis(10))
+    }
 }
 
 #[cfg(test)]
