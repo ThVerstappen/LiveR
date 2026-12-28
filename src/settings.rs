@@ -59,6 +59,23 @@ impl Settings {
     }
 
     pub fn load(path: &Path) -> AppResult<Self> {
+        Self::read(path, |reason| {
+            let mut backup = tempfile::Builder::new()
+                .prefix("settings.corrupt-")
+                .suffix(".json")
+                .tempfile_in(path.parent().ok_or("Đường dẫn cấu hình không hợp lệ")?)?
+                .into_temp_path();
+            fs::rename(path, &backup)?;
+            // The reserved name now holds the original, which must survive even on error.
+            backup.disable_cleanup(true);
+            Err(Box::new(RecoveredSettings {
+                backup: backup.to_path_buf(),
+                reason,
+            }))
+        })
+    }
+
+    fn read(path: &Path, invalid: impl FnOnce(String) -> AppResult<Self>) -> AppResult<Self> {
         let bytes = match fs::read(path) {
             Ok(bytes) => bytes,
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Self::default()),
@@ -66,7 +83,7 @@ impl Settings {
         };
         let mut document: Value = match serde_json::from_slice(&bytes) {
             Ok(document) => document,
-            Err(error) => return Self::recover(path, error),
+            Err(error) => return invalid(error.to_string()),
         };
         match document
             .as_object_mut()
@@ -80,31 +97,16 @@ impl Settings {
                 )
                 .into());
             }
-            _ => return Self::recover(path, "thiếu hoặc sai phiên bản"),
+            _ => return invalid("thiếu hoặc sai phiên bản".into()),
         }
         let settings: Self = match serde_json::from_value(document) {
             Ok(settings) => settings,
-            Err(error) => return Self::recover(path, error),
+            Err(error) => return invalid(error.to_string()),
         };
         if let Err(reason) = settings.validate() {
-            return Self::recover(path, reason);
+            return invalid(reason.into());
         }
         Ok(settings)
-    }
-
-    fn recover(path: &Path, reason: impl ToString) -> AppResult<Self> {
-        let mut backup = tempfile::Builder::new()
-            .prefix("settings.corrupt-")
-            .suffix(".json")
-            .tempfile_in(path.parent().ok_or("Đường dẫn cấu hình không hợp lệ")?)?
-            .into_temp_path();
-        fs::rename(path, &backup)?;
-        // The reserved name now holds the original, which must survive even on error.
-        backup.disable_cleanup(true);
-        Err(Box::new(RecoveredSettings {
-            backup: backup.to_path_buf(),
-            reason: reason.to_string(),
-        }))
     }
 
     fn validate(&self) -> Result<(), &'static str> {
@@ -137,8 +139,9 @@ impl Settings {
 
     pub fn save(&self, path: &Path) -> AppResult<()> {
         self.validate()?;
-        // Another version may have replaced the settings since startup.
-        Self::load(path)?;
+        Self::read(path, |reason| {
+            Err(format!("Cấu hình tại {} không hợp lệ ({reason})", path.display()).into())
+        })?;
         let mut document = serde_json::to_value(self)?;
         document["version"] = VERSION.into();
         let directory = path.parent().ok_or("Đường dẫn cấu hình không hợp lệ")?;
@@ -226,6 +229,26 @@ mod tests {
         for (backup, bytes) in backups {
             assert_eq!(fs::read(backup)?, bytes);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn save_leaves_newly_corrupted_settings_at_the_original_path() -> AppResult<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        Settings::default().save(&path)?;
+        let settings = Settings::load(&path)?;
+        for broken in [
+            b"{".as_slice(),
+            br#"{"version":1,"library":[],"active":null,"games":[" "]}"#,
+        ] {
+            fs::write(&path, broken)?;
+            let error = settings.save(&path).unwrap_err();
+            assert_eq!(fs::read(&path)?, broken);
+            assert!(!error.is::<RecoveredSettings>());
+            assert_eq!(fs::read_dir(dir.path())?.count(), 1);
+        }
+        assert!(Settings::load(&path).unwrap_err().is::<RecoveredSettings>());
         Ok(())
     }
 
