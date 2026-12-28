@@ -3,6 +3,7 @@
 use crate::AppResult;
 use platform::Event;
 use std::{
+    io::ErrorKind,
     path::Path,
     sync::{
         Arc,
@@ -34,8 +35,20 @@ impl Instance {
             thread::Builder::new()
                 .name("liver-instance".into())
                 .spawn(move || {
-                    while event.wait() && !stopping.load(Ordering::Acquire) {
-                        show();
+                    loop {
+                        let wake = event.wait();
+                        if stopping.load(Ordering::Acquire) {
+                            break;
+                        }
+                        match wake.map_err(|e| e.kind()) {
+                            Ok(()) => show(),
+                            Err(
+                                ErrorKind::Interrupted
+                                | ErrorKind::TimedOut
+                                | ErrorKind::WouldBlock,
+                            ) => continue,
+                            Err(_) => break,
+                        }
                     }
                 })?
         };
@@ -50,7 +63,9 @@ impl Instance {
 impl Drop for Instance {
     fn drop(&mut self) {
         self.stopping.store(true, Ordering::Release);
-        let _ = self.event.signal();
+        if let Err(error) = self.event.signal() {
+            eprintln!("LiveR manager shutdown wake failed: {error}");
+        }
         if let Some(worker) = self.worker.take() {
             let _ = worker.join();
         }
@@ -104,9 +119,12 @@ mod platform {
             Ok(())
         }
 
-        pub(super) fn wait(&self) -> bool {
+        pub(super) fn wait(&self) -> io::Result<()> {
             // SAFETY: the worker holds the event until the wait completes.
-            unsafe { WaitForSingleObject(self.0.as_raw_handle(), INFINITE) == WAIT_OBJECT_0 }
+            if unsafe { WaitForSingleObject(self.0.as_raw_handle(), INFINITE) } != WAIT_OBJECT_0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
         }
     }
 }
@@ -121,6 +139,7 @@ mod platform {
             net::UnixDatagram,
         },
         path::{Path, PathBuf},
+        time::Duration,
     };
 
     pub(super) struct Event {
@@ -133,6 +152,36 @@ mod platform {
 
     impl Event {
         pub(super) fn acquire(directory: &Path) -> io::Result<Option<Self>> {
+            #[cfg(target_os = "linux")]
+            let session = {
+                use std::hash::{DefaultHasher, Hash, Hasher};
+                let mut key = DefaultHasher::new();
+                ["SWAYSOCK", "WAYLAND_DISPLAY", "XDG_SESSION_ID"]
+                    .into_iter()
+                    .find_map(|name| std::env::var_os(name).filter(|s| !s.is_empty()))
+                    .hash(&mut key);
+                key.finish()
+            };
+            #[cfg(target_os = "macos")]
+            let session = {
+                #[link(name = "Security", kind = "framework")]
+                unsafe extern "C" {
+                    fn SessionGetInfo(caller: u32, id: *mut u32, attributes: *mut u32) -> i32;
+                }
+                let mut id = 0;
+                // SAFETY: callerSecuritySession requests our login and attributes are optional.
+                let status = unsafe { SessionGetInfo(u32::MAX, &mut id, std::ptr::null_mut()) };
+                if status != 0 {
+                    return Err(io::Error::other(format!(
+                        "SessionGetInfo failed ({status})"
+                    )));
+                }
+                u64::from(id)
+            };
+            Self::acquire_for_session(directory, session)
+        }
+
+        fn acquire_for_session(directory: &Path, session: u64) -> io::Result<Option<Self>> {
             fs::DirBuilder::new()
                 .recursive(true)
                 .mode(0o700)
@@ -144,18 +193,14 @@ mod platform {
                 .create(true)
                 .append(true)
                 .mode(0o600)
-                .open(directory.join("instance.lock"))?;
-            let path = directory.join("show.sock");
+                .open(directory.join(format!("{session:x}.lock")))?;
+            let path = directory.join(format!("{session:x}.sock"));
             let sender = UnixDatagram::unbound()?;
             sender.set_nonblocking(true)?;
             match owner.try_lock() {
                 Err(TryLockError::WouldBlock) => {
-                    // A full queue already has a wake pending.
-                    if let Err(e) = sender.send_to(b"show", &path)
-                        && e.kind() != ErrorKind::WouldBlock
-                    {
-                        return Err(e);
-                    }
+                    sender.connect(&path)?;
+                    notify(&sender)?;
                     return Ok(None);
                 }
                 Err(TryLockError::Error(e)) => return Err(e),
@@ -168,6 +213,8 @@ mod platform {
                 fs::remove_file(&path)?;
             }
             let receiver = UnixDatagram::bind(&path)?;
+            // A broken shutdown sender must not leave the worker blocked in recv.
+            receiver.set_read_timeout(Some(Duration::from_secs(2)))?;
             fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
             sender.connect(&path)?;
             Ok(Some(Self {
@@ -180,15 +227,21 @@ mod platform {
         }
 
         pub(super) fn signal(&self) -> io::Result<()> {
-            self.sender.send(b"show").map(|_| ())
+            notify(&self.sender)
         }
 
-        pub(super) fn wait(&self) -> bool {
-            loop {
-                match self.receiver.recv(&mut [0; 4]) {
-                    Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-                    result => return result.is_ok(),
-                }
+        pub(super) fn wait(&self) -> io::Result<()> {
+            self.receiver.recv(&mut [0; 4]).map(|_| ())
+        }
+    }
+
+    fn notify(sender: &UnixDatagram) -> io::Result<()> {
+        loop {
+            match sender.send(b"show") {
+                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                // A full queue already has a wake pending.
+                Err(e) if e.kind() == ErrorKind::WouldBlock => return Ok(()),
+                result => return result.map(|_| ()),
             }
         }
     }
@@ -202,6 +255,52 @@ mod platform {
             {
                 let _ = fs::remove_file(&self.path);
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use crate::instance::Instance;
+        use std::{net::Shutdown, sync::mpsc, thread};
+
+        #[test]
+        fn cleanup_preserves_a_file_replacing_the_socket() {
+            let temp = tempfile::tempdir().unwrap();
+            let owner = Instance::acquire(temp.path(), || {}).unwrap().unwrap();
+            let path = owner.event.path.clone();
+            fs::remove_file(&path).unwrap();
+            assert!(Instance::acquire(temp.path(), || {}).is_err());
+            fs::write(&path, b"user data").unwrap();
+            drop(owner);
+            assert!(Instance::acquire(temp.path(), || {}).is_err());
+            assert_eq!(fs::read(&path).unwrap(), b"user data");
+        }
+
+        #[test]
+        fn one_profile_can_wake_two_graphical_sessions_independently() {
+            let temp = tempfile::tempdir().unwrap();
+            let acquire = |session| Event::acquire_for_session(temp.path(), session).unwrap();
+            let first = acquire(11).unwrap();
+            let second = acquire(22).unwrap();
+            assert!(acquire(22).is_none());
+            second.wait().unwrap();
+            first.receiver.set_nonblocking(true).unwrap();
+            assert_eq!(first.wait().unwrap_err().kind(), ErrorKind::WouldBlock);
+        }
+
+        #[test]
+        fn shutdown_finishes_when_wake_sender_is_broken() {
+            let temp = tempfile::tempdir().unwrap();
+            let owner = Instance::acquire(temp.path(), || {}).unwrap().unwrap();
+            owner.event.sender.shutdown(Shutdown::Write).unwrap();
+            assert!(owner.event.signal().is_err());
+            let (tx, rx) = mpsc::channel();
+            thread::spawn(move || {
+                drop(owner);
+                tx.send(()).unwrap();
+            });
+            rx.recv_timeout(Duration::from_secs(4)).unwrap();
         }
     }
 }
@@ -310,19 +409,5 @@ mod tests {
             .unwrap();
         assert!(output.status.success(), "{output:?}");
         assert!(Instance::acquire(temp.path(), || {}).unwrap().is_some());
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn cleanup_preserves_a_file_replacing_the_socket() {
-        let temp = tempfile::tempdir().unwrap();
-        let owner = Instance::acquire(temp.path(), || {}).unwrap().unwrap();
-        let path = temp.path().join("show.sock");
-        std::fs::remove_file(&path).unwrap();
-        assert!(Instance::acquire(temp.path(), || {}).is_err());
-        std::fs::write(&path, b"user data").unwrap();
-        drop(owner);
-        assert!(Instance::acquire(temp.path(), || {}).is_err());
-        assert_eq!(std::fs::read(&path).unwrap(), b"user data");
     }
 }
