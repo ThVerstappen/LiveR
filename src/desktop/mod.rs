@@ -293,7 +293,7 @@ impl Desktop {
             return Ok(false);
         };
         let presented = self.render_frame(Some(&frame))?;
-        player.submitted(presented, now);
+        player.submitted(presented, Instant::now());
         Ok(presented)
     }
 

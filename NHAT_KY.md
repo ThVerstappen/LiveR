@@ -118,3 +118,9 @@
 - Trên Windows, bản a16275f phát 5 vòng MP4 bằng D3D11, CPU trung bình 1,0898% và RAM đỉnh 204,06 MiB. Có 8.954 mã trình khung DXGI phân biệt, 202/8.953 khoảng thời gian vượt 50 ms. Lượt này có cửa sổ che một phần desktop. Đã loại lượt dừng tự động bị đổi tiêu điểm ở giây thứ 254.
 - Trên Debian 13.5 trong WSL2 riêng, Sway ảo đọc được 8.955 khung mới và năm lần chuyển 1799 → 0000. CPU 44,06% và 5,85% khoảng cách trên 50 ms chưa đạt. Luồng dựng phần mềm llvmpipe chiếm 86,87% CPU của LiveR. Khi Mines phủ màn hình, bộ đếm đứng ở 82/83 trong 300 mẫu và khung đầu sau khi trở lại được quan sát sau 77,742 ms.
 - Đã bổ sung kiểm thử lỗi GIF đến muộn, thử lại khi bề mặt bận, đường dẫn chuẩn hóa và tệp trên ổ mạng. Bài kiểm tra bề mặt DX12 thật đã có khung trước khi dừng và sau khi tiếp tục. Người dùng đồng ý để trống desktop cho hai lượt Windows mới. Đang đo lại sau khi điều chỉnh độ chính xác hẹn giờ của riêng tiến trình lúc phát video. Còn kiểm tra chéo macOS và rà soát toàn bộ.
+
+## 2026-12-28 15:11 +07:00 — Sửa GIF, preview và gắn lại cảnh M3
+
+- Đã sửa GIF tạm dừng, lần thử lại trễ và giữ nhịp khung thông thường. Preview dừng khi mất tiêu điểm, bị che hoặc thu nhỏ mà không làm thay đổi trạng thái tạm dừng thủ công.
+- Đã làm khung cảnh đến ngay khi tiếp tục sau khi gắn mục tiêu mới, giữ đúng đồng hồ thời gian cảnh. cargo test, Clippy, build release và 5/5 lượt reattach-scene-fixed đều đạt, không có dòng FAIL.
+- Đã commit d2a6bf6. Còn lại là kiểm thử chéo và smoke test cuối của nhánh.
