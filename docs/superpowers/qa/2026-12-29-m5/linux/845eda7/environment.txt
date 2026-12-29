@@ -1,0 +1,42 @@
+2026-12-29T21:17:03+07:00
+13.8
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+8
+100
+model name	: Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz
+fonts-dejavu-core	2.37-8
+gstreamer1.0-plugins-bad	1.26.2-3+deb13u4
+gstreamer1.0-plugins-base	1.26.2-1+deb13u3
+gstreamer1.0-plugins-good	1.26.2-1+deb13u3
+libgstreamer-plugins-base1.0-0	1.26.2-1+deb13u3
+libgstreamer1.0-0	1.26.2-2
+libopenh264-8	2.6.0+dfsg-2
+libvulkan1	1.4.309.0-1
+libwayland-client0	1.23.1-3
+libxkbcommon0	1.7.0-2
+liver	0.1.0
+mesa-vulkan-drivers	25.0.7-2+deb13u1
+sway	1.10.1-2
+swaybg	1.2.1-1
+zenity	4.1.90-1
+Package: liver
+Status: install ok installed
+Priority: optional
+Section: utils
+Maintainer: LiveR <liver@localhost>
+Architecture: amd64
+Version: 0.1.0
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2), libglib2.0-0t64 (>= 2.54.0), libgstreamer-plugins-base1.0-0 (>= 1.18.0), libgstreamer1.0-0 (>= 1.20.0), fonts-dejavu-core, libwayland-client0, libwayland-cursor0, libxkbcommon0, libvulkan1, mesa-vulkan-drivers | vulkan-icd, libdbus-1-3, zenity, gstreamer1.0-plugins-base (>= 1.22), gstreamer1.0-plugins-good (>= 1.22), gstreamer1.0-plugins-bad (>= 1.22)
+Suggests: sway (>= 1.10.1), gstreamer1.0-libav (>= 1.22)
+Description: LiveR animated wallpaper for Sway (internal test build)
+ Displays a built-in scene, local animated GIFs and H.264 MP4 videos.
+ The wallpaper requires a Sway Wayland session and a Vulkan driver.
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  /home/qa/1080p30.mp4
+9db62e0fb162d04bb52cfb27f3a31b261e305680ab8ac96304bc28bea6c92a28  ./sample
+c6c8a9d94cb8429596a7b3e2695d672faed3d31e112f49ba16f51505fa20f077  ./seat
+4d8fd234a07c786035a5689bb170f5986c9cbdfedbfb6581920ebbd9f62ae62c  ./vp
+e9d3551230c76a122c10a4f67defa07a2f047424ce55a2d20390e200ca5783cf  ./vp2
+db8b94ad4dc1f666d075f7226042998f1c35bd07d457f3121e4a91e3d6870a44  refs.bin

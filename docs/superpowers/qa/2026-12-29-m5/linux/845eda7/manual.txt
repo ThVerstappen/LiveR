@@ -1,0 +1,31 @@
+2026-12-29T21:40:19+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.9yczoP
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 10957 [(2174745745877, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 10991 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+manual game exit {'Video': '/home/qa/1080p30.mp4'} (2175782337459, 35, 36, 0, 1, 1, 0, 0, 0, 'openh264dec') (2177597521426, 47, 48, 0, 0, 0, 0, 0, 0, 'openh264dec')
+Mines 11009 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+focus before release {'qa2': 8, 'seat0': 8} (2178631107108, 61, 62, 0, 1, 1, 0, 1, 0, 'openh264dec')
+focus after release {'qa2': 6, 'seat0': 8} (2179057217600, 61, 62, 0, 1, 0, 0, 1, 0, 'openh264dec')
+PASS manual overlap {'Video': '/home/qa/1080p30.mp4'} (2178079659718, 61, 62, 0, 1, 1, 0, 0, 0, 'openh264dec') (2189633210293, 62, 63, 0, 0, 0, 0, 0, 0, 'openh264dec')
+Ready {'Gif': '/home/qa/pattern.gif'} 11066 [(2189948997591, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+Mines 11095 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+manual game exit {'Gif': '/home/qa/pattern.gif'} (2191001558682, 16, 16, 0, 1, 1, 0, 0, 0, '-') (2192793028968, 22, 22, 0, 0, 0, 0, 0, 0, '-')
+Mines 11112 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+focus before release {'qa2': 11, 'seat0': 11} (2193825934960, 27, 27, 0, 1, 1, 0, 1, 0, '-')
+focus after release {'qa2': 9, 'seat0': 11} (2194280136956, 27, 27, 0, 1, 0, 0, 1, 0, '-')
+PASS manual overlap {'Gif': '/home/qa/pattern.gif'} (2193252858564, 27, 27, 0, 1, 1, 0, 0, 0, '-') (2204858957373, 28, 28, 0, 0, 0, 0, 0, 0, '-')
+Ready Scene 11170 [(2205064699372, 4, 0, 0, 0, 0, 0, 0, 0, '-')]
+Mines 11199 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+manual game exit Scene (2206101962295, 34, 0, 0, 1, 1, 0, 0, 0, '-') (2207870251044, 47, 0, 0, 0, 0, 0, 0, 0, '-')
+Mines 11215 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+focus before release {'qa2': 14, 'seat0': 14} (2208909302308, 60, 0, 0, 1, 1, 0, 1, 0, '-')
+focus after release {'qa2': 12, 'seat0': 14} (2209343749118, 60, 0, 0, 1, 0, 0, 1, 0, '-')
+PASS manual overlap Scene (2208363756270, 60, 0, 0, 1, 1, 0, 0, 0, '-') (2219946223851, 61, 0, 0, 0, 0, 0, 0, 0, '-')
+/home/qa/session.9yczoP/sway.conf: OK
+2026-12-29T21:41:05+07:00

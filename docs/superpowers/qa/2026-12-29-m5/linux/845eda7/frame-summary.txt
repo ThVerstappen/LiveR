@@ -1,0 +1,5 @@
+Interval ns 1169772054054 1469776090199 samples 8956 unknown 0 all-dark region 0 repeated 0 recognized unique consecutive 8956 max distance 0
+gaps > 50ms 673 of 8955 percent 7.51535455053043 max ms 78.077703
+step frequencies {1: 8914, 2: 41} skipped between recognized samples 41
+loop observations [((1199577881776, 1799), (1199617998879, 0), 40.1171), ((1259583873273, 1799), (1259658818872, 0), 74.9456), ((1319635465351, 1799), (1319670328353, 0), 34.863), ((1379643281373, 1799), (1379703824676, 0), 60.5433), ((1439666908948, 1799), (1439701279449, 0), 34.3705)]
+trace interval first (1169776235455, 906, 907, 0, 0, 0, 0, 0, 0) last (1469730091906, 9902, 9903, 5, 0, 0, 0, 0, 0) distinct presented counters 8997

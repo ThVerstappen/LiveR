@@ -1,0 +1,30 @@
+2026-12-29T21:28:35+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.vzHMfV
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Mode paused seconds 300 warmup 30 cpus 8 hz 100
+Ready {'Video': '/home/qa/1080p30.mp4'} 9219 [(1471212371182, 5, 6, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 9259 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+pause IPC (1472079103950, 3, 'fullscreen_mode', 9259, 'sgt-mines', 1, None) trace (1472081107250, 31, 32, 0, 1, 0, 1, 0, 0, 'openh264dec') delta ms 2.0033
+sample (0, 1502103849965, 309, 207460, 1, 1205696, 908687, 31, 32, 0)
+sample (30, 1532103858905, 309, 207460, 1, 1229687, 932654, 31, 32, 0)
+sample (60, 1562103849963, 310, 207460, 1, 1253679, 956625, 31, 32, 0)
+sample (90, 1592104071382, 310, 207460, 1, 1277680, 980587, 31, 32, 0)
+sample (120, 1622103946251, 310, 207460, 1, 1301674, 1004552, 31, 32, 0)
+sample (150, 1652104137476, 310, 207460, 1, 1325670, 1028515, 31, 32, 0)
+sample (180, 1682104149469, 310, 207460, 1, 1349670, 1052486, 31, 32, 0)
+sample (210, 1712104028928, 310, 207460, 1, 1373668, 1076453, 31, 32, 0)
+sample (240, 1742104193544, 310, 207460, 1, 1397667, 1100422, 31, 32, 0)
+sample (270, 1772104064790, 310, 207460, 1, 1421652, 1124379, 31, 32, 0)
+sample (300, 1802104206526, 310, 207460, 1, 1445649, 1148342, 31, 32, 0)
+elapsed 300.000356561 cpu % 0.00041666617144364416 peak RSS MiB 202.59765625 system CPU % 0.12419098740169554
+counters at end of pause (1472081107250, 31, 32, 0, 1, 0, 1, 0, 0, 'openh264dec')
+resume IPC (1802128583498, 0, 'focus', None, None, 1, 3) trace (1802163524957, 32, 33, 0, 0, 0, 0, 0, 0, 'openh264dec') delta ms 34.941459
+raw Sway samples (including warmup) 43
+DONE paused
+/home/qa/session.vzHMfV/sway.conf: OK
+2026-12-29T21:34:08+07:00

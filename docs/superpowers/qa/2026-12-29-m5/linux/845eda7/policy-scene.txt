@@ -1,0 +1,31 @@
+2026-12-29T21:40:04+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.QFvZQp
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready Scene 10744 [(2160301127078, 4, 0, 0, 0, 0, 0, 0, 0, '-')]
+Mines 10774 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+unlisted floating Mines active {'x': 700, 'y': 347, 'width': 520, 'height': 410} True (2161217189470, 31, 0, 0, 0, 0, 0, 0, 0, '-')
+transition ['scene', 'fullscreen', 1, 2161761905865, 2161762524665, 0.619, 2162090441562, 2162097020662, 6.579, 38, 0, 39, 0]
+transition ['scene', 'fullscreen', 2, 2162295987560, 2162303234560, 7.247, 2162629873457, 2162654327757, 24.454, 45, 0, 46, 0]
+transition ['scene', 'fullscreen', 3, 2162836342956, 2162853105956, 16.763, 2163168740353, 2163175747953, 7.008, 52, 0, 53, 0]
+transition ['scene', 'fullscreen', 4, 2163371248251, 2163376896251, 5.648, 2163699524648, 2163706346248, 6.822, 59, 0, 60, 0]
+transition ['scene', 'fullscreen', 5, 2163901752546, 2163907211346, 5.459, 2164229898444, 2164236136243, 6.238, 66, 0, 67, 0]
+borderless geometry {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} fullscreen_mode 0
+transition ['scene', 'borderless', 1, 2165971936827, 2165972811827, 0.875, 2166300119017, 2166306015417, 5.896, 89, 0, 90, 0]
+transition ['scene', 'borderless', 2, 2166507392811, 2166523798911, 16.406, 2166836925801, 2166843075801, 6.15, 96, 0, 97, 0]
+transition ['scene', 'borderless', 3, 2167040159995, 2167046573495, 6.413, 2167377796185, 2167384955585, 7.159, 103, 0, 104, 0]
+transition ['scene', 'borderless', 4, 2167584141279, 2167585516079, 1.375, 2167917942470, 2167927742569, 9.8, 110, 0, 111, 0]
+transition ['scene', 'borderless', 5, 2168121534163, 2168122260363, 0.726, 2168455242554, 2168462844153, 7.602, 116, 0, 117, 0]
+ordinary app active (2169350461027, 143, 0, 0, 0, 0, 0, 0, 0, '-')
+fullscreen movie paused (2169954240009, 161, 0, 0, 1, 0, 1, 0, 0, '-')
+movie ended, playing (2170761177685, 175, 0, 0, 0, 0, 0, 0, 0, '-')
+Ready Scene 10869 [(2171070162676, 6, 0, 0, 0, 0, 0, 0, 0, '-')]
+Mines 10899 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+listed floating game (2171158553374, 8, 0, 0, 1, 0, 0, 1, 0, '-')
+PASS scene
+/home/qa/session.QFvZQp/sway.conf: OK
+2026-12-29T21:40:17+07:00

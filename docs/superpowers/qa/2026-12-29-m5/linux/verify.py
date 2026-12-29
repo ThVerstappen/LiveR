@@ -1,5 +1,6 @@
 """Recalculate LiveR M5 results from the saved Sway and /proc observations."""
 import csv
+import sys
 from math import ceil
 from statistics import median
 from pathlib import Path
@@ -84,6 +85,8 @@ def game():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        ROOT = ROOT / sys.argv[1]
     samples("off")
     frames(*samples("active"))
     samples("paused")

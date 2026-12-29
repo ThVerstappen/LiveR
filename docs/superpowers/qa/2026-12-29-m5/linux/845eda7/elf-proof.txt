@@ -1,0 +1,54 @@
+ELF sizes 19193168 19193160
+ELF header field changes [(6, 19190928, 19190920)]
+same    <section zero> bytes 0 0 flags 0x0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+same    .interp bytes 28 28 flags 0x2 sha256 9097c98ea70f6f3b01d50145eb72bf55ad1f4e9713bccf27bd6405d6254eed00
+same    .note.ABI-tag bytes 32 32 flags 0x2 sha256 6e48317ad93a8ac2dc04321465ede06d1274543fc8ab172e68171a9d684bb313
+CHANGED .note.gnu.build-id bytes 36 36 flags 0x2 sha256 5861d72729f02b7bce37dccf50bf08c739280d211292d18450bf965559e85478 21a48b5cbeba3f50e220dba4c10093a627c254f3c8558b58a2cca5d4560c024d
+same    .dynsym bytes 7704 7704 flags 0x2 sha256 90abc275f2d2691d6a6ee7aa3e36aa284ea1800f9e461c9a7f04f8dc96c1b718
+same    .gnu.version bytes 642 642 flags 0x2 sha256 f4ab39285a704589c74ad5f107ca6103ef416f474fd7981b23128f9cd3826374
+same    .gnu.version_r bytes 480 480 flags 0x2 sha256 8ce452845b465983546fac636ef1fc971d95ee99f597a96b0e3d5cfd6eb8fcac
+same    .gnu.hash bytes 28 28 flags 0x2 sha256 63b3f8b854835ec323bb41cdcd33df1d5516b3e00a37b232d139b9d89189cace
+same    .dynstr bytes 5370 5370 flags 0x2 sha256 dd83a930bd8d1e6d97a222ea678f810cf4c9ffc1795b2c8017ca2c55fab5e716
+same    .rela.dyn bytes 576960 576960 flags 0x2 sha256 20f82b4b4d75dd1b379a787424f2bcf57aa7b73b6ce56c8e95b9dfb83386ae4d
+same    .rela.plt bytes 48 48 flags 0x42 sha256 4623ca7794c8a307e44174382ddb1227fb5d4ed2f128ec1f75d5b81159765ab9
+same    .gcc_except_table bytes 625048 625048 flags 0x2 sha256 d57066df0b33ae554b788c31ffdd6b08cbe3942587beb01cadfd2bcaa6068597
+same    .rodata bytes 2348464 2348464 flags 0x32 sha256 30248dd47a9bec47235c2bdd4e8ba7df9ed43217fe719ff6f0d151c3a05c7933
+same    .eh_frame_hdr bytes 152364 152364 flags 0x2 sha256 c62bec9a91b77c9316d064cc97301de35a8679a75c83603c97bd071635f7b810
+same    .eh_frame bytes 1000732 1000732 flags 0x2 sha256 bc17d7296a65041ce1044a55810f22c918d75f37df12a422e9254472e7ac4552
+same    .text bytes 8849029 8849029 flags 0x6 sha256 95da5ff6e34447e50b7641bac29f42e7199108a8c3ae44c14e10170aa7d0f4a3
+same    .init bytes 23 23 flags 0x6 sha256 eacc9e907535aa520fe466eea359092828604d10f093220c15af61a95633784b
+same    .fini bytes 9 9 flags 0x6 sha256 66e6f54550612182b4ad78f30b140dd08318b968db3878de2db65fef87dc04d7
+same    .plt bytes 48 48 flags 0x6 sha256 8eeecd62a69c78833ba5fe0525480ee28b3b31eea7b984c0c5a9679c5580791d
+same    .tdata bytes 72 72 flags 0x403 sha256 a6f9b967346aa3c4b5d6b61b509224c5468ea95156e650d6809aa32e910fceba
+same    .fini_array bytes 8 8 flags 0x3 sha256 af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc
+same    .init_array bytes 16 16 flags 0x200003 sha256 374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb
+CHANGED .data.rel.ro bytes 413672 413672 flags 0x3 sha256 a8bb6533460baa82ba2cbd2dab22d547349185ca6751e79420d0f9c6c8b7ba4b aa395dc8eedb99cfcc52f66a301923987d40c0e3c51fd21ee346ae2961958c01
+same    .dynamic bytes 592 592 flags 0x3 sha256 c617860320914ebcde31de97853a5620c97731012343b002bec63e354775c2ed
+same    .got bytes 34296 34296 flags 0x3 sha256 d85e4ee2956d413f6a1026a4fd4fc53b5fbaf792b0ea274d528df773d572e87a
+same    .got.plt bytes 40 40 flags 0x3 sha256 3ad2312c0aaf9c73fccf3ed3e629df0777d70c89bf2b2f65afa026566a6734e1
+same    .tm_clone_table bytes 0 0 flags 0x3 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+same    .data bytes 6496 6496 flags 0x3 sha256 a68bf35e44f02834f60d205508bbde1b4b76df3502eb757a06c7ab22b3eef627
+same    .comment bytes 171 171 flags 0x30 sha256 ba34df6973bbfcb0463233cdcb04985ed5c0e783eb856c17f7a19f8f17d90cca
+CHANGED .symtab bytes 1012200 1012200 flags 0x0 sha256 55abf192271d6ae1bf190353783c0ae5fe0fa5077abb7c61793ffdb28a4606f0 24cf866b743729eaf93f5e8cfe4436478b9edd9db15ff9057f785dee81cc4b26
+same    .shstrtab bytes 339 339 flags 0x0 sha256 5301251dd1c31cbf21412c394e20afb71c11a895784782c0aeddfb6b7489a113
+CHANGED .strtab bytes 4155171 4155165 flags 0x0 sha256 707586852f7ac25a1db439ddad49d28d81c79704c778ce938f8e5ae66d223267 c94b6ca0d1eca0534d3fc046b3904aa6a32f4973af3c6186750c026d00c6f221
+Changed sections ['.note.gnu.build-id', '.data.rel.ro', '.symtab', '.strtab']
+Changed allocatable sections ['.note.gnu.build-id', '.data.rel.ro']
+Changed executable sections []
+Section header changes [('.strtab', 5, 4155171, 4155165)]
+ELF program header table byte-identical
+Non-file-backed sections and sizes [('.tbss', 208), ('.relro_padding', 4072), ('.bss', 7492)]
+Changed bytes in .data.rel.ro 1
+Changed rel.ro offsets [('0x3b0', 186, 195)]
+Changed words 1
+0xcf2b70 src/main.rs ((442, 59), (451, 59))
+ELF symbol rows 42175 changed incl names 6 changes except name offsets/names 0
+symbol _RINvNtCs94eATGASGt5_4core3ptr9drop_glueINtNtB4_6option6OptionNtNtCskwLLgiHKkHi_5liver7manager13ManagerWindowEEB11_.llvm.12263922713378379385 -> _RINvNtCs94eATGASGt5_4core3ptr9drop_glueINtNtB4_6option6OptionNtNtCskwLLgiHKkHi_5liver7manager13ManagerWindowEEB11_.llvm.7078761594378537404 True
+symbol _RINvNtCs94eATGASGt5_4core3ptr9drop_glueINtNtCs3kmOkZfI4zR_5winit10event_loop14EventLoopProxyNtCskwLLgiHKkHi_5liver5EventEEB1u_.llvm.12263922713378379385 -> _RINvNtCs94eATGASGt5_4core3ptr9drop_glueINtNtCs3kmOkZfI4zR_5winit10event_loop14EventLoopProxyNtCskwLLgiHKkHi_5liver5EventEEB1u_.llvm.7078761594378537404 True
+symbol _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtNtCsjAAkgTK776m_9egui_wgpu5setup17WgpuSetupExistingECskwLLgiHKkHi_5liver.llvm.12263922713378379385 -> _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtNtCsjAAkgTK776m_9egui_wgpu5setup17WgpuSetupExistingECskwLLgiHKkHi_5liver.llvm.7078761594378537404 True
+symbol _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtCskwLLgiHKkHi_5liver7SessionEBD_.llvm.12263922713378379385 -> _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtCskwLLgiHKkHi_5liver7SessionEBD_.llvm.7078761594378537404 True
+symbol _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtNtCslp5J1FwCOLm_5liver3app3AppECskwLLgiHKkHi_5liver.llvm.12263922713378379385 -> _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtNtCslp5J1FwCOLm_5liver3app3AppECskwLLgiHKkHi_5liver.llvm.7078761594378537404 True
+symbol _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtNtCslp5J1FwCOLm_5liver7desktop7DesktopECskwLLgiHKkHi_5liver.llvm.12263922713378379385 -> _RINvNtCs94eATGASGt5_4core3ptr9drop_glueNtNtCslp5J1FwCOLm_5liver7desktop7DesktopECskwLLgiHKkHi_5liver.llvm.7078761594378537404 True
+name lengths [((141, 140), 1), ((153, 152), 1), ((140, 139), 1), ((100, 99), 1), ((119, 118), 1), ((127, 126), 1)]
+diagnostic records decoded 1 of 1
+SOURCE src/main.rs 442 451 59 59 unchanged line True '    let Some(_instance) = Instance::acquire(path.parent().unwrap(), move || {'

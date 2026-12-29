@@ -1,0 +1,16 @@
+2026-12-29T21:41:25+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.6FF8L8
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 11617 [(2241088687775, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+disconnect {'Video': '/home/qa/1080p30.mp4'} before (2241586371512, 19, 20, 0, 0, 0, 0, 0, 0, 'openh264dec') lost (2241626892306, 19, 21, 0, 1, 0, 0, 0, 1, 'openh264dec') resumed (2243451726074, 21, 22, 0, 0, 0, 0, 0, 0, 'openh264dec') elapsed ms 333.671957
+Ready {'Gif': '/home/qa/pattern.gif'} 11655 [(2244271279770, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+disconnect {'Gif': '/home/qa/pattern.gif'} before (2244747798910, 10, 10, 0, 0, 0, 0, 0, 0, '-') lost (2244827693999, 10, 10, 0, 1, 0, 0, 0, 1, '-') resumed (2246632454001, 12, 11, 0, 0, 0, 0, 0, 0, '-') elapsed ms 281.183081
+Ready Scene 11689 [(2247401036149, 5, 0, 0, 0, 0, 0, 0, 0, '-')]
+disconnect Scene before (2247904355514, 20, 0, 0, 0, 0, 0, 0, 0, '-') lost (2247926060513, 20, 0, 0, 1, 0, 0, 0, 1, '-') resumed (2249726776490, 22, 0, 0, 0, 0, 0, 0, 0, '-') elapsed ms 281.693881
+/home/qa/session.6FF8L8/sway.conf: OK
+2026-12-29T21:41:35+07:00

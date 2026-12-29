@@ -1,0 +1,15 @@
+2026-12-29T21:41:36+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.glzB3o
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+missing manager accessible after source error, configuration points to original source
+truncated manager accessible after source error, configuration points to original source
+late-error manager accessible after source error, configuration points to original source
+Ready {'Video': '/home/qa/1080p30.mp4'} 11852 [(2256085102927, 5, 6, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+valid source restored (2256527704858, 18, 19, 0, 0, 0, 0, 0, 0, 'openh264dec')
+/home/qa/session.glzB3o/sway.conf: OK
+2026-12-29T21:41:42+07:00

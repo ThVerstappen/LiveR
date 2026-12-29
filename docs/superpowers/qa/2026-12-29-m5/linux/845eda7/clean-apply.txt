@@ -1,0 +1,69 @@
+2026-12-29T21:15:34+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  /home/qa/1080p30.mp4
+/home/qa/session.MpziUq
+{
+[
+  {
+    "id": 3,
+    "type": "output",
+    "orientation": "none",
+    "percent": 1.0,
+    "urgent": false,
+    "marks": [],
+    "layout": "output",
+    "border": "none",
+440 /home/qa/session.MpziUq/before
+              "app_id": "liver",
+Desktop entry PID 7218 uid 1000
+{
+  "active": "Scene",
+  "games": [],
+  "library": [],
+  "version": 1
+}
+Scene committed using a virtual pointer on the clean desktop
+13640 /home/qa/session.MpziUq/active
+440 /home/qa/session.MpziUq/after
+/home/qa/session.MpziUq/config/liver/settings.json: OK
+/home/qa/session.MpziUq/sway.conf: OK
+/home/qa/1080p30.mp4: OK
+PASS applied and SIGKILL restored original sample on clean session
+/home/qa/session.MpziUq/sway.conf: OK
+da77d9916b22d9e5afeee1351631580a9068cde3a97629cac1446d12656e4be5  /home/qa/session.MpziUq/config/liver/settings.json
+b966c89baa188f6bb0f16bc8749baa0f9e3398ef18ce60914463b5d0ac2413b7  /home/qa/session.MpziUq/sway.conf
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  /home/qa/1080p30.mp4
+Removing liver (0.1.0) ...
+/home/qa/session.MpziUq/config/liver/settings.json: OK
+/home/qa/session.MpziUq/sway.conf: OK
+/home/qa/1080p30.mp4: OK
+Setting up liver (0.1.0~trial1) ...
+/home/qa/session.MpziUq/config/liver/settings.json: OK
+/home/qa/session.MpziUq/sway.conf: OK
+/home/qa/1080p30.mp4: OK
+/home/qa/session.88unI5
+{
+[
+  {
+    "id": 3,
+    "type": "output",
+    "orientation": "none",
+    "percent": 1.0,
+    "urgent": false,
+    "marks": [],
+    "layout": "output",
+    "border": "none",
+Current uid 1000
+              "app_id": "liver",
+  440 /home/qa/session.88unI5/before
+26840 /home/qa/session.88unI5/active
+27280 total
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstisomp4.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstopenh264.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoparsersbad.so
+/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
+./probe.sh: line 37:  7371 Killed                  LIVER_TRACE_FRAMES=1 /usr/bin/liver > "$XDG_RUNTIME_DIR/app.log" 2>&1
+PASS video in minimal runtime and sampled region restored after SIGKILL
+/home/qa/session.88unI5/sway.conf: OK
+PASS fresh apply, forced exit, removal, test build installation

@@ -1,0 +1,31 @@
+2026-12-29T21:39:33+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.m1UstR
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 10289 [(2129386107830, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 10325 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+unlisted floating Mines active {'x': 700, 'y': 347, 'width': 1920, 'height': 1056} True (2130352425330, 33, 34, 0, 0, 0, 0, 0, 0, 'openh264dec')
+transition ['video', 'fullscreen', 1, 2130909027530, 2130909831630, 0.804, 2131237515929, 2131262821029, 25.305, 40, 41, 41, 42]
+transition ['video', 'fullscreen', 2, 2131468533229, 2131469282729, 0.75, 2131796794429, 2131823994829, 27.2, 47, 48, 48, 49]
+transition ['video', 'fullscreen', 3, 2132025073829, 2132026202529, 1.129, 2132353183129, 2132386189829, 33.007, 54, 55, 55, 56]
+transition ['video', 'fullscreen', 4, 2132588726429, 2132595748129, 7.022, 2132922767029, 2132948789829, 26.023, 61, 62, 62, 63]
+transition ['video', 'fullscreen', 5, 2133152937729, 2133153908629, 0.971, 2133483446129, 2133512886729, 29.441, 68, 69, 69, 70]
+borderless geometry {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} fullscreen_mode 0
+transition ['video', 'borderless', 1, 2135264123899, 2135266769099, 2.645, 2135589956214, 2135624985216, 35.029, 91, 92, 92, 93]
+transition ['video', 'borderless', 2, 2135823048225, 2135824151925, 1.104, 2136149795341, 2136183323543, 33.528, 98, 99, 99, 100]
+transition ['video', 'borderless', 3, 2136383142952, 2136384087752, 0.945, 2136716204368, 2136759048570, 42.844, 105, 106, 106, 107]
+transition ['video', 'borderless', 4, 2136951591479, 2136952603479, 1.012, 2137280077395, 2137314456697, 34.379, 112, 113, 113, 114]
+transition ['video', 'borderless', 5, 2137514438206, 2137515428206, 0.99, 2137842939522, 2137874384624, 31.445, 119, 120, 120, 121]
+ordinary app active (2138817761269, 148, 149, 0, 0, 0, 0, 0, 0, 'openh264dec')
+fullscreen movie paused (2139645104908, 173, 174, 0, 1, 0, 1, 0, 0, 'openh264dec')
+movie ended, playing (2140506230450, 188, 189, 0, 0, 0, 0, 0, 0, 'openh264dec')
+Ready {'Video': '/home/qa/1080p30.mp4'} 10429 [(2140814505364, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 10464 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+listed floating game (2140906428669, 7, 8, 0, 1, 0, 0, 1, 0, 'openh264dec')
+PASS video
+/home/qa/session.m1UstR/sway.conf: OK
+2026-12-29T21:39:47+07:00

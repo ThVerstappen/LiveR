@@ -1,0 +1,20 @@
+Earlier clean runtime: 425 packages, no cargo, rustc, gcc, g++ or -dev packages
+Dependency clauses from fresh archive vs versions on the tested clean runtime
+OK libc6 (>= 2.39) -> libc6 2.41-12+deb13u6
+OK libgcc-s1 (>= 4.2) -> libgcc-s1 14.2.0-19
+OK libglib2.0-0t64 (>= 2.54.0) -> libglib2.0-0t64 2.84.4-3~deb13u5
+OK libgstreamer-plugins-base1.0-0 (>= 1.18.0) -> libgstreamer-plugins-base1.0-0 1.26.2-1+deb13u3
+OK libgstreamer1.0-0 (>= 1.20.0) -> libgstreamer1.0-0 1.26.2-2
+OK fonts-dejavu-core -> fonts-dejavu-core 2.37-8
+OK libwayland-client0 -> libwayland-client0 1.23.1-3
+OK libwayland-cursor0 -> libwayland-cursor0 1.23.1-3
+OK libxkbcommon0 -> libxkbcommon0 1.7.0-2
+OK libvulkan1 -> libvulkan1 1.4.309.0-1
+OK mesa-vulkan-drivers | vulkan-icd -> mesa-vulkan-drivers 25.0.7-2+deb13u1
+OK libdbus-1-3 -> libdbus-1-3 1.16.6-0+deb13u1
+OK zenity -> zenity 4.1.90-1
+OK gstreamer1.0-plugins-base (>= 1.22) -> gstreamer1.0-plugins-base 1.26.2-1+deb13u3
+OK gstreamer1.0-plugins-good (>= 1.22) -> gstreamer1.0-plugins-good 1.26.2-1+deb13u3
+OK gstreamer1.0-plugins-bad (>= 1.22) -> gstreamer1.0-plugins-bad 1.26.2-3+deb13u4
+PASS 16 direct Depends clauses satisfied by previous clean installation
+Sway 1.10.1-2 OpenH264 2.6.0+dfsg-2 libav plugin installed False

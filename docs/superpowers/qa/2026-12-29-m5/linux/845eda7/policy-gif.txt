@@ -1,0 +1,31 @@
+2026-12-29T21:39:48+07:00
+b4d986e13860bc36bbbb69a8b5ad11899476f7acf256a20111bd7b53d8d1eca4  /tmp/liver_0.1.0_amd64.deb
+2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.JtqSef
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Gif': '/home/qa/pattern.gif'} 10523 [(2144444551329, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+Mines 10556 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+unlisted floating Mines active {'x': 700, 'y': 347, 'width': 520, 'height': 410} True (2145380194335, 15, 15, 0, 0, 0, 0, 0, 0, '-')
+transition ['gif', 'fullscreen', 1, 2146042469339, 2146045654339, 3.185, 2146377121141, 2146387365041, 10.244, 19, 19, 20, 20]
+transition ['gif', 'fullscreen', 2, 2146680757943, 2146681689243, 0.931, 2147012825245, 2147039505945, 26.681, 23, 23, 24, 24]
+transition ['gif', 'fullscreen', 3, 2147345745547, 2147346896347, 1.151, 2147675293549, 2147688468949, 13.175, 27, 27, 28, 28]
+transition ['gif', 'fullscreen', 4, 2147985431751, 2147986895851, 1.464, 2148320194553, 2148342748153, 22.554, 31, 31, 32, 32]
+transition ['gif', 'fullscreen', 5, 2148628373155, 2148629226855, 0.854, 2148959748157, 2148993881357, 34.133, 35, 35, 36, 36]
+borderless geometry {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} fullscreen_mode 0
+transition ['gif', 'borderless', 1, 2150947408867, 2150949021567, 1.613, 2151280243768, 2151303876069, 23.632, 47, 47, 48, 48]
+transition ['gif', 'borderless', 2, 2151610409070, 2151611482670, 1.074, 2151943747771, 2151957939472, 14.192, 51, 51, 52, 52]
+transition ['gif', 'borderless', 3, 2152255407073, 2152256840373, 1.433, 2152589421574, 2152611179075, 21.758, 55, 55, 56, 56]
+transition ['gif', 'borderless', 4, 2152924282176, 2152927355776, 3.074, 2153259568878, 2153269031878, 9.463, 59, 59, 60, 60]
+transition ['gif', 'borderless', 5, 2153548403079, 2153549326579, 0.923, 2153880176180, 2153925275481, 45.099, 63, 63, 64, 64]
+ordinary app active (2154998105385, 77, 77, 0, 0, 0, 0, 0, 0, '-')
+fullscreen movie paused (2155683605789, 86, 86, 0, 1, 0, 1, 0, 0, '-')
+movie ended, playing (2156509368592, 92, 92, 0, 0, 0, 0, 0, 0, '-')
+Ready {'Gif': '/home/qa/pattern.gif'} 10655 [(2156858515894, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+Mines 10686 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+listed floating game (2156988430095, 5, 5, 0, 1, 0, 0, 1, 0, '-')
+PASS gif
+/home/qa/session.JtqSef/sway.conf: OK
+2026-12-29T21:40:03+07:00

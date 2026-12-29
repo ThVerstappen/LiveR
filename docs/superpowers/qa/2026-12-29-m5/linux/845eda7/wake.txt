@@ -1,0 +1,1 @@
+First recognized frame after workspace focus (ms) 35.974157 index 31 stamp 1802164557655 distance 0

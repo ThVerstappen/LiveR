@@ -1,5 +1,7 @@
 # LiveR 0.1.0 trên Debian 13 amd64 và Sway · 29/12/2026
 
+**Lượt mới nhất ở [845eda7](845eda7/README.md).** Cùng phiên bản 0.1.0 có hai gói với mã băm khác nhau. Thư mục con lưu phép kiểm tra, cài đặt và các số đo của bản mới. Các bảng bên dưới chỉ áp dụng cho gói cũ có SHA-256 bắt đầu bằng `b2433322`. Từ thư mục này chạy `python verify.py 845eda7` để tính lại số liệu mới, hoặc `python verify.py` để kiểm tra lượt cũ.
+
 **Bản thử nội bộ. Chưa đạt điều kiện phát hành.** Máy Debian chạy trong WSL2, một màn hình ảo và trình điều khiển đồ họa bằng phần mềm. Tải CPU và độ đều khung hình khi phát video đều vượt ngưỡng. Chưa xác minh trên máy Debian có GPU và đầu ra vật lý.
 
 ## Hiện vật và môi trường
