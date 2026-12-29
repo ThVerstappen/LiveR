@@ -1,0 +1,119 @@
+2026-12-29T18:53:06+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.Hi1V9I
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Run Afi1 command ['/usr/games/supertuxkart', '--race-now', '--track=black_forest', '--mode=0', '--numkarts=4', '--difficulty=1', '--seed=117', '--profile-time=4', '--disable-polling', '--no-high-scores', '--fullscreen', '--screensize=1920x1080'] start 2333602411217
+fullscreen supertuxkart {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} 1
+exit -11 elapsed seconds 48.546360425
+profile files []
+[verbose  ] profile: Number of frames: 482 time 37.435001, Average FPS: 12.875650
+surface commit counts [('34', 108)]
+first/last commit 1863421.941 1903491.47 interval ms 40069.528999999864
+game renderer [info   ] IrrDriver: OpenGL renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+/home/qa/session.Hi1V9I/sway.conf: OK
+2026-12-29T18:53:55+07:00
+
+2026-12-29T18:53:55+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.3joHc4
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 156 [(2383409550010, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Run Bfi1 command ['/usr/games/supertuxkart', '--race-now', '--track=black_forest', '--mode=0', '--numkarts=4', '--difficulty=1', '--seed=117', '--profile-time=4', '--disable-polling', '--no-high-scores', '--fullscreen', '--screensize=1920x1080'] start 2383424763414
+fullscreen supertuxkart {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} 1
+before benchmark (2383649099361, 11, 12, 0, 1, 0, 1, 0, 0, 'openh264dec')
+exit -11 elapsed seconds 51.150857478
+game IPC edges [(2383640188959, 3, 'focus', 195, 'supertuxkart', 1, None), (2383640210959, 3, 'fullscreen_mode', 195, 'supertuxkart', 1, None), (2426563336283, 3, 'fullscreen_mode', 195, 'supertuxkart', 0, None), (2426563388883, 3, 'close', 195, 'supertuxkart', 0, None)]
+last instant with game window (ns) 2426563336283
+automatic pause stable through gameplay
+first change from pause (2426564518583, 11, 12, 0, 0, 0, 0, 0, 0, 'openh264dec')
+after benchmark (2434556174692, 251, 252, 0, 0, 0, 0, 0, 0, 'openh264dec')
+first ticks resumed (2426594157782, 12, 13, 0, 0, 0, 0, 0, 0, 'openh264dec')
+profile files []
+[verbose  ] profile: Number of frames: 482 time 40.923000, Average FPS: 11.778217
+surface commit counts [('34', 108)]
+first/last commit 1912378.086 1955231.809 interval ms 42853.723
+game renderer [info   ] IrrDriver: OpenGL renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+/home/qa/session.3joHc4/sway.conf: OK
+2026-12-29T18:54:48+07:00
+
+2026-12-29T18:54:48+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.LFzo6A
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 274 [(2435774908987, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Run Bfi2 command ['/usr/games/supertuxkart', '--race-now', '--track=black_forest', '--mode=0', '--numkarts=4', '--difficulty=1', '--seed=117', '--profile-time=4', '--disable-polling', '--no-high-scores', '--fullscreen', '--screensize=1920x1080'] start 2435787342987
+fullscreen supertuxkart {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} 1
+before benchmark (2436075906586, 13, 14, 0, 1, 0, 1, 0, 0, 'openh264dec')
+exit -11 elapsed seconds 42.953322816
+game IPC edges [(2436073504386, 3, 'focus', 310, 'supertuxkart', 1, None), (2436073525686, 3, 'fullscreen_mode', 310, 'supertuxkart', 1, None), (2470778104261, 3, 'fullscreen_mode', 310, 'supertuxkart', 0, None), (2470778307161, 3, 'close', 310, 'supertuxkart', 0, None)]
+last instant with game window (ns) 2470778104261
+automatic pause stable through gameplay
+first change from pause (2470779074061, 13, 14, 0, 0, 0, 0, 0, 0, 'openh264dec')
+after benchmark (2478740053103, 252, 253, 0, 0, 0, 0, 0, 0, 'openh264dec')
+first ticks resumed (2470806583463, 14, 15, 0, 0, 0, 0, 0, 0, 'openh264dec')
+profile files []
+[verbose  ] profile: Number of frames: 482 time 32.999001, Average FPS: 14.606503
+surface commit counts [('34', 108)]
+first/last commit 1964810.144 1999472.769 interval ms 34662.625
+game renderer [info   ] IrrDriver: OpenGL renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+/home/qa/session.LFzo6A/sway.conf: OK
+2026-12-29T18:55:32+07:00
+
+2026-12-29T18:55:32+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.sHrZ85
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Run Afi2 command ['/usr/games/supertuxkart', '--race-now', '--track=black_forest', '--mode=0', '--numkarts=4', '--difficulty=1', '--seed=117', '--profile-time=4', '--disable-polling', '--no-high-scores', '--fullscreen', '--screensize=1920x1080'] start 2479588493147
+fullscreen supertuxkart {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} 1
+exit -11 elapsed seconds 46.466546769
+profile files []
+[verbose  ] profile: Number of frames: 482 time 38.020000, Average FPS: 12.677538
+surface commit counts [('34', 108)]
+first/last commit 2008462.703 2048178.936 interval ms 39716.23300000001
+game renderer [info   ] IrrDriver: OpenGL renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+/home/qa/session.sHrZ85/sway.conf: OK
+2026-12-29T18:56:19+07:00
+
+2026-12-29T18:56:19+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.mwLXIQ
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Run Afi3 command ['/usr/games/supertuxkart', '--race-now', '--track=black_forest', '--mode=0', '--numkarts=4', '--difficulty=1', '--seed=117', '--profile-time=4', '--disable-polling', '--no-high-scores', '--fullscreen', '--screensize=1920x1080'] start 2526884762546
+fullscreen supertuxkart {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} 1
+exit -11 elapsed seconds 50.331476372
+profile files []
+[verbose  ] profile: Number of frames: 482 time 39.328003, Average FPS: 12.255898
+surface commit counts [('34', 108)]
+first/last commit 2055769.029 2096751.212 interval ms 40982.18299999996
+game renderer [info   ] IrrDriver: OpenGL renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+/home/qa/session.mwLXIQ/sway.conf: OK
+2026-12-29T18:57:10+07:00
+
+2026-12-29T18:57:10+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.yeNDfH
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 643 [(2578329522250, 5, 6, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Run Bfi3 command ['/usr/games/supertuxkart', '--race-now', '--track=black_forest', '--mode=0', '--numkarts=4', '--difficulty=1', '--seed=117', '--profile-time=4', '--disable-polling', '--no-high-scores', '--fullscreen', '--screensize=1920x1080'] start 2578332055649
+fullscreen supertuxkart {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} 1
+before benchmark (2578571340926, 12, 13, 0, 1, 0, 1, 0, 0, 'openh264dec')
+exit -11 elapsed seconds 53.411168534
+game IPC edges [(2578570697127, 3, 'focus', 678, 'supertuxkart', 1, None), (2578570725127, 3, 'fullscreen_mode', 678, 'supertuxkart', 1, None), (2618303866151, 3, 'fullscreen_mode', 678, 'supertuxkart', 0, None), (2618304167451, 3, 'close', 678, 'supertuxkart', 0, None)]
+last instant with game window (ns) 2618303866151
+automatic pause stable through gameplay
+first change from pause (2618304828151, 12, 13, 0, 0, 0, 0, 0, 0, 'openh264dec')
+after benchmark (2631732887280, 409, 416, 0, 0, 0, 0, 0, 0, 'openh264dec')
+first ticks resumed (2618335929940, 13, 14, 0, 0, 0, 0, 0, 0, 'openh264dec')
+profile files []
+[verbose  ] profile: Number of frames: 482 time 38.042004, Average FPS: 12.670205
+surface commit counts [('34', 108)]
+first/last commit 2107312.061 2146979.622 interval ms 39667.560999999754
+game renderer [info   ] IrrDriver: OpenGL renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+/home/qa/session.yeNDfH/sway.conf: OK
+2026-12-29T18:58:05+07:00

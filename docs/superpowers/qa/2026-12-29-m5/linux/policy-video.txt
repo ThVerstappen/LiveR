@@ -1,0 +1,28 @@
+2026-12-29T18:58:59+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.Qr3uCb
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 47 [(2687062952279, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 93 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+unlisted floating Mines active {'x': 700, 'y': 347, 'width': 1920, 'height': 1056} True (2688088627929, 35, 36, 0, 0, 0, 0, 0, 0, 'openh264dec')
+transition ['video', 'fullscreen', 1, 2688637785959, 2688654178160, 16.392, 2688966538377, 2688994833878, 28.296, 43, 44, 44, 45]
+transition ['video', 'fullscreen', 2, 2689195088289, 2689195905589, 0.817, 2689523409531, 2689555123435, 31.714, 50, 51, 51, 52]
+transition ['video', 'fullscreen', 3, 2689755250262, 2689756366662, 1.116, 2690083666505, 2690118086410, 34.42, 57, 58, 58, 59]
+transition ['video', 'fullscreen', 4, 2690319341937, 2690322104537, 2.763, 2690647937780, 2690676962084, 29.024, 64, 65, 65, 66]
+transition ['video', 'fullscreen', 5, 2690878055011, 2690878995011, 0.94, 2691206933055, 2691239730159, 32.797, 71, 72, 72, 73]
+borderless geometry {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} fullscreen_mode 0
+transition ['video', 'borderless', 1, 2692604118541, 2692610215841, 6.097, 2692929921884, 2692962906888, 32.985, 94, 95, 95, 96]
+transition ['video', 'borderless', 2, 2693160090015, 2693163150715, 3.061, 2693485812158, 2693520346762, 34.535, 101, 102, 102, 103]
+transition ['video', 'borderless', 3, 2693719858189, 2693720622989, 0.765, 2694047067132, 2694080637437, 33.57, 108, 109, 109, 110]
+transition ['video', 'borderless', 4, 2694280459364, 2694281620964, 1.162, 2694608469507, 2694642143612, 33.674, 115, 116, 116, 117]
+transition ['video', 'borderless', 5, 2694844302239, 2694845170939, 0.869, 2695171845882, 2695201157386, 29.312, 122, 123, 123, 124]
+ordinary app active (2696001406592, 147, 148, 0, 0, 0, 0, 0, 0, 'openh264dec')
+fullscreen movie paused (2697115247241, 180, 181, 0, 1, 0, 1, 0, 0, 'openh264dec')
+movie ended, playing (2697924890015, 194, 195, 0, 0, 0, 0, 0, 0, 'openh264dec')
+Ready {'Video': '/home/qa/1080p30.mp4'} 206 [(2698317509105, 5, 6, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 243 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+listed floating game (2698481459043, 10, 11, 0, 1, 0, 0, 1, 0, 'openh264dec')
+PASS video
+/home/qa/session.Qr3uCb/sway.conf: OK
+2026-12-29T18:59:13+07:00

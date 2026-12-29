@@ -1,0 +1,45 @@
+2026-12-29T19:08:15+07:00
+b24333227514a112664be8c20682fca9e8d77b8812bb5144b3ebc6b562646588  /tmp/liver_0.1.0_amd64.deb
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.ZLBk9O
+{
+[
+  {
+    "id": 3,
+    "type": "output",
+    "orientation": "none",
+    "percent": 1.0,
+    "urgent": false,
+    "marks": [],
+    "layout": "output",
+    "border": "none",
+440 /home/qa/session.ZLBk9O/before
+              "app_id": "liver",
+Desktop entry PID 56 uid 1000
+{
+  "active": "Scene",
+  "games": [],
+  "library": [],
+  "version": 1
+}
+Scene committed using a virtual pointer on the clean desktop
+13640 /home/qa/session.ZLBk9O/active
+440 /home/qa/session.ZLBk9O/after
+/home/qa/session.ZLBk9O/config/liver/settings.json: OK
+/home/qa/session.ZLBk9O/sway.conf: OK
+/home/qa/1080p30.mp4: OK
+PASS applied and SIGKILL restored original sample on clean session
+/home/qa/session.ZLBk9O/sway.conf: OK
+Removing liver (0.1.0) ...
+/home/qa/session.ZLBk9O/config/liver/settings.json: OK
+/home/qa/session.ZLBk9O/sway.conf: OK
+/home/qa/1080p30.mp4: OK
+Setting up liver (0.1.0) ...
+/home/qa/session.ZLBk9O/config/liver/settings.json: OK
+/home/qa/session.ZLBk9O/sway.conf: OK
+/home/qa/1080p30.mp4: OK
+Reading package lists...
+Building dependency tree...
+Reading state information...
+2026-12-29T19:08:28+07:00
+PASS remove after crash and reinstall on clean runtime

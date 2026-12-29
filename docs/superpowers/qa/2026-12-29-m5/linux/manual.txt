@@ -1,0 +1,25 @@
+/home/qa/session.Ik41tc
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 46 [(6584222100, 4, 5, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 94 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+manual game exit {'Video': '/home/qa/1080p30.mp4'} (7609890300, 34, 36, 0, 1, 1, 0, 0, 0, 'openh264dec') (9485590300, 48, 49, 0, 0, 0, 0, 0, 0, 'openh264dec')
+Mines 113 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+focus before release {'qa2': 8, 'seat0': 8} (10533272200, 61, 63, 0, 1, 1, 0, 1, 0, 'openh264dec')
+focus after release {'qa2': 6, 'seat0': 8} (10960408500, 61, 63, 0, 1, 0, 0, 1, 0, 'openh264dec')
+PASS manual overlap {'Video': '/home/qa/1080p30.mp4'} (9948902900, 61, 63, 0, 1, 1, 0, 0, 0, 'openh264dec') (21792740400, 62, 63, 0, 0, 0, 0, 0, 0, 'openh264dec')
+Ready {'Gif': '/home/qa/pattern.gif'} 171 [(22212064400, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+Mines 203 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+manual game exit {'Gif': '/home/qa/pattern.gif'} (23231028700, 16, 16, 0, 1, 1, 0, 0, 0, '-') (25010080300, 22, 22, 0, 0, 0, 0, 0, 0, '-')
+Mines 219 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+focus before release {'qa2': 11, 'seat0': 11} (26018558571, 27, 27, 0, 1, 1, 0, 1, 0, '-')
+focus after release {'qa2': 9, 'seat0': 11} (26437237114, 27, 27, 0, 1, 0, 0, 1, 0, '-')
+PASS manual overlap {'Gif': '/home/qa/pattern.gif'} (25472628178, 27, 27, 0, 1, 1, 0, 0, 0, '-') (36996792001, 28, 28, 0, 0, 0, 0, 0, 0, '-')
+Ready Scene 276 [(37235719638, 4, 0, 0, 0, 0, 0, 0, 0, '-')]
+Mines 305 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+manual game exit Scene (38256194173, 34, 0, 0, 1, 1, 0, 0, 0, '-') (40126532486, 48, 0, 0, 0, 0, 0, 0, 0, '-')
+Mines 324 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+focus before release {'qa2': 14, 'seat0': 14} (41108635130, 60, 0, 0, 1, 1, 0, 1, 0, '-')
+focus after release {'qa2': 12, 'seat0': 14} (41531948697, 60, 0, 0, 1, 0, 0, 1, 0, '-')
+PASS manual overlap Scene (40560328473, 60, 0, 0, 1, 1, 0, 0, 0, '-') (52122085458, 61, 0, 0, 0, 0, 0, 0, 0, '-')
+/home/qa/session.Ik41tc/sway.conf: OK

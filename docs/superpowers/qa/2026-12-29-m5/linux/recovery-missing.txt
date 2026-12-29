@@ -1,0 +1,9 @@
+/home/qa/session.JHRpSw
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+missing manager accessible after source error, configuration points to original source
+truncated manager accessible after source error, configuration points to original source
+late-error manager accessible after source error, configuration points to original source
+Ready {'Video': '/home/qa/1080p30.mp4'} 1434 [(2665345972460, 6, 7, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+valid source restored (2665741734851, 18, 19, 0, 0, 0, 0, 0, 0, 'openh264dec')
+/home/qa/session.JHRpSw/sway.conf: OK

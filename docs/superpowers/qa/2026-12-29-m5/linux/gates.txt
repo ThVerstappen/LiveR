@@ -1,0 +1,684 @@
+2026-12-29T18:23:21+07:00
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+13.8
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+cargo build --locked --release --bin liver
+   Compiling liver v0.1.0 (/home/qa/liver)
+    Finished `release` profile [optimized] target(s) in 34.32s
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  target/release/liver
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+    Checking cfg-if v1.0.5
+   Compiling pkg-config v0.3.34
+    Checking bitflags v2.13.2
+    Checking log v0.4.35
+    Checking smallvec v1.16.7
+   Compiling libc v0.2.192
+   Compiling syn v3.0.10
+    Checking once_cell v1.21.4
+    Checking libloading v0.8.9
+   Compiling target-lexicon v0.13.5
+   Compiling winnow v1.0.5
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling heck v0.5.0
+   Compiling system-deps v9.0.1
+   Compiling rustix v1.1.7
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling cfg-expr v0.20.11
+    Checking linux-raw-sys v0.12.1
+   Compiling version-compare v0.2.2
+   Compiling find-msvc-tools v0.1.18
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling cc v1.16.0
+   Compiling bytemuck_derive v1.12.1
+    Checking bytemuck v1.25.2
+    Checking dlib v0.5.3
+   Compiling syn v2.0.119
+   Compiling wayland-sys v0.31.11
+   Compiling wayland-backend v0.3.17
+    Checking scoped-tls v1.0.1
+    Checking downcast-rs v1.2.1
+   Compiling cfg_aliases v0.2.2
+   Compiling memchr v2.8.4
+   Compiling quick-xml v0.41.0
+    Checking arrayvec v0.7.9
+   Compiling wayland-client v0.31.15
+   Compiling thiserror v2.0.24
+   Compiling thiserror-impl v2.0.24
+   Compiling zerocopy v0.8.66
+    Checking equivalent v1.0.3
+    Checking pin-project-lite v0.2.19
+   Compiling zerocopy-derive v0.8.66
+   Compiling wayland-scanner v0.31.11
+    Checking slab v0.4.12
+    Checking allocator-api2 v0.2.22
+    Checking foldhash v0.2.0
+    Checking hashbrown v0.16.1
+   Compiling glib-sys v0.22.11
+   Compiling gobject-sys v0.22.9
+   Compiling parking_lot_core v0.9.12
+    Checking polling v3.12.0
+    Checking scopeguard v1.2.0
+    Checking lock_api v0.4.14
+    Checking raw-window-handle v0.6.2
+    Checking parking_lot v0.12.5
+   Compiling gstreamer-sys v0.25.4
+   Compiling getrandom v0.4.4
+   Compiling thiserror v1.0.69
+    Checking wayland-protocols v0.32.13
+   Compiling rustix v0.38.44
+   Compiling thiserror-impl v1.0.69
+    Checking polycool v0.4.0
+   Compiling naga v29.0.4
+    Checking hashbrown v0.17.2
+    Checking xcursor v0.3.12
+    Checking simd-adler32 v0.3.10
+   Compiling version_check v0.9.5
+    Checking profiling v1.0.18
+    Checking xkeysym v0.2.1
+    Checking futures-core v0.3.34
+    Checking linux-raw-sys v0.4.15
+   Compiling ash v0.38.0+1.3.281
+    Checking cursor-icon v1.2.0
+    Checking bit-vec v0.9.1
+    Checking unicode-width v0.2.3
+    Checking tracing-core v0.1.37
+    Checking bit-set v0.9.1
+    Checking codespan-reporting v0.13.1
+    Checking tracing v0.1.45
+    Checking wayland-csd-frame v0.3.0
+   Compiling ahash v0.8.17
+    Checking half v2.7.1
+    Checking wayland-cursor v0.31.14
+    Checking indexmap v2.15.0
+    Checking kurbo v0.13.2
+    Checking color v0.3.3
+   Compiling futures-macro v0.3.34
+    Checking wayland-protocols-wlr v0.3.12
+   Compiling gio-sys v0.22.11
+   Compiling gstreamer-base-sys v0.25.4
+    Checking memmap2 v0.9.12
+    Checking spirv v0.4.0+sdk-1.4.341.0
+    Checking static_assertions v1.1.0
+    Checking futures-task v0.3.34
+    Checking adler2 v2.0.1
+    Checking foldhash v0.1.5
+   Compiling crc32fast v1.5.6
+    Checking hexf-parse v0.2.1
+    Checking linebender_resource_handle v0.1.1
+    Checking rustc-hash v1.1.0
+    Checking peniko v0.6.1
+    Checking hashbrown v0.15.5
+    Checking futures-util v0.3.34
+    Checking calloop v0.13.0
+    Checking wgpu-types v29.0.4
+   Compiling wgpu-hal v29.0.4
+    Checking font-types v0.11.3
+    Checking fearless_simd v0.3.0
+    Checking gpu-descriptor-types v0.2.0
+    Checking strict-num v0.1.1
+    Checking ttf-parser v0.25.1
+    Checking presser v0.3.1
+   Compiling smithay-client-toolkit v0.19.2
+    Checking arrayref v0.3.9
+    Checking tiny-skia-path v0.11.4
+    Checking wgpu-naga-bridge v29.0.4
+    Checking gpu-descriptor v0.3.2
+    Checking vello_common v0.0.6
+    Checking owned_ttf_parser v0.25.3
+    Checking read-fonts v0.37.0
+    Checking futures-executor v0.3.34
+    Checking calloop-wayland-source v0.3.0
+    Checking miniz_oxide v0.9.1
+    Checking futures-channel v0.3.34
+    Checking ordered-float v5.5.1
+    Checking num-integer v0.1.47
+    Checking gethostname v1.1.0
+    Checking emath v0.34.3
+   Compiling glib-macros v0.22.11
+   Compiling x11-dl v2.21.0
+    Checking percent-encoding v2.3.2
+    Checking renderdoc-sys v1.1.0
+    Checking x11rb-protocol v0.13.2
+   Compiling pastey v0.2.4
+    Checking gpu-allocator v0.28.0
+    Checking either v1.19.0
+    Checking as-raw-xcb-connection v1.0.1
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking option-operations v0.6.1
+    Checking ab_glyph v0.2.33
+    Checking itertools v0.15.0
+    Checking glib v0.22.11
+    Checking skrifa v0.40.0
+    Checking ecolor v0.34.3
+    Checking num-rational v0.4.2
+    Checking flate2 v1.2.0
+    Checking vello_cpu v0.0.6
+    Checking tiny-skia v0.11.4
+    Checking miniz_oxide v0.8.9
+    Checking kstring v2.0.5
+    Checking calloop v0.14.5
+    Checking fdeflate v0.3.7
+   Compiling wgpu-core v29.0.4
+   Compiling winit v0.30.13
+    Checking uuid v1.30.0
+    Checking x11rb v0.13.2
+    Checking epaint_default_fonts v0.34.3
+    Checking self_cell v1.3.0
+   Compiling smithay-client-toolkit v0.20.0
+    Checking muldiv v1.0.1
+    Checking nohash-hasher v0.2.0
+   Compiling serde_core v1.0.230
+    Checking pxfm v0.2.4
+    Checking weezl v0.1.12
+    Checking color_quant v1.1.0
+   Compiling litrs v1.1.0
+   Compiling document-features v0.2.12
+    Checking gif v0.14.2
+    Checking epaint v0.34.3
+    Checking moxcms v0.8.2
+    Checking gstreamer v0.25.4
+    Checking accesskit v0.24.1
+    Checking calloop-wayland-source v0.4.2
+    Checking png v0.18.1
+    Checking sctk-adwaita v0.10.1
+    Checking wgpu-core-deps-windows-linux-android v29.0.4
+    Checking wayland-protocols-misc v0.3.12
+    Checking wayland-protocols-plasma v0.3.12
+    Checking wayland-protocols-experimental v20250721.0.1
+    Checking xkbcommon-dl v0.4.2
+   Compiling wgpu v29.0.4
+   Compiling gstreamer-app-sys v0.25.4
+   Compiling gstreamer-video-sys v0.25.4
+    Checking atomic_refcell v0.1.14
+    Checking byteorder-lite v0.1.0
+    Checking smol_str v0.2.2
+    Checking four-cc v0.4.0
+    Checking unicode-segmentation v1.14.0
+    Checking dpi v0.1.2
+   Compiling zmij v1.0.23
+    Checking egui v0.34.3
+    Checking image v0.25.10
+    Checking mp4ra-rust v0.6.0
+    Checking gstreamer-base v0.25.4
+    Checking no_std_io2 v0.9.4
+    Checking mpeg4-audio-const v0.3.0
+   Compiling serde v1.0.230
+   Compiling rfd v0.18.0
+    Checking rustc-hash v2.1.5
+   Compiling serde_json v1.0.157
+    Checking web-time v1.1.0
+    Checking type-map v0.5.1
+    Checking rfc6381-codec v0.3.0
+    Checking bitstream-io v4.10.0
+    Checking smithay-clipboard v0.7.3
+    Checking arboard v3.7.0
+   Compiling serde_derive v1.0.230
+    Checking fastrand v2.5.0
+    Checking futures-sink v0.3.34
+    Checking pollster v1.0.3
+    Checking itoa v1.0.19
+   Compiling liver v0.1.0 (/home/qa/liver)
+    Checking hex-slice v0.1.4
+    Checking h264-reader v0.10.0
+    Checking gstreamer-app v0.25.2
+    Checking tempfile v3.27.0
+    Checking gstreamer-video v0.25.4
+    Checking egui-winit v0.34.3
+    Checking egui-wgpu v0.34.3
+    Finished `dev` profile [unoptimized] target(s) in 1m 59s
+cargo test --locked
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.7
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling libloading v0.8.9
+   Compiling linux-raw-sys v0.12.1
+   Compiling bytemuck v1.25.2
+   Compiling dlib v0.5.3
+   Compiling libm v0.2.16
+   Compiling wayland-sys v0.31.11
+   Compiling scoped-tls v1.0.1
+   Compiling downcast-rs v1.2.1
+   Compiling num-traits v0.2.19
+   Compiling rustix v1.1.7
+   Compiling arrayvec v0.7.9
+   Compiling thiserror v2.0.24
+   Compiling pin-project-lite v0.2.19
+   Compiling equivalent v1.0.3
+   Compiling allocator-api2 v0.2.22
+   Compiling slab v0.4.12
+   Compiling foldhash v0.2.0
+   Compiling zerocopy v0.8.66
+   Compiling hashbrown v0.16.1
+   Compiling glib-sys v0.22.11
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling gobject-sys v0.22.9
+   Compiling parking_lot_core v0.9.12
+   Compiling raw-window-handle v0.6.2
+   Compiling parking_lot v0.12.5
+   Compiling polycool v0.4.0
+   Compiling cursor-icon v1.2.0
+   Compiling hashbrown v0.17.2
+   Compiling profiling v1.0.18
+   Compiling tracing-core v0.1.37
+   Compiling xcursor v0.3.12
+   Compiling wayland-backend v0.3.17
+   Compiling polling v3.12.0
+   Compiling simd-adler32 v0.3.10
+   Compiling xkeysym v0.2.1
+   Compiling futures-core v0.3.34
+   Compiling linux-raw-sys v0.4.15
+   Compiling wayland-client v0.31.15
+   Compiling bit-vec v0.9.1
+   Compiling unicode-width v0.2.3
+   Compiling bit-set v0.9.1
+   Compiling codespan-reporting v0.13.1
+   Compiling rustix v0.38.44
+   Compiling wayland-csd-frame v0.3.0
+   Compiling half v2.7.1
+   Compiling tracing v0.1.45
+   Compiling wayland-protocols v0.32.13
+   Compiling wayland-cursor v0.31.14
+   Compiling indexmap v2.15.0
+   Compiling thiserror v1.0.69
+   Compiling kurbo v0.13.2
+   Compiling gstreamer-sys v0.25.4
+   Compiling getrandom v0.4.4
+   Compiling memmap2 v0.9.12
+   Compiling color v0.3.3
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling static_assertions v1.1.0
+   Compiling foldhash v0.1.5
+   Compiling futures-task v0.3.34
+   Compiling adler2 v2.0.1
+   Compiling hexf-parse v0.2.1
+   Compiling linebender_resource_handle v0.1.1
+   Compiling rustc-hash v1.1.0
+   Compiling peniko v0.6.1
+   Compiling futures-util v0.3.34
+   Compiling naga v29.0.4
+   Compiling wayland-protocols-wlr v0.3.12
+   Compiling hashbrown v0.15.5
+   Compiling calloop v0.13.0
+   Compiling ash v0.38.0+1.3.281
+   Compiling wgpu-types v29.0.4
+   Compiling font-types v0.11.3
+   Compiling fearless_simd v0.3.0
+   Compiling gpu-descriptor-types v0.2.0
+   Compiling arrayref v0.3.9
+   Compiling strict-num v0.1.1
+   Compiling presser v0.3.1
+   Compiling ttf-parser v0.25.1
+   Compiling owned_ttf_parser v0.25.3
+   Compiling wgpu-naga-bridge v29.0.4
+   Compiling tiny-skia-path v0.11.4
+   Compiling gpu-descriptor v0.3.2
+   Compiling vello_common v0.0.6
+   Compiling read-fonts v0.37.0
+   Compiling ahash v0.8.17
+   Compiling calloop-wayland-source v0.3.0
+   Compiling gio-sys v0.22.11
+   Compiling gstreamer-base-sys v0.25.4
+   Compiling futures-executor v0.3.34
+   Compiling crc32fast v1.5.6
+   Compiling miniz_oxide v0.9.1
+   Compiling futures-channel v0.3.34
+   Compiling gethostname v1.1.0
+   Compiling ordered-float v5.5.1
+   Compiling num-integer v0.1.47
+   Compiling emath v0.34.3
+   Compiling x11rb-protocol v0.13.2
+   Compiling gpu-allocator v0.28.0
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling either v1.19.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling percent-encoding v2.3.2
+   Compiling wgpu-hal v29.0.4
+   Compiling skrifa v0.40.0
+   Compiling option-operations v0.6.1
+   Compiling itertools v0.15.0
+   Compiling ab_glyph v0.2.33
+   Compiling glib v0.22.11
+   Compiling ecolor v0.34.3
+   Compiling num-rational v0.4.2
+   Compiling flate2 v1.2.0
+   Compiling smithay-client-toolkit v0.19.2
+   Compiling vello_cpu v0.0.6
+   Compiling x11rb v0.13.2
+   Compiling tiny-skia v0.11.4
+   Compiling miniz_oxide v0.8.9
+   Compiling kstring v2.0.5
+   Compiling calloop v0.14.5
+   Compiling fdeflate v0.3.7
+   Compiling weezl v0.1.12
+   Compiling color_quant v1.1.0
+   Compiling uuid v1.30.0
+   Compiling epaint_default_fonts v0.34.3
+   Compiling self_cell v1.3.0
+   Compiling nohash-hasher v0.2.0
+   Compiling pxfm v0.2.4
+   Compiling muldiv v1.0.1
+   Compiling gstreamer v0.25.4
+   Compiling accesskit v0.24.1
+   Compiling epaint v0.34.3
+   Compiling moxcms v0.8.2
+   Compiling gif v0.14.2
+   Compiling calloop-wayland-source v0.4.2
+   Compiling png v0.18.1
+   Compiling sctk-adwaita v0.10.1
+   Compiling x11-dl v2.21.0
+   Compiling wgpu-core-deps-windows-linux-android v29.0.4
+   Compiling wayland-protocols-experimental v20250721.0.1
+   Compiling wayland-protocols-misc v0.3.12
+   Compiling wayland-protocols-plasma v0.3.12
+   Compiling xkbcommon-dl v0.4.2
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling four-cc v0.4.0
+   Compiling atomic_refcell v0.1.14
+   Compiling unicode-segmentation v1.14.0
+   Compiling byteorder-lite v0.1.0
+   Compiling image v0.25.10
+   Compiling gstreamer-base v0.25.4
+   Compiling winit v0.30.13
+   Compiling egui v0.34.3
+   Compiling mp4ra-rust v0.6.0
+   Compiling smithay-client-toolkit v0.20.0
+   Compiling wgpu-core v29.0.4
+   Compiling serde_core v1.0.230
+   Compiling no_std_io2 v0.9.4
+   Compiling mpeg4-audio-const v0.3.0
+   Compiling rustc-hash v2.1.5
+   Compiling web-time v1.1.0
+   Compiling type-map v0.5.1
+   Compiling rfc6381-codec v0.3.0
+   Compiling wgpu v29.0.4
+   Compiling bitstream-io v4.10.0
+   Compiling smithay-clipboard v0.7.3
+   Compiling gstreamer-app-sys v0.25.4
+   Compiling gstreamer-video-sys v0.25.4
+   Compiling zmij v1.0.23
+   Compiling arboard v3.7.0
+   Compiling itoa v1.0.19
+   Compiling liver v0.1.0 (/home/qa/liver)
+   Compiling hex-slice v0.1.4
+   Compiling fastrand v2.5.0
+   Compiling futures-sink v0.3.34
+   Compiling pollster v1.0.3
+   Compiling gstreamer-app v0.25.2
+   Compiling rfd v0.18.0
+   Compiling tempfile v3.27.0
+   Compiling h264-reader v0.10.0
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling egui-winit v0.34.3
+   Compiling egui-wgpu v0.34.3
+   Compiling gstreamer-video v0.25.4
+    Finished `test` profile [unoptimized] target(s) in 2m 03s
+     Running unittests src/lib.rs (target/debug/build/liver/43b8b047d5f23292/out/liver-43b8b047d5f23292)
+
+running 50 tests
+test desktop::sway::tests::floating_view_inherits_container_fullscreen_but_not_workspace ... ok
+test desktop::sway::tests::selects_focused_active_output_and_never_substitutes_for_a_lost_target ... ok
+test desktop::sway::tests::only_visible_focused_views_on_the_target_count_as_fullscreen ... ok
+test desktop::sway::tests::title_events_do_not_rescan_the_tree_while_a_game_is_paused ... ok
+test desktop::sway::tests::only_a_focused_window_without_fullscreen_events_needs_geometry_checks ... ok
+test desktop::sway::tests::ipc_framing_rejects_events_and_unbounded_lengths ... ok
+test instance::tests::wayland_session_uses_the_display_path_even_when_swaysock_changes ... ok
+test instance::platform::tests::cleanup_preserves_a_file_replacing_the_socket ... ok
+test instance::platform::tests::one_profile_can_wake_two_graphical_sessions_independently ... ok
+test instance::tests::simultaneous_launches_elect_one_manager_and_wake_it ... ok
+test media::gif::tests::rejects_invalid_canvas_and_frame_before_playback ... ok
+test media::local::tests::checks_the_exact_mount_and_rejects_remote_and_unknown_mounts ... ok
+test media::local::tests::rejects_a_fifo_without_opening_it ... ok
+test instance::tests::abandoned_instance_does_not_block_startup ... ok
+test instance::tests::separate_profiles_do_not_wake_each_other ... ok
+test media::local::tests::rejects_character_devices ... ok
+test media::local::tests::rejects_urls_network_and_device_names_before_lookup ... ok
+test instance::tests::second_process_wakes_manager_then_exit_allows_relaunch ... ok
+test media::tests::dimensions_allow_portrait_and_reject_oversized_frames ... ok
+test media::gif::tests::static_gif_stops_after_one_frame_and_can_be_redrawn ... ok
+test media::local::tests::resolves_a_relative_file_and_accepts_its_canonical_name ... ok
+test media::gif::tests::reports_a_broken_second_frame_only_when_due ... ok
+test media::tests::animated_gif_retry_resets_the_frame_deadline ... ok
+test media::gif::tests::composites_partial_frames_and_resets_at_loop ... ok
+test media::tests::failed_gif_submission_retries_the_same_frame_without_decoding ... ok
+test media::tests::scene_is_idle_until_started_and_after_stop ... ok
+test media::tests::scene_resume_draws_immediately_without_resetting_elapsed_time ... ok
+test media::tests::paused_gif_has_no_current_frame_for_reattach_redraw ... ok
+test media::video::tests::rejects_empty_truncated_and_mislabeled_parameter_sets ... ok
+test media::video::tests::checks_coded_dimensions_in_configuration_and_access_units ... ok
+test media::video::tests::rejects_unescaped_annex_b_start_codes_in_avc_units ... ok
+test policy::tests::anamorphic_video_is_cropped_in_display_coordinates ... ok
+test media::tests::gif_waits_for_each_deadline_and_freezes_on_pause ... ok
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ignored, requires a wgpu adapter for offscreen pixel readback
+test render::tests::nv12_matrix_and_range_match_sdr_reference_colors ... ok
+test render::tests::scene_time_excludes_paused_duration ... ok
+test settings::tests::active_files_must_be_in_the_library_before_saving ... ok
+test media::tests::a_late_decode_error_can_restore_the_last_source ... ok
+test settings::tests::corrupt_files_have_separate_recoverable_backups ... ok
+test render::tests::builtin_shaders_validate ... ok
+test settings::tests::failed_save_does_not_replace_previous_file_or_leave_a_temp_file ... ok
+test settings::tests::settings_path_is_per_user ... ok
+test settings::tests::unknown_versions_and_read_errors_are_left_in_place ... ok
+test media::video::tests::rejects_unsupported_stream_changes ... ok
+test media::video::tests::reads_plane_offsets_padding_and_full_range ... ok
+test settings::tests::save_leaves_newly_corrupted_settings_at_the_original_path ... ok
+test settings::tests::first_run_and_replacement_preserve_references_to_missing_files ... ok
+test media::tests::still_images_use_the_validated_first_frame_without_playback ... ok
+test media::video::tests::wakes_for_due_frames_and_loops ... ok
+test instance::platform::tests::shutdown_finishes_when_wake_sender_is_broken ... ok
+
+test result: ok. 49 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running unittests src/main.rs (target/debug/build/liver/08eae9ad49ea0af3/out/liver-08eae9ad49ea0af3)
+
+running 5 tests
+test ui::tests::tab_and_enter_select_preview_and_apply_separately ... ok
+test ui::tests::unavailable_file_offers_repair_and_removal ... ok
+test ui::tests::games_dialog_takes_text_focus_and_keeps_escape_local ... ok
+test ui::tests::game_removal_announces_the_target_and_cannot_repeat_into_the_next_row ... ok
+test ui::tests::holding_close_does_not_reopen_the_games_dialog ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/foreground.rs (target/debug/build/liver/1c452dadbab74c43/out/foreground-1c452dadbab74c43)
+
+running 2 tests
+test foreground_matrix ... ok
+test manual_game_and_target_loss_remain_independent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/media.rs (target/debug/build/liver/632cba16377aef0b/out/media-632cba16377aef0b)
+
+running 3 tests
+test detect_only_local_supported_files ... ok
+
+running 1 test
+test reject_invalid_media ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.09s
+
+test reject_invalid_media ... ok
+test pause_stops_work ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.53s
+
+     Running tests/policy.rs (target/debug/build/liver/e05f5ec8e6b702eb/out/policy-e05f5ec8e6b702eb)
+
+running 2 tests
+test center_crop ... ok
+test all_pause_combinations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/session.rs (target/debug/build/liver/215ee4971543cd63/out/session-215ee4971543cd63)
+
+running 7 tests
+test corrupt_json_is_preserved_and_does_not_cover_the_desktop ... ok
+test failed_save_after_presentation_restores_previous_player ... ok
+test hide_cancels_preview_and_show_keeps_pause_and_games ... ok
+test decoder_error_after_first_frame_restores_only_a_known_good_source ... ok
+test missing_wallpaper_waits_for_relink_and_removal_only_forgets_the_reference ... ok
+test restore_last_good ... ok
+test thirty_applies_keep_one_player_and_last_good_settings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+   Doc-tests liver
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo test --locked --all-targets
+   Compiling liver v0.1.0 (/home/qa/liver)
+    Finished `test` profile [unoptimized] target(s) in 0.95s
+     Running unittests src/lib.rs (target/debug/build/liver/43b8b047d5f23292/out/liver-43b8b047d5f23292)
+
+running 50 tests
+test desktop::sway::tests::only_a_focused_window_without_fullscreen_events_needs_geometry_checks ... ok
+test desktop::sway::tests::floating_view_inherits_container_fullscreen_but_not_workspace ... ok
+test desktop::sway::tests::only_visible_focused_views_on_the_target_count_as_fullscreen ... ok
+test desktop::sway::tests::title_events_do_not_rescan_the_tree_while_a_game_is_paused ... ok
+test desktop::sway::tests::selects_focused_active_output_and_never_substitutes_for_a_lost_target ... ok
+test desktop::sway::tests::ipc_framing_rejects_events_and_unbounded_lengths ... ok
+test instance::tests::wayland_session_uses_the_display_path_even_when_swaysock_changes ... ok
+test instance::platform::tests::cleanup_preserves_a_file_replacing_the_socket ... ok
+test media::gif::tests::rejects_invalid_canvas_and_frame_before_playback ... ok
+test instance::platform::tests::one_profile_can_wake_two_graphical_sessions_independently ... ok
+test instance::tests::separate_profiles_do_not_wake_each_other ... ok
+test media::local::tests::checks_the_exact_mount_and_rejects_remote_and_unknown_mounts ... ok
+test media::local::tests::rejects_a_fifo_without_opening_it ... ok
+test media::local::tests::rejects_character_devices ... ok
+test media::local::tests::rejects_urls_network_and_device_names_before_lookup ... ok
+test instance::tests::simultaneous_launches_elect_one_manager_and_wake_it ... ok
+test media::local::tests::resolves_a_relative_file_and_accepts_its_canonical_name ... ok
+test instance::tests::abandoned_instance_does_not_block_startup ... ok
+test media::tests::dimensions_allow_portrait_and_reject_oversized_frames ... ok
+test media::gif::tests::static_gif_stops_after_one_frame_and_can_be_redrawn ... ok
+test media::gif::tests::reports_a_broken_second_frame_only_when_due ... ok
+test instance::tests::second_process_wakes_manager_then_exit_allows_relaunch ... ok
+test media::tests::failed_gif_submission_retries_the_same_frame_without_decoding ... ok
+test media::tests::scene_is_idle_until_started_and_after_stop ... ok
+test media::tests::scene_resume_draws_immediately_without_resetting_elapsed_time ... ok
+test media::tests::animated_gif_retry_resets_the_frame_deadline ... ok
+test media::tests::paused_gif_has_no_current_frame_for_reattach_redraw ... ok
+test media::video::tests::rejects_empty_truncated_and_mislabeled_parameter_sets ... ok
+test media::video::tests::rejects_unescaped_annex_b_start_codes_in_avc_units ... ok
+test media::tests::gif_waits_for_each_deadline_and_freezes_on_pause ... ok
+test media::tests::a_late_decode_error_can_restore_the_last_source ... ok
+test media::video::tests::checks_coded_dimensions_in_configuration_and_access_units ... ok
+test policy::tests::anamorphic_video_is_cropped_in_display_coordinates ... ok
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ignored, requires a wgpu adapter for offscreen pixel readback
+test render::tests::nv12_matrix_and_range_match_sdr_reference_colors ... ok
+test render::tests::scene_time_excludes_paused_duration ... ok
+test media::gif::tests::composites_partial_frames_and_resets_at_loop ... ok
+test settings::tests::active_files_must_be_in_the_library_before_saving ... ok
+test render::tests::builtin_shaders_validate ... ok
+test settings::tests::corrupt_files_have_separate_recoverable_backups ... ok
+test media::video::tests::reads_plane_offsets_padding_and_full_range ... ok
+test media::video::tests::rejects_unsupported_stream_changes ... ok
+test settings::tests::settings_path_is_per_user ... ok
+test settings::tests::unknown_versions_and_read_errors_are_left_in_place ... ok
+test settings::tests::failed_save_does_not_replace_previous_file_or_leave_a_temp_file ... ok
+test settings::tests::save_leaves_newly_corrupted_settings_at_the_original_path ... ok
+test settings::tests::first_run_and_replacement_preserve_references_to_missing_files ... ok
+test media::tests::still_images_use_the_validated_first_frame_without_playback ... ok
+test media::video::tests::wakes_for_due_frames_and_loops ... ok
+test instance::platform::tests::shutdown_finishes_when_wake_sender_is_broken ... ok
+
+test result: ok. 49 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running unittests src/main.rs (target/debug/build/liver/08eae9ad49ea0af3/out/liver-08eae9ad49ea0af3)
+
+running 5 tests
+test ui::tests::unavailable_file_offers_repair_and_removal ... ok
+test ui::tests::tab_and_enter_select_preview_and_apply_separately ... ok
+test ui::tests::game_removal_announces_the_target_and_cannot_repeat_into_the_next_row ... ok
+test ui::tests::games_dialog_takes_text_focus_and_keeps_escape_local ... ok
+test ui::tests::holding_close_does_not_reopen_the_games_dialog ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/foreground.rs (target/debug/build/liver/1c452dadbab74c43/out/foreground-1c452dadbab74c43)
+
+running 2 tests
+test foreground_matrix ... ok
+test manual_game_and_target_loss_remain_independent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/media.rs (target/debug/build/liver/632cba16377aef0b/out/media-632cba16377aef0b)
+
+running 3 tests
+test detect_only_local_supported_files ... ok
+
+running 1 test
+test reject_invalid_media ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.11s
+
+test reject_invalid_media ... ok
+test pause_stops_work ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.53s
+
+     Running tests/policy.rs (target/debug/build/liver/e05f5ec8e6b702eb/out/policy-e05f5ec8e6b702eb)
+
+running 2 tests
+test all_pause_combinations ... ok
+test center_crop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/session.rs (target/debug/build/liver/215ee4971543cd63/out/session-215ee4971543cd63)
+
+running 7 tests
+test corrupt_json_is_preserved_and_does_not_cover_the_desktop ... ok
+test failed_save_after_presentation_restores_previous_player ... ok
+test hide_cancels_preview_and_show_keeps_pause_and_games ... ok
+test restore_last_good ... ok
+test decoder_error_after_first_frame_restores_only_a_known_good_source ... ok
+test missing_wallpaper_waits_for_relink_and_removal_only_forgets_the_reference ... ok
+test thirty_applies_keep_one_player_and_last_good_settings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running unittests examples/desktop.rs (target/debug/build/liver/570dbe9144e08cec/out/desktop-570dbe9144e08cec)
+
+running 5 tests
+test tests::preview_focus_only_pauses_preview ... ok
+test tests::retries_back_off_and_stop_on_windows ... ok
+test tests::virtual_keyboard_symbols_take_priority_over_scancodes ... ok
+test tests::command_line_accepts_one_local_source_or_the_default_scene ... ok
+test tests::rejected_replacement_keeps_the_previous_player ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo test --locked --lib -- --ignored --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.18s
+     Running unittests src/lib.rs (target/debug/build/liver/43b8b047d5f23292/out/liver-43b8b047d5f23292)
+
+running 1 test
+llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan)
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 1.24s
+
+2026-12-29T18:28:30+07:00

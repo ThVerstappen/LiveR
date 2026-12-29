@@ -1,0 +1,5 @@
+   Compiling liver v0.1.0 (/tmp/tmp.U8ZgY6iePi/project)
+    Finished `release` profile [optimized] target(s) in 0.45s
+dpkg-deb: building package 'liver' in '/tmp/tmp.U8ZgY6iePi/target/.liver-deb.fPmTyd/liver.deb'.
+/tmp/tmp.U8ZgY6iePi/target/liver_0.1.0_amd64.deb
+/tmp/tmp.U8ZgY6iePi/probe/usr/bin/liver /tmp/tmp.U8ZgY6iePi/target/x86_64-unknown-linux-gnu/release/liver differ: byte 25, line 1

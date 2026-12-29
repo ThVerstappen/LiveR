@@ -1,0 +1,16 @@
+   Compiling liver v0.1.0 (/tmp/tmp.tnNbLTULUM/project)
+    Finished `release` profile [optimized] target(s) in 0.08s
+dpkg-shlibdeps: warning: diversions involved - output may be incorrect
+ diversion by libc6 from: /lib64/ld-linux-x86-64.so.2
+dpkg-shlibdeps: warning: diversions involved - output may be incorrect
+ diversion by libc6 to: /lib64/ld-linux-x86-64.so.2.usr-is-merged
+dpkg-deb: building package 'liver' in '/tmp/tmp.tnNbLTULUM/target/.liver-deb.ihLC3T/liver.deb'.
+/tmp/tmp.tnNbLTULUM/target/liver_0.1.0_amd64.deb
+    Finished `release` profile [optimized] target(s) in 1.01s
+dpkg-shlibdeps: warning: diversions involved - output may be incorrect
+ diversion by libc6 from: /lib64/ld-linux-x86-64.so.2
+dpkg-shlibdeps: warning: diversions involved - output may be incorrect
+ diversion by libc6 to: /lib64/ld-linux-x86-64.so.2.usr-is-merged
+dpkg-deb: building package 'liver' in '/home/qa/liver/target/.liver-deb.SUdMxh/liver.deb'.
+/home/qa/liver/target/liver_0.1.0_amd64.deb
+PASS: /home/qa/liver/target/liver_0.1.0_amd64.deb

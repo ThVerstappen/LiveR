@@ -1,0 +1,140 @@
+b24333227514a112664be8c20682fca9e8d77b8812bb5144b3ebc6b562646588  /tmp/liver_0.1.0_amd64.deb
+db1fd08de8b4113adbe9e4c84a702982b43e0fd5c0fd075a6810ed1f65d6c8e5  /usr/bin/liver
+2026-12-29T18:37:32+07:00
+profile/liver/settings.json: OK
+profile/sway.conf: OK
+1080p30.mp4: OK
+Upgrade trial to candidate
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be upgraded:
+  liver
+1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Need to get 0 B/4763 kB of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 /tmp/liver_0.1.0_amd64.deb liver amd64 0.1.0 [4763 kB]
+
+Preparing to unpack /tmp/liver_0.1.0_amd64.deb ...
+
+Unpacking liver (0.1.0) over (0.1.0~trial1) ...
+
+Setting up liver (0.1.0) ...
+
+Processing triggers for desktop-file-utils (0.28-1) ...
+
+profile/liver/settings.json: OK
+profile/sway.conf: OK
+1080p30.mp4: OK
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+Dependencies resolved. No Rust, C/C++ compiler or -dev package.
+/home/qa/session.rXcoWk
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Current uid 1000
+              "app_id": "liver",
+  440 /home/qa/session.rXcoWk/before
+26400 /home/qa/session.rXcoWk/active
+26840 total
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstisomp4.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstopenh264.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoparsersbad.so
+/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
+2.534315s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=74 decoded=75 loops=0 decoder=openh264dec
+2.566704s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=75 decoded=76 loops=0 decoder=openh264dec
+2.600785s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=76 decoded=77 loops=0 decoder=openh264dec
+./probe.sh: line 37:   445 Killed                  LIVER_TRACE_FRAMES=1 /usr/bin/liver > "$XDG_RUNTIME_DIR/app.log" 2>&1
+PASS video in minimal runtime and sampled region restored after SIGKILL
+/home/qa/session.rXcoWk/sway.conf: OK
+Remove candidate
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages were automatically installed and are no longer required:
+  glib-networking glib-networking-common glib-networking-services
+  gsettings-desktop-schemas gstreamer1.0-plugins-bad gstreamer1.0-plugins-base
+  gstreamer1.0-plugins-good iso-codes libaa1 libadwaita-1-0 libappstream5
+  libavtp0 libcairo-script-interpreter2 libcdparanoia0 libcpuinfo0 libcurl4t64
+  libdca0 libde265-0 libdnnl3.6 libduktape207 libdv4t64 libfaad2
+  libfluidsynth3 libfreeaptx0 libgcrypt20 libgpg-error0 libgraphene-1.0-0
+  libgssdp-1.6-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0
+  libgstreamer-plugins-base1.0-0 libgtk-4-1 libgtk-4-common libgupnp-1.6-0
+  libgupnp-igd-1.6-0 libharfbuzz-subset0 libicu76 libimath-3-1-29t64
+  libinstpatch-1.0-2 libjson-glib-1.0-0 libjson-glib-1.0-common liblc3-1
+  libldacbt-enc2 liblrdf0 libltc11 liblzo2-2 libmjpegutils-2.1-0t64
+  libmodplug1 libmpcdec6 libmpeg2encpp-2.1-0t64 libmplex2-2.1-0t64 libncurses6
+  libneon27t64 libnice10 libnspr4 libnss3 libonnx1t64 libonnxruntime1.21
+  libopencore-amrnb0 libopencore-amrwb0 libopenexr-3-1-30 libopenh264-8
+  libopenni2-0 liborc-0.4-0t64 libprotobuf32t64 libproxy1v5 libpthreadpool0
+  libqrencode4 libraptor2-0 libre2-11 libsbc1 libshout3 libsoundtouch1
+  libsoup-3.0-0 libsoup-3.0-common libspandsp2t64 libsrtp2-1 libstemmer0d
+  libtag2 libtheora0 libv4l-0t64 libv4lconvert0t64 libvisual-0.4-0
+  libvo-aacenc0 libvo-amrwbenc0 libwavpack1 libwildmidi2 libxcb-xkb1
+  libxkbcommon-x11-0 libxmlb2 libxnnpack0.20241108 libxslt1.1 libxtst6
+  libyajl2 libyaml-0-2 libzbar0t64 libzxing3 timgm6mb-soundfont zenity
+  zenity-common
+Use 'apt autoremove' to remove them.
+The following packages will be REMOVED:
+  liver
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 0 B of additional disk space will be used.
+
+Removing liver (0.1.0) ...
+
+Processing triggers for desktop-file-utils (0.28-1) ...
+
+profile/liver/settings.json: OK
+profile/sway.conf: OK
+1080p30.mp4: OK
+Reinstall candidate
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Suggested packages:
+  gstreamer1.0-libav
+The following NEW packages will be installed:
+  liver
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 0 B/4763 kB of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 /tmp/liver_0.1.0_amd64.deb liver amd64 0.1.0 [4763 kB]
+Selecting previously unselected package liver.
+
+Preparing to unpack /tmp/liver_0.1.0_amd64.deb ...
+
+Unpacking liver (0.1.0) ...
+
+Setting up liver (0.1.0) ...
+
+Processing triggers for desktop-file-utils (0.28-1) ...
+
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+Dependencies resolved. No Rust, C/C++ compiler or -dev package.
+/home/qa/session.jpTJFA
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Current uid 1000
+              "app_id": "liver",
+  440 /home/qa/session.jpTJFA/before
+26840 /home/qa/session.jpTJFA/active
+27280 total
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstisomp4.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstopenh264.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoparsersbad.so
+/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
+2.541654s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=75 decoded=76 loops=0 decoder=openh264dec
+2.576214s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=76 decoded=77 loops=0 decoder=openh264dec
+2.611901s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=77 decoded=77 loops=0 decoder=openh264dec
+./probe.sh: line 37:   615 Killed                  LIVER_TRACE_FRAMES=1 /usr/bin/liver > "$XDG_RUNTIME_DIR/app.log" 2>&1
+PASS video in minimal runtime and sampled region restored after SIGKILL
+/home/qa/session.jpTJFA/sway.conf: OK
+profile/liver/settings.json: OK
+profile/sway.conf: OK
+1080p30.mp4: OK
+Reading package lists...
+Building dependency tree...
+Reading state information...
+2026-12-29T18:37:52+07:00
+PASS lifecycle

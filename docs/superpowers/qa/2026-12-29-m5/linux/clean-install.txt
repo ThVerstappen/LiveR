@@ -1,0 +1,74 @@
+Clean Debian + Sway + swaybg + dbus-daemon + gio launcher
+2026-12-29T18:58:48+07:00
+13.8
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+amd64
+dbus-daemon	1.16.6-0+deb13u1
+libglib2.0-bin	2.84.4-3~deb13u5
+sway	1.10.1-2
+swaybg	1.2.1-1
+No -dev packages, cargo, rustc or C/C++ compiler
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /tmp/liver
+	libgstvideo-1.0.so.0 => not found
+	libgstbase-1.0.so.0 => not found
+	libgstreamer-1.0.so.0 => not found
+	libgstapp-1.0.so.0 => not found
+/tmp/liver: error while loading shared libraries: libgstvideo-1.0.so.0: cannot open shared object file: No such file or directory
+unpacked exit=127
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./usr/
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./usr/bin/
+-rwxr-xr-x root/root  19193168 1970-01-01 08:00 ./usr/bin/liver
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./usr/share/
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./usr/share/applications/
+-rw-r--r-- root/root       236 1970-01-01 08:00 ./usr/share/applications/liver.desktop
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./usr/share/doc/
+drwxr-xr-x root/root         0 1970-01-01 08:00 ./usr/share/doc/liver/
+-rw-r--r-- root/root    471933 1970-01-01 08:00 ./usr/share/doc/liver/copyright
+b24333227514a112664be8c20682fca9e8d77b8812bb5144b3ebc6b562646588  /tmp/liver_0.1.0_amd64.deb
+0 upgraded, 241 newly installed, 0 to remove and 0 not upgraded.
+Need to get 139 MB/144 MB of archives.
+After this operation, 561 MB of additional disk space will be used.
+Setting up liver (0.1.0) ...
+
+  184 clean-base.tsv
+  425 clean-final.tsv
+  609 total
+No -dev packages, cargo, rustc or C/C++ compiler
+Reading package lists...
+Building dependency tree...
+Reading state information...
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+6ca38155c72653a9bd2f6de5857d32185d9ce5b6b68b69e69532a64e3cbf595b  /usr/share/applications/liver.desktop
+/home/qa/session.7E04k6
+{
+[
+  {
+    "id": 3,
+    "type": "output",
+    "orientation": "none",
+    "percent": 1.0,
+    "urgent": false,
+    "marks": [],
+    "layout": "output",
+    "border": "none",
+uid=1000(qa) gid=1000(qa) groups=1000(qa)
+440 /home/qa/session.7E04k6/before
+gio launch /usr/share/applications/liver.desktop
+              "app_id": "liver",
+Manager PID 6871 from desktop entry
+No settings saved through pointer on this seat
+              "app_id": "liver",
+26400 /home/qa/session.7E04k6/active
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstisomp4.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstopenh264.so
+/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoparsersbad.so
+/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
+440 /home/qa/session.7E04k6/after
+/home/qa/session.7E04k6/config/liver/settings.json: OK
+/home/qa/1080p30.mp4: OK
+PASS launcher, video decoding, region restored after SIGKILL
+/home/qa/session.7E04k6/sway.conf: OK
+2026-12-29T19:00:00+07:00
+PASS fresh APT install of final package on clean runtime

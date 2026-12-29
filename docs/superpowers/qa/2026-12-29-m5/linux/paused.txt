@@ -1,0 +1,30 @@
+2026-12-29T18:43:24+07:00
+b24333227514a112664be8c20682fca9e8d77b8812bb5144b3ebc6b562646588  /tmp/liver_0.1.0_amd64.deb
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+0f44abfd0c807872f2346799484509408275667a5934cdde942315a0b8bf94c8  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.VUbO2A
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Mode paused seconds 300 warmup 30 cpus 8 hz 100
+Ready {'Video': '/home/qa/1080p30.mp4'} 815 [(1752480236236, 5, 6, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+Mines 855 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+pause IPC (1753413853040, 3, 'fullscreen_mode', 855, 'sgt-mines', 1, None) trace (1753414609240, 33, 34, 0, 1, 0, 1, 0, 0, 'openh264dec') delta ms 0.7562
+sample (0, 1783439749064, 335, 207004, 1, 1383878, 999530, 33, 34, 0)
+sample (30, 1813439878673, 335, 205880, 1, 1407876, 1023473, 33, 34, 0)
+sample (60, 1843439701870, 335, 205848, 1, 1431871, 1047449, 33, 34, 0)
+sample (90, 1873439976451, 335, 205848, 1, 1455873, 1071431, 33, 34, 0)
+sample (120, 1903439706282, 335, 205848, 1, 1479868, 1095402, 33, 34, 0)
+sample (150, 1933440070127, 335, 205848, 1, 1503871, 1119373, 33, 34, 0)
+sample (180, 1963439837070, 335, 205848, 1, 1527870, 1143326, 33, 34, 0)
+sample (210, 1993439742941, 335, 205848, 1, 1551865, 1167287, 33, 34, 0)
+sample (240, 2023439724961, 335, 205848, 1, 1575872, 1191264, 33, 34, 0)
+sample (270, 2053439693135, 335, 205848, 1, 1599880, 1215241, 33, 34, 0)
+sample (300, 2083440134470, 335, 205848, 1, 1623885, 1239212, 33, 34, 0)
+elapsed 300.000385406 cpu % 0.0 peak RSS MiB 202.15234375 system CPU % 0.13541271712907976
+counters at end of pause (1753414609240, 33, 34, 0, 1, 0, 1, 0, 0, 'openh264dec')
+resume IPC (2083462376370, 0, 'focus', None, None, 1, 3) trace (2083493974470, 34, 35, 0, 0, 0, 0, 0, 0, 'openh264dec') delta ms 31.5981
+raw Sway samples (including warmup) 45
+DONE paused
+/home/qa/session.VUbO2A/sway.conf: OK
+2026-12-29T18:48:57+07:00

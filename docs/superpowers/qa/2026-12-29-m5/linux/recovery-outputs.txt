@@ -1,0 +1,10 @@
+/home/qa/session.DOK1QX
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Video': '/home/qa/1080p30.mp4'} 1205 [(2651356065045, 6, 7, 0, 0, 0, 0, 0, 0, 'openh264dec')]
+disconnect {'Video': '/home/qa/1080p30.mp4'} before (2651880390920, 22, 23, 0, 0, 0, 0, 0, 0, 'openh264dec') lost (2651896427819, 22, 23, 0, 1, 0, 0, 0, 1, 'openh264dec') resumed (2653707861132, 24, 25, 0, 0, 0, 0, 0, 0, 'openh264dec') elapsed ms 305.950985
+Ready {'Gif': '/home/qa/pattern.gif'} 1246 [(2654611038088, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+disconnect {'Gif': '/home/qa/pattern.gif'} before (2655103675864, 10, 10, 0, 0, 0, 0, 0, 0, '-') lost (2655158486762, 10, 10, 0, 1, 0, 0, 0, 1, '-') resumed (2656968887974, 12, 11, 0, 0, 0, 0, 0, 0, '-') elapsed ms 306.559885
+Ready Scene 1283 [(2657769677082, 5, 0, 0, 0, 0, 0, 0, 0, '-')]
+disconnect Scene before (2658270514064, 20, 0, 0, 0, 0, 0, 0, 0, '-') lost (2658274553465, 20, 0, 0, 1, 0, 0, 0, 1, '-') resumed (2660073077116, 22, 0, 0, 0, 0, 0, 0, 0, '-') elapsed ms 288.308504
+/home/qa/session.DOK1QX/sway.conf: OK

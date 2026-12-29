@@ -1,0 +1,24 @@
+2026-12-29T18:31:38+07:00
+cef8c67260757fc8cd5507ff46512c7cc927db51b61bfa00fd24e905df8f6a27  /tmp/liver_0.1.0_amd64.deb
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+e457ca6b83d44b8c0f6a6a6ee8c79e87de2485996899c0446c0cb2ac0bf0da5e  /usr/share/doc/liver/copyright
+dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822  1080p30.mp4
+/home/qa/session.59Wjkn
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Mode off seconds 300 warmup 30 cpus 8 hz 100
+sample (0, 1076128595773, 0, 0, 0, 819287, 562582, 0, 0, 0)
+sample (30, 1106128574855, 0, 0, 0, 843275, 586424, 0, 0, 0)
+sample (60, 1136128558054, 0, 0, 0, 867267, 610414, 0, 0, 0)
+sample (90, 1166128545040, 0, 0, 0, 891258, 634360, 0, 0, 0)
+sample (120, 1196128583217, 0, 0, 0, 915252, 658258, 0, 0, 0)
+sample (150, 1226128547943, 0, 0, 0, 939241, 682241, 0, 0, 0)
+sample (180, 1256128733089, 0, 0, 0, 963235, 706235, 0, 0, 0)
+sample (210, 1286128683866, 0, 0, 0, 987230, 730214, 0, 0, 0)
+sample (240, 1316128547276, 0, 0, 0, 1011236, 754093, 0, 0, 0)
+sample (270, 1346128559766, 0, 0, 0, 1035227, 778054, 0, 0, 0)
+sample (300, 1376128677500, 0, 0, 0, 1059224, 802003, 0, 0, 0)
+elapsed 300.000081727 cpu % 0.0 peak RSS MiB 0.0 system CPU % 0.21505645231872927
+DONE off
+/home/qa/session.59Wjkn/sway.conf: OK
+2026-12-29T18:37:09+07:00

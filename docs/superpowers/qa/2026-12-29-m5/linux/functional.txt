@@ -1,0 +1,24 @@
+/home/qa/session.iGrTAl
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+baseline bd663ab1bf8033e78ca93d67bd7abd27a1df9c8be6a6158af2a1d1d4875c5824
+gtk-launch 420 {'x': 480, 'y': 232, 'width': 960, 'height': 640}
+after click {'active': 'Scene', 'games': [], 'library': [], 'version': 1}
+scene applied and animated
+paused
+manual resumed
+Sway keybindings Ctrl+F9 Ctrl+F8 ['qa']
+gtk-launch 420 {'x': 480, 'y': 232, 'width': 960, 'height': 640}
+Restored bd663ab1bf8033e78ca93d67bd7abd27a1df9c8be6a6158af2a1d1d4875c5824
+normal quit and restore passed
+gtk-launch 496 {'x': 480, 'y': 232, 'width': 960, 'height': 640}
+Restored bd663ab1bf8033e78ca93d67bd7abd27a1df9c8be6a6158af2a1d1d4875c5824
+crash and restore passed
+gtk-launch 535 {'x': 480, 'y': 232, 'width': 960, 'height': 640}
+recovered last selection after SIGKILL
+dbus-daemon[384]: [session uid=1000 pid=384 pidfd=5] Activating service name='ca.desrt.dconf' requested by ':1.6' (uid=1000 pid=570 comm="zenity --no-markup --file-filter H??nh n???n MP4 v" label="kernel")
+dbus-daemon[384]: [session uid=1000 pid=384 pidfd=5] Successfully activated service 'ca.desrt.dconf'
+file picker clients [('zenity', 570), ('liver', 535)]
+Restored bd663ab1bf8033e78ca93d67bd7abd27a1df9c8be6a6158af2a1d1d4875c5824
+PASS desktop integration
+/home/qa/session.iGrTAl/sway.conf: OK

@@ -1,0 +1,28 @@
+2026-12-29T18:59:41+07:00
+1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /usr/bin/liver
+/home/qa/session.adoNZg
+{"human_readable":"1.10.1"}
+{"name":"HEADLESS-1","current_mode":{"width":1920,"height":1080,"refresh":60000},"scale":1.0,"active":true}
+Ready {'Gif': '/home/qa/pattern.gif'} 50 [(2729453770974, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+Mines 88 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+unlisted floating Mines active {'x': 700, 'y': 347, 'width': 1920, 'height': 1056} True (2730410660988, 16, 16, 0, 0, 0, 0, 0, 0, '-')
+transition ['gif', 'fullscreen', 1, 2731031253844, 2731031949440, 0.696, 2731359167841, 2731385010822, 25.843, 19, 19, 20, 20]
+transition ['gif', 'fullscreen', 2, 2731666353350, 2731667070150, 0.717, 2731994695858, 2732033620559, 38.925, 23, 23, 24, 24]
+transition ['gif', 'fullscreen', 3, 2732322494166, 2732323294366, 0.8, 2732650561374, 2732681381275, 30.82, 27, 27, 28, 28]
+transition ['gif', 'fullscreen', 4, 2732978431282, 2732980287282, 1.856, 2733306318290, 2733328481190, 22.163, 31, 31, 32, 32]
+transition ['gif', 'fullscreen', 5, 2733609921297, 2733610873997, 0.953, 2733937660505, 2733975912706, 38.252, 35, 35, 36, 36]
+borderless geometry {'x': 0, 'y': 0, 'width': 1920, 'height': 1080} fullscreen_mode 0
+transition ['gif', 'borderless', 1, 2735911733454, 2735912627554, 0.894, 2736241142262, 2736279894962, 38.753, 47, 47, 48, 48]
+transition ['gif', 'borderless', 2, 2736569458570, 2736570144970, 0.686, 2736898017978, 2736926686278, 28.668, 51, 51, 52, 52]
+transition ['gif', 'borderless', 3, 2737232407186, 2737235144486, 2.737, 2737561868990, 2737578844291, 16.975, 55, 55, 56, 56]
+transition ['gif', 'borderless', 4, 2737864701594, 2737865423994, 0.722, 2738194092898, 2738224040598, 29.948, 59, 59, 60, 60]
+transition ['gif', 'borderless', 5, 2738504175701, 2738511241601, 7.066, 2738831127605, 2738864879906, 33.752, 63, 63, 64, 64]
+ordinary app active (2739945667618, 77, 77, 0, 0, 0, 0, 0, 0, '-')
+fullscreen movie paused (2741053696831, 90, 90, 0, 1, 0, 1, 0, 0, '-')
+movie ended, playing (2741897449741, 97, 97, 0, 0, 0, 0, 0, 0, '-')
+Ready {'Gif': '/home/qa/pattern.gif'} 203 [(2742245352645, 4, 4, 0, 0, 0, 0, 0, 0, '-')]
+Mines 235 sgt-mines {'x': 0, 'y': 24, 'width': 1920, 'height': 1056}
+listed floating game (2742380228347, 5, 5, 0, 1, 0, 0, 1, 0, '-')
+PASS gif
+/home/qa/session.adoNZg/sway.conf: OK
+2026-12-29T18:59:57+07:00

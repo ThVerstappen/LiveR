@@ -1,0 +1,10 @@
+QA-02 fullscreen 1 visible after ms 33.319901 observed index 43 paused counter 43 distance 0
+QA-02 fullscreen 2 visible after ms 32.954804 observed index 50 paused counter 50 distance 0
+QA-02 fullscreen 3 visible after ms 35.810405 observed index 57 paused counter 57 distance 0
+QA-02 fullscreen 4 visible after ms 32.926005 observed index 64 paused counter 64 distance 0
+QA-02 fullscreen 5 visible after ms 34.046104 observed index 71 paused counter 71 distance 0
+QA-02 borderless 1 visible after ms 33.985404 observed index 94 paused counter 94 distance 0
+QA-02 borderless 2 visible after ms 35.599405 observed index 101 paused counter 101 distance 0
+QA-02 borderless 3 visible after ms 34.552205 observed index 108 paused counter 108 distance 0
+QA-02 borderless 4 visible after ms 34.770605 observed index 115 paused counter 115 distance 0
+QA-02 borderless 5 visible after ms 33.362005 observed index 122 paused counter 122 distance 0
