@@ -176,3 +176,9 @@
 - Đã kiểm tra tệp release chỉ với thư mục hệ thống trên Windows, mã thoát 0xC0000135 do thiếu DLL. Bộ chạy dùng 33 tệp GStreamer và CRT đã ghim SHA-256, trong đó có sáu plugin, không có SDK hoặc FFmpeg. Đã thêm đo bộ đếm và DXGI khi bật LIVER_TRACE_FRAMES=1. Ca cố tình trỏ sai plugin đã tái hiện lỗi và qua sau khi tách môi trường gói.
 - NSIS 3.13 đã cài bản thử dựng từ M4 (nhãn kiểm thử 0.0.4), nâng lên 0.1.0, phát lặp bằng D3D11, từ chối cập nhật khi đang chạy, gỡ, giữ tệp lạ và cấu hình, cài lại và gỡ sạch bằng tài khoản thường. Đã sửa lỗi mã hóa tên tiếng Việt. Đây là máy dựng có hồ sơ chạy thử riêng. Không coi như máy Windows sạch.
 - Debian 13 trong hai WSL độc lập đã kiểm chứng lỗi thiếu bốn thư viện GStreamer, sau đó APT cài, nâng cấp và gỡ được. Kiểm tra Apple silicon đã qua Cargo check và Clippy chéo, chưa chạy trên macOS. Còn bổ sung thông báo giấy phép sau rà soát, chốt gói, đo hiệu năng và kiểm tra phục hồi.
+
+## 2026-12-29 19:16 +07:00 — Khôi phục desktop Windows và bằng chứng Linux
+
+- Tái hiện DPI lớp con của Explorer giữ 120 khi DPI màn hình đổi thành 96 hoặc 144. Đã sửa kiểm tra DPI để chấp nhận lớp con khớp cửa sổ chủ, vẫn buộc đúng khung vật lý và thứ tự dưới lớp biểu tượng. Đã thử 125% → 100% → 150% → 125% và 1920×1080 → 1600×900 → 1920×1080.
+- Tìm thấy vòng lặp WM_PAINT trên cửa sổ con chưa hiện sau khi gắn lại, từ 134.970 đến 152.619 lần trong khoảng lấy mẫu 750 ms. Dùng BeginPaint và EndPaint để xử lý đúng vòng vẽ Win32. Không thêm lịch thăm dò khi dừng. Đã qua 5 lần gắn lại cho mỗi loại nền, 3 lần khởi động lại Explorer liên tiếp, buộc đóng và khôi phục video. Mỗi lần chỉ có 1 nền, cài đặt và cấu hình gốc giữ nguyên.
+- Tệp thông báo bổ sung bản quyền trong thư mục con của crate và tên giấy phép gói Debian. Debian đã qua cài trên môi trường mới bằng APT và QA-02/03 trên Sway ảo, chưa đạt QA-01 và QA-04 trên llvmpipe. Chưa thể nghiệm thu phần cứng. Đang đo Windows và chuẩn hóa báo cáo.

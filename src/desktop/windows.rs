@@ -18,8 +18,8 @@ use windows_sys::Win32::Graphics::Dwm::{
     DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute,
 };
 use windows_sys::Win32::Graphics::Gdi::{
-    ClientToScreen, EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW,
-    ScreenToClient, ValidateRect,
+    BeginPaint, ClientToScreen, EndPaint, EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR,
+    MONITORINFOEXW, PAINTSTRUCT, ScreenToClient,
 };
 use windows_sys::Win32::System::Threading::{
     GetCurrentThreadId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -127,8 +127,10 @@ unsafe extern "system" fn window_proc(
             WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
             WM_ERASEBKGND => return 1,
             WM_PAINT => {
-                // The swap chain paints this client area, never the STATIC brush.
-                ValidateRect(hwnd, null());
+                // Consume pending paints on a hidden child so the event loop can present its first frame.
+                let mut paint = PAINTSTRUCT::default();
+                BeginPaint(hwnd, &mut paint);
+                EndPaint(hwnd, &paint);
                 return 0;
             }
             _ => {}
@@ -253,6 +255,11 @@ fn rect(value: RECT) -> Rect {
 
 fn monitor_matches(target: Option<&str>, device: &str, primary: bool) -> bool {
     target.map_or(primary, |name| name.eq_ignore_ascii_case(device))
+}
+
+fn wallpaper_dpi_matches(child: u32, host: u32, monitor: u32) -> bool {
+    // Progman can retain its original DPI after a scale change. Check physical bounds separately.
+    child != 0 && (child == host || child == monitor)
 }
 
 struct Monitor {
@@ -529,9 +536,14 @@ impl Native {
             && layer.valid()
             && (!self.shown || IsWindowVisible(self.child) != 0)
             && (!layer.nested() || GetWindow(self.child, GW_HWNDPREV) == layer.icons)
-            && Monitor::read(monitor.handle, Some(self.target()))
-                .is_some_and(|current| current.frame == monitor.frame && current.dpi == monitor.dpi)
-            && GetDpiForWindow(self.child) == monitor.dpi
+            && Monitor::read(monitor.handle, Some(self.target())).is_some_and(|current| {
+                current.frame == monitor.frame
+                    && wallpaper_dpi_matches(
+                        GetDpiForWindow(self.child),
+                        GetDpiForWindow(layer.parent()),
+                        current.dpi,
+                    )
+            })
             && GetClientRect(self.child, &mut client) != 0
             && ClientToScreen(self.child, &mut origin) != 0
             && Rect::new(
@@ -640,6 +652,15 @@ impl Drop for Native {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wallpaper_can_inherit_explorer_dpi_after_a_scale_change() {
+        assert!(wallpaper_dpi_matches(120, 120, 96));
+        assert!(wallpaper_dpi_matches(120, 120, 144));
+        assert!(wallpaper_dpi_matches(144, 120, 144));
+        assert!(!wallpaper_dpi_matches(96, 120, 144));
+        assert!(!wallpaper_dpi_matches(0, 0, 144));
+    }
 
     #[test]
     fn a_child_close_requests_detach_before_window_destruction() {

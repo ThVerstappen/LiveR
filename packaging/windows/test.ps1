@@ -31,18 +31,21 @@ if ($created) {
     New-Item -ItemType File -Path $userSettings -Value '{"version":1,"active":null,"library":[],"games":[]}' | Out-Null
 }
 $original = (Get-FileHash -LiteralPath $userSettings).Hash
+$probe = Join-Path $install ([IO.Path]::GetRandomFileName())
 if ($UpgradeFrom) {
     Invoke-LiveRSetup $UpgradeFrom
     $oldVersion = [version](Assert-LiveRInstalled)
+    [IO.File]::WriteAllText($probe, 'retain')
 }
 Invoke-LiveRSetup $Installer
 $version = [version](Assert-LiveRInstalled)
 if ($UpgradeFrom) {
     if ($version -le $oldVersion) { throw 'Upgrade did not increase the installed version' }
+    if ([IO.File]::ReadAllText($probe) -ne 'retain') { throw 'Upgrade changed an unrelated file' }
     "Upgraded $oldVersion to $version"
+} else {
+    [IO.File]::WriteAllText($probe, 'retain')
 }
-$probe = Join-Path $install ([IO.Path]::GetRandomFileName())
-[IO.File]::WriteAllText($probe, 'retain')
 if ((Get-ItemProperty $key).DisplayName -cne 'LiveR (thử nghiệm nội bộ)') { throw 'Incorrect UTF-8 display name' }
 $sandbox = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([IO.Path]::GetRandomFileName()))
 $profileDir = New-Item -ItemType Directory -Path "$sandbox\LiveR"
