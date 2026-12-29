@@ -1,0 +1,18 @@
+Windows 11 x64. Installed program 5e775df45aaea88ce98dfdf36c3dbd6bdfbde004f135f69070bbd82428fb84db (845eda7).
+SuperTuxKart 1.5 not in the game list. 'held True' means paused=0, fullscreen=0, listed=0.
+video unlisted window (439, 142, 1481, 909) focus True frames 171 216 held True
+gif unlisted window (439, 142, 1481, 909) focus True frames 72 90 held True
+scene unlisted window (439, 142, 1481, 909) focus True frames 168 213 held True
+Local WPF video player, 1920x1080 H.264, muted. Position must advance to be counted. Normal window versus screen-sized film.
+ordinary window playing video (100, 113, 1000, 713) {'paused': '0', 'manual': '0', 'fullscreen': '0', 'listed': '0', 'lost': '0', 'frames': '73', 'decoded': '75', 'loops': '0', 'decoder': 'd3d11h264dec', 'tick': '111502320849', 'dxgi': '72', 'refresh': '666607', 'sync': '666607', 'qpc': '111502161968'}
+film video (0, 0, 1920, 1080) request 111502474672 trace {'paused': '1', 'manual': '0', 'fullscreen': '1', 'listed': '0', 'lost': '0', 'frames': '73', 'decoded': '76', 'loops': '0', 'decoder': 'd3d11h264dec', 'tick': '111502583853', 'dxgi': '73', 'refresh': '666609', 'sync': '666609', 'qpc': '111502495283'} hold [73, 76, 20]
+(1, 'resume', 'fullscreen', 111515062437, 111515141419, 'other', 0, 11151484, 111515141419, 111521279587, '73', '92', '94')
+ordinary window playing gif (100, 113, 1000, 713) {'paused': '0', 'manual': '0', 'fullscreen': '0', 'listed': '0', 'lost': '0', 'frames': '28', 'decoded': '28', 'loops': '0', 'decoder': '-', 'tick': '111677472631', 'dxgi': '27', 'refresh': '667653', 'sync': '667653', 'qpc': '111677162004'}
+film gif (0, 0, 1920, 1080) request 111677940901 trace {'paused': '1', 'manual': '0', 'fullscreen': '1', 'listed': '0', 'lost': '0', 'frames': '28', 'decoded': '28', 'loops': '0', 'decoder': '-', 'tick': '111678044772', 'dxgi': '28', 'refresh': '667656', 'sync': '667656', 'qpc': '111677661823'} hold [28, 28, 20]
+(1, 'resume', 'fullscreen', 111690804352, 111690919366, 'other', 0, 11169062, 111690919366, 111697424625, '28', '36', '36')
+ordinary window playing scene (100, 113, 1000, 713) {'paused': '0', 'manual': '0', 'fullscreen': '0', 'listed': '0', 'lost': '0', 'frames': '58', 'decoded': '0', 'loops': '0', 'decoder': '-', 'tick': '111850622021', 'dxgi': '57', 'refresh': '668672', 'sync': '668672', 'qpc': '111850488649'}
+film scene (0, 0, 1920, 1080) request 111850735449 trace {'paused': '1', 'manual': '0', 'fullscreen': '1', 'listed': '0', 'lost': '0', 'frames': '58', 'decoded': '0', 'loops': '0', 'decoder': '-', 'tick': '111850856014', 'dxgi': '58', 'refresh': '668674', 'sync': '668674', 'qpc': '111850821880'} hold [58, 0, 20]
+(1, 'resume', 'fullscreen', 111863585301, 111863658244, 'other', 0, 11186343, 111863658244, 111869654710, '58', '76', '0')
+video: video 1920x1080, first position 0.4880848, last position 11.0091199
+gif: video 1920x1080, first position 0.5435482, last position 11.0818105
+scene: video 1920x1080, first position 0.4273588, last position 10.9628753

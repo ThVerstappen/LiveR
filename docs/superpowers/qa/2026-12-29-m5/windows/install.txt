@@ -25,3 +25,5 @@ Additional regressions
 A missing private plugin scanner is reported by name before the manager opens.
 Failed build with an invalid target preserved the directory owned by the calling script.
 The packager rejected an x86 input supplied through a simulated Cargo artifact result.
+
+After QA, the dedicated LiveR test installation, Start Menu shortcut and HKCU registration were removed. The existing user settings file retained its original SHA-256.

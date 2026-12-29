@@ -1,0 +1,10 @@
+truncated.mp4 active reference retained, source unchanged, one manager, no wallpaper
+invalid.mp4 active reference retained, source unchanged, one manager, no wallpaper
+late-error.gif active reference retained, source unchanged, one manager, no wallpaper
+missing-file.gif active reference retained, source unchanged, one manager, no wallpaper
+shot None (1200, 800) ((3, 255), (4, 245), (7, 252))
+wide.gif active reference retained, source unchanged, one manager, no wallpaper
+broken JSON retained for recovery, no wallpaper
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 247.46
+GIF restored, three hide/reopen cycles, one player/window, settings unchanged
+wallpaper settings unchanged True
