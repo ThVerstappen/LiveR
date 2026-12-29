@@ -1,6 +1,9 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+#[cfg(any(windows, target_os = "macos"))]
+mod bundle;
 mod manager;
+mod trace;
 mod ui;
 
 use std::path::{Path, PathBuf};
@@ -36,6 +39,7 @@ struct Session {
     error: Option<String>,
     retry: Option<Instant>,
     failures: u32,
+    trace: Option<trace::Trace>,
 }
 
 impl Session {
@@ -82,6 +86,7 @@ impl Session {
             error,
             retry: None,
             failures: 0,
+            trace: trace::Trace::enabled(),
         })
     }
 
@@ -220,6 +225,12 @@ impl Session {
         }
         if self.app.playing().is_none() {
             self.desktop.detach();
+        }
+        if !preview && self.trace.is_some() {
+            let pause = self.pause();
+            if let (Some(trace), Some(player)) = (&mut self.trace, self.app.player_mut()) {
+                trace.record(&self.desktop, player, pause);
+            }
         }
         let next = [
             self.manager.as_ref().and_then(|manager| manager.repaint),
@@ -422,6 +433,8 @@ impl ApplicationHandler<Event> for Runtime {
 }
 
 fn run() -> AppResult<()> {
+    #[cfg(any(windows, target_os = "macos"))]
+    bundle::configure()?;
     let path = Settings::path()?;
     let events = EventLoop::<Event>::with_user_event().build()?;
     let proxy = events.create_proxy();
