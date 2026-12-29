@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LiveR
+Comment=Manage animated wallpapers on Sway
+Comment[vi]=Quản lý hình nền động trên Sway
+Exec=liver
+TryExec=liver
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Utility;
