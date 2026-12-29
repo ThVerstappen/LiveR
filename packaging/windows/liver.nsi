@@ -64,8 +64,14 @@ Section "LiveR"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$SMPROGRAMS\LiveR.lnk"
+  ClearErrors
   !include "${STAGE}\remove.nsh"
+  ${If} ${Errors}
+    MessageBox MB_ICONSTOP|MB_OK "Không thể xóa hết tệp của LiveR. Hãy đóng ứng dụng đang dùng tệp và gỡ lại." /SD IDOK
+    SetErrorLevel 2
+    Abort
+  ${EndIf}
+  Delete "$SMPROGRAMS\LiveR.lnk"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR\bin"
   RMDir "$INSTDIR\lib\gstreamer-1.0"

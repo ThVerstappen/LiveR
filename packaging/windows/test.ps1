@@ -1,7 +1,7 @@
 # Run on a disposable Windows desktop with a D3D11 H.264 decoder.
 param(
     [Parameter(Mandatory)][string] $Installer,
-    [string] $UpgradeFrom = $Installer
+    [string] $UpgradeFrom
 )
 $ErrorActionPreference = 'Stop'
 $install = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\LiveR'
@@ -12,9 +12,10 @@ $remove = "$install\Uninstall.exe"
 if ((Test-Path $key) -or (Test-Path $install) -or (Test-Path $link) -or (Get-Process liver -ErrorAction SilentlyContinue)) {
     throw 'LiveR already present. Use a clean test account.'
 }
-function Invoke-LiveRSetup([string] $File, [int] $Expected = 0) {
-    $process = Start-Process -FilePath $File -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+function Invoke-LiveRSetup([string] $File, [int] $Expected = 0, [string] $Options = '/S') {
+    $process = Start-Process -FilePath $File -ArgumentList $Options -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne $Expected) { throw "$File exited with $($process.ExitCode)" }
+    if ((Get-FileHash -LiteralPath $userSettings).Hash -ne $original) { throw 'User settings changed' }
 }
 function Assert-LiveRInstalled {
     $registration = Get-ItemProperty $key
@@ -23,12 +24,25 @@ function Assert-LiveRInstalled {
         !(Test-Path $exe) -or !(Test-Path $remove)) { throw 'Incomplete registration' }
     $registration.DisplayVersion
 }
-Invoke-LiveRSetup $UpgradeFrom
-Assert-LiveRInstalled
+$userSettings = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'LiveR\settings.json'
+$created = !(Test-Path -LiteralPath $userSettings)
+if ($created) {
+    New-Item -ItemType Directory -Path (Split-Path $userSettings) -Force | Out-Null
+    New-Item -ItemType File -Path $userSettings -Value '{"version":1,"active":null,"library":[],"games":[]}' | Out-Null
+}
+$original = (Get-FileHash -LiteralPath $userSettings).Hash
+if ($UpgradeFrom) {
+    Invoke-LiveRSetup $UpgradeFrom
+    $oldVersion = [version](Assert-LiveRInstalled)
+}
+Invoke-LiveRSetup $Installer
+$version = [version](Assert-LiveRInstalled)
+if ($UpgradeFrom) {
+    if ($version -le $oldVersion) { throw 'Upgrade did not increase the installed version' }
+    "Upgraded $oldVersion to $version"
+}
 $probe = Join-Path $install ([IO.Path]::GetRandomFileName())
 [IO.File]::WriteAllText($probe, 'retain')
-Invoke-LiveRSetup $Installer
-Assert-LiveRInstalled
 if ((Get-ItemProperty $key).DisplayName -cne 'LiveR (thử nghiệm nội bộ)') { throw 'Incorrect UTF-8 display name' }
 $sandbox = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([IO.Path]::GetRandomFileName()))
 $profileDir = New-Item -ItemType Directory -Path "$sandbox\LiveR"
@@ -65,6 +79,13 @@ try {
     $app.WaitForExit()
 }
 'Installed video loop, isolated plugins, locked upgrade, abrupt stop OK'
+$locked = [IO.File]::OpenRead("$install\bin\gstapp-1.0-0.dll")
+try {
+    # _?= runs the uninstaller in place so its actual return code is observable.
+    Invoke-LiveRSetup $remove 2 "/S _?=$install"
+    if (!(Test-Path $remove) -or !(Test-Path $key)) { throw 'Cannot retry a failed removal' }
+} finally { $locked.Dispose() }
+'Locked DLL retained registration and uninstaller OK'
 Invoke-LiveRSetup $remove
 if ((Test-Path $key) -or (Test-Path $link) -or (Test-Path $exe) -or
     [IO.File]::ReadAllText($probe) -ne 'retain' -or [IO.File]::ReadAllText($settings) -ne $json) {
@@ -75,4 +96,7 @@ Invoke-LiveRSetup $Installer
 Assert-LiveRInstalled
 Invoke-LiveRSetup $remove
 if ((Test-Path $install) -or (Test-Path $key) -or (Test-Path $link)) { throw 'Removal incomplete' }
+if ($created -and (Get-FileHash -LiteralPath $userSettings).Hash -eq $original) {
+    Remove-Item -LiteralPath $userSettings
+}
 'Reinstall and removal OK'

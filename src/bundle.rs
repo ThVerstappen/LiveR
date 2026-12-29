@@ -8,13 +8,20 @@ pub fn configure() -> io::Result<()> {
         return Ok(());
     };
     let scanner = bin.join("gst-plugin-scanner.exe");
+    let root = bin.parent().unwrap_or(bin);
     if !scanner.is_file() {
+        if bin.ends_with("bin") && root.join("THIRD_PARTY_NOTICES.md").is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                "Thiếu gst-plugin-scanner.exe trong bộ chạy. Hãy cài lại LiveR.",
+            ));
+        }
         return Ok(());
     }
-    let plugins = bin.parent().unwrap_or(bin).join("lib/gstreamer-1.0");
+    let plugins = root.join("lib/gstreamer-1.0");
     let cache = env::var_os("LOCALAPPDATA").ok_or(io::ErrorKind::NotFound)?;
     let registry = PathBuf::from(cache).join("LiveR/gst-x64.bin");
-    // SAFETY: Windows synchronizes its process environment. This runs before GTK/GStreamer init.
+    // SAFETY: Windows synchronizes its process environment. This runs before GStreamer init.
     unsafe {
         env::set_var("GST_PLUGIN_SYSTEM_PATH_1_0", plugins);
         env::set_var("GST_PLUGIN_PATH_1_0", "");

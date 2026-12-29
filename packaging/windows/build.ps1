@@ -13,6 +13,7 @@ if (!$CrtDir) {
     $CrtDir = "$vs\VC\Redist\MSVC\14.50.35710\x64\Microsoft.VC145.CRT"
 }
 $oldPkg = $env:PKG_CONFIG_PATH
+$stage = $null
 Push-Location "$PSScriptRoot\..\.."
 try {
     $env:PKG_CONFIG_PATH = "$GStreamerRoot\lib\pkgconfig;$oldPkg"
@@ -20,13 +21,19 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'cargo metadata failed' }
     $version = ($meta.packages | Where-Object name -eq 'liver').version
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a numeric LiveR release version' }
-    cargo build --locked --release --bin liver
-    if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
+    $exe = cargo build --locked --release --bin liver --message-format=json-render-diagnostics |
+        ForEach-Object { ConvertFrom-Json -InputObject $_ } |
+        Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq 'liver' -and $_.executable } |
+        Select-Object -ExpandProperty executable
+    if ($LASTEXITCODE -ne 0 -or @($exe).Count -ne 1 -or (Split-Path $exe -Leaf) -ne 'liver.exe') {
+        throw 'cargo build did not produce the Windows liver.exe'
+    }
     $out = Join-Path $meta.target_directory 'windows'
-    $stage = Join-Path $out ([IO.Path]::GetRandomFileName())
+    New-Item -ItemType Directory -Path $out -Force | Out-Null
+    $stage = (New-Item -ItemType Directory -Path (Join-Path $out ([IO.Path]::GetRandomFileName()))).FullName
     $payload = Join-Path $stage 'payload'
     New-Item -ItemType Directory -Path "$payload\bin","$payload\lib\gstreamer-1.0" -Force | Out-Null
-    Copy-Item -LiteralPath "$($meta.target_directory)\release\liver.exe" -Destination "$payload\bin"
+    Copy-Item -LiteralPath $exe -Destination "$payload\bin"
     Copy-Item -LiteralPath 'THIRD_PARTY_NOTICES.md' -Destination $payload
     foreach ($line in Get-Content -LiteralPath "$PSScriptRoot\runtime.sha256") {
         if ($line -notmatch '^([a-f0-9]{64})  (bin|crt|lib(?:exec)?/gstreamer-1\.0)/([\w.-]+\.(?:dll|exe))$') {
