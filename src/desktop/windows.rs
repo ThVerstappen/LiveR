@@ -12,6 +12,7 @@ use ::windows::core::Interface;
 use std::cell::RefCell;
 use std::mem::size_of;
 use std::ptr::{null, null_mut};
+use std::time::{Duration, Instant};
 use wgpu::rwh::{HasWindowHandle, RawWindowHandle};
 use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{
@@ -38,6 +39,7 @@ fn win_error(operation: &str) -> Box<dyn std::error::Error> {
 struct Listener {
     wake: Wake,
     foreground: HWND,
+    announced: Option<(HWND, Instant)>,
     watched: [HWND; 5],
     closing: bool,
 }
@@ -82,13 +84,23 @@ unsafe extern "system" fn win_event_callback(
     _: u32,
     _: u32,
 ) {
+    if event == EVENT_SYSTEM_FOREGROUND {
+        // SDL can announce its window before GetForegroundWindow stops returning Progman.
+        LISTENER.with_borrow_mut(|slot| {
+            if let Some(listener) = slot {
+                listener.announced = Some((hwnd, Instant::now() + Duration::from_millis(200)));
+            }
+        });
+    }
     notify(|listener| {
         relevant_event(
             event,
             hwnd,
             object,
             child,
-            listener.foreground,
+            listener
+                .announced
+                .map_or(listener.foreground, |(window, _)| window),
             &listener.watched,
         )
     });
@@ -392,6 +404,7 @@ pub(super) struct Native {
     hooks: Vec<HWINEVENTHOOK>,
     composition: Option<Composition>,
     shown: bool,
+    pub(super) next_check: Option<Instant>,
 }
 
 impl Native {
@@ -457,11 +470,13 @@ impl Native {
                 hooks: Vec::new(),
                 composition: None,
                 shown: false,
+                next_check: None,
             };
             let layer = &native.layer;
             LISTENER.replace(Some(Listener {
                 wake,
                 foreground: null_mut(),
+                announced: None,
                 watched: [layer.root, layer.host, layer.icons, layer.worker, child],
                 closing: false,
             }));
@@ -593,6 +608,10 @@ impl Native {
             LISTENER.with_borrow_mut(|slot| {
                 if let Some(listener) = slot {
                     listener.foreground = foreground;
+                    listener.announced = listener.announced.filter(|&(window, deadline)| {
+                        foreground != window && Instant::now() < deadline
+                    });
+                    self.next_check = listener.announced.map(|(_, deadline)| deadline);
                 }
             });
             Ok(foreground_event(foreground, self.monitor.frame))
@@ -671,6 +690,7 @@ mod tests {
                 wake.store(true, std::sync::atomic::Ordering::Relaxed)
             }),
             foreground: null_mut(),
+            announced: None,
             watched: [null_mut(); 5],
             closing: false,
         }));
@@ -703,6 +723,28 @@ mod tests {
         assert!(relevant(EVENT_OBJECT_DESTROY, parent, 0, 0));
         assert!(relevant(EVENT_OBJECT_DESTROY, foreground, 0, 0));
         assert!(!relevant(EVENT_OBJECT_DESTROY, other, 0, 0));
+    }
+
+    #[test]
+    fn new_game_geometry_is_not_lost_when_the_foreground_query_lags() {
+        let old = 1usize as HWND;
+        let game = 2usize as HWND;
+        let wakeups = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let count = wakeups.clone();
+        LISTENER.replace(Some(Listener {
+            wake: std::sync::Arc::new(move || {
+                count.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }),
+            foreground: old,
+            announced: None,
+            watched: [null_mut(); 5],
+            closing: false,
+        }));
+        for event in [EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_LOCATIONCHANGE] {
+            unsafe { win_event_callback(null_mut(), event, game, 0, 0, 0, 0) };
+        }
+        LISTENER.take();
+        assert_eq!(wakeups.load(std::sync::atomic::Ordering::Relaxed), 2);
     }
 
     #[test]

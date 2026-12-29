@@ -172,10 +172,9 @@ impl Desktop {
         Ok(())
     }
 
-    /// Some compositors do not send a notification for a borderless resize.
+    /// A notification can precede the foreground change or omit a borderless resize.
     pub fn next_check(&self) -> Option<Instant> {
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        if !self.pause.manual && !self.pause.listed_game {
+        if cfg!(windows) || (!self.pause.manual && !self.pause.listed_game) {
             return self.attached.as_ref()?.native.as_ref()?.next_check;
         }
         None
