@@ -38,7 +38,8 @@ MACOSX_DEPLOYMENT_TARGET=$(plutil -extract LSMinimumSystemVersion raw "$pkg/Info
 export MACOSX_DEPLOYMENT_TARGET
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-headerpad_max_install_names"
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$PWD/target}
-cargo build --locked --release --bin liver
+target=aarch64-apple-darwin
+cargo build --locked --release --bin liver --target "$target"
 
 out="$(cd "$CARGO_TARGET_DIR" && pwd -P)/macos"
 mkdir -p "$out"
@@ -49,7 +50,7 @@ contents="$app/Contents"
 mkdir -p "$contents"/{MacOS,Frameworks,PlugIns,Helpers,Resources}
 cp "$pkg/Info.plist" "$contents/"
 cp THIRD_PARTY_NOTICES.md "$contents/Resources/"
-cp "$CARGO_TARGET_DIR/release/liver" "$contents/MacOS/liver"
+cp "$CARGO_TARGET_DIR/$target/release/liver" "$contents/MacOS/liver"
 
 while read -r _ source; do
     case $source in
