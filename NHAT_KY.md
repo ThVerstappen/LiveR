@@ -170,3 +170,9 @@
 - Đã tạo nhánh liver-m5 từ dd5eadc và kiểm tra kế hoạch, năm đặc tả cùng bằng chứng M1–M4. Người dùng xác nhận dùng máy hiện có, thử desktop Windows với quyền khôi phục Explorer và DPI nếu cần, chỉ tạo gói thử nội bộ. LiveR chưa chọn giấy phép.
 - Nền Windows 11 x64 đã qua cargo fmt --check, Clippy mọi target với cảnh báo thành lỗi, cargo test --locked và cargo build --locked --release --bin liver. Đã xác định tập DLL cần từ tệp thực thi, trình quét và các plugin. Dùng hồ sơ thử riêng để giữ nguyên thiết lập của người dùng.
 - Đang làm bộ cài NSIS, gói Debian trong hai môi trường WSL riêng cho dựng và chạy, kịch bản đóng gói Apple silicon và kiểm kê giấy phép. Còn kiểm tra cài/khôi phục, đo QA trên chính bản cài, rà soát và báo cáo. Không có máy Mac hoặc GPU Linux vật lý được cung cấp.
+
+## 2026-12-29 18:33 +07:00 — Bộ chạy và cài đặt thử M5
+
+- Đã kiểm tra tệp release chỉ với thư mục hệ thống trên Windows, mã thoát 0xC0000135 do thiếu DLL. Bộ chạy dùng 33 tệp GStreamer và CRT đã ghim SHA-256, trong đó có sáu plugin, không có SDK hoặc FFmpeg. Đã thêm đo bộ đếm và DXGI khi bật LIVER_TRACE_FRAMES=1. Ca cố tình trỏ sai plugin đã tái hiện lỗi và qua sau khi tách môi trường gói.
+- NSIS 3.13 đã cài bản thử dựng từ M4 (nhãn kiểm thử 0.0.4), nâng lên 0.1.0, phát lặp bằng D3D11, từ chối cập nhật khi đang chạy, gỡ, giữ tệp lạ và cấu hình, cài lại và gỡ sạch bằng tài khoản thường. Đã sửa lỗi mã hóa tên tiếng Việt. Đây là máy dựng có hồ sơ chạy thử riêng. Không coi như máy Windows sạch.
+- Debian 13 trong hai WSL độc lập đã kiểm chứng lỗi thiếu bốn thư viện GStreamer, sau đó APT cài, nâng cấp và gỡ được. Kiểm tra Apple silicon đã qua Cargo check và Clippy chéo, chưa chạy trên macOS. Còn bổ sung thông báo giấy phép sau rà soát, chốt gói, đo hiệu năng và kiểm tra phục hồi.
