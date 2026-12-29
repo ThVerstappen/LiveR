@@ -164,3 +164,9 @@
 
 - Chạy lại fmt, Clippy với cảnh báo thành lỗi và cargo test trên nhánh liver-m4. Kết quả Windows là 43 bài thư viện, 5 bài UI, 3 bài foreground, 7 bài session và các bộ kiểm thử còn lại đều đạt, với các bài GPU được đánh dấu bỏ qua theo yêu cầu adapter.
 - Bản làm việc sạch sau khi commit tài liệu c05bf2f. M4 đã sẵn sàng bàn giao, còn các ca phần cứng được liệt kê trong giới hạn.
+
+## 2026-12-29 18:17 +07:00 — Khởi động M5
+
+- Đã tạo nhánh liver-m5 từ dd5eadc và kiểm tra kế hoạch, năm đặc tả cùng bằng chứng M1–M4. Người dùng xác nhận dùng máy hiện có, thử desktop Windows với quyền khôi phục Explorer và DPI nếu cần, chỉ tạo gói thử nội bộ. LiveR chưa chọn giấy phép.
+- Nền Windows 11 x64 đã qua cargo fmt --check, Clippy mọi target với cảnh báo thành lỗi, cargo test --locked và cargo build --locked --release --bin liver. Đã xác định tập DLL cần từ tệp thực thi, trình quét và các plugin. Dùng hồ sơ thử riêng để giữ nguyên thiết lập của người dùng.
+- Đang làm bộ cài NSIS, gói Debian trong hai môi trường WSL riêng cho dựng và chạy, kịch bản đóng gói Apple silicon và kiểm kê giấy phép. Còn kiểm tra cài/khôi phục, đo QA trên chính bản cài, rà soát và báo cáo. Không có máy Mac hoặc GPU Linux vật lý được cung cấp.
