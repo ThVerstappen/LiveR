@@ -28,6 +28,10 @@ try {
     if ($LASTEXITCODE -ne 0 -or @($exe).Count -ne 1 -or (Split-Path $exe -Leaf) -ne 'liver.exe') {
         throw 'cargo build did not produce the Windows liver.exe'
     }
+    $pe = [System.Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead($exe))
+    try {
+        if ($pe.PEHeaders.CoffHeader.Machine -ne 'Amd64') { throw 'Expected a Windows x64 executable' }
+    } finally { $pe.Dispose() }
     $out = Join-Path $meta.target_directory 'windows'
     New-Item -ItemType Directory -Path $out -Force | Out-Null
     $stage = (New-Item -ItemType Directory -Path (Join-Path $out ([IO.Path]::GetRandomFileName()))).FullName

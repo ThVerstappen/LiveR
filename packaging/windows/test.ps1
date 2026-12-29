@@ -1,4 +1,4 @@
-# Run on a disposable Windows desktop with a D3D11 H.264 decoder.
+﻿# Run on a disposable Windows desktop with a D3D11 H.264 decoder.
 param(
     [Parameter(Mandatory)][string] $Installer,
     [string] $UpgradeFrom
@@ -24,6 +24,59 @@ function Assert-LiveRInstalled {
         !(Test-Path $exe) -or !(Test-Path $remove)) { throw 'Incomplete registration' }
     $registration.DisplayVersion
 }
+function Wait-LiveRFrame([string] $Pattern) {
+    $timeout = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        $next = $app.StandardError.ReadLineAsync()
+        if (!$next.Wait(10000) -or $null -eq $next.Result -or $timeout.Elapsed.TotalSeconds -gt 30) {
+            throw "Missing frame matching $Pattern. Last sample: $line"
+        }
+        $line = $next.Result
+    } until ($line -match $Pattern)
+    $line
+}
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class LiveRLayer {
+    delegate bool EnumProc(IntPtr h, IntPtr p);
+    [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h, uint msg, IntPtr wp, IntPtr lp);
+    public static bool Close(uint pid) {
+        IntPtr worker = IntPtr.Zero, host = GetShellWindow();
+        while (host != IntPtr.Zero) {
+            IntPtr child = IntPtr.Zero;
+            while ((child = FindWindowEx(host, child, "Static", null)) != IntPtr.Zero) {
+                uint owner;
+                GetWindowThreadProcessId(child, out owner);
+                if (owner == pid) return PostMessageW(child, 0x10, IntPtr.Zero, IntPtr.Zero);
+            }
+            host = worker = FindWindowEx(IntPtr.Zero, worker, "WorkerW", null);
+        }
+        return false;
+    }
+    public static IntPtr Manager(uint pid) {
+        IntPtr manager = IntPtr.Zero;
+        EnumProc callback = (h, p) => {
+            uint owner;
+            GetWindowThreadProcessId(h, out owner);
+            if (owner == pid && IsWindowVisible(h)) {
+                var title = new System.Text.StringBuilder(64);
+                GetWindowTextW(h, title, title.Capacity);
+                if (title.ToString() == "LiveR") { manager = h; return false; }
+            }
+            return true;
+        };
+        EnumWindows(callback, IntPtr.Zero);
+        return manager;
+    }
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr lparam);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, System.Text.StringBuilder text, int max);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+}
+'@
 $userSettings = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'LiveR\settings.json'
 $created = !(Test-Path -LiteralPath $userSettings)
 if ($created) {
@@ -46,7 +99,8 @@ if ($UpgradeFrom) {
 } else {
     [IO.File]::WriteAllText($probe, 'retain')
 }
-if ((Get-ItemProperty $key).DisplayName -cne 'LiveR (thử nghiệm nội bộ)') { throw 'Incorrect UTF-8 display name' }
+$display = (Get-ItemProperty $key).DisplayName
+if ($display -cne 'LiveR (thử nghiệm nội bộ)') { throw 'Incorrect UTF-8 display name' }
 $sandbox = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([IO.Path]::GetRandomFileName()))
 $profileDir = New-Item -ItemType Directory -Path "$sandbox\LiveR"
 $video = @{Video = (Resolve-Path "$PSScriptRoot\..\..\tests\fixtures\short.mp4").Path}
@@ -65,23 +119,26 @@ $info.EnvironmentVariables['GST_PLUGIN_SCANNER_1_0'] = "$sandbox\missing.exe"
 $info.EnvironmentVariables['LIVER_TRACE_FRAMES'] = '1'
 $app = [Diagnostics.Process]::Start($info)
 try {
-    $timeout = [Diagnostics.Stopwatch]::StartNew()
+    Wait-LiveRFrame 'frames=[1-9]\d+ decoded=[1-9]\d+ loops=[1-9]\d* decoder=d3d11h264dec .*dxgi=[1-9]'
+    $hwnd = [LiveRLayer]::Manager($app.Id)
+    if ($hwnd -eq [IntPtr]::Zero -or ![LiveRLayer]::PostMessageW($hwnd, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'Could not hide the manager' }
+    $hide = [Diagnostics.Stopwatch]::StartNew()
     do {
-        $next = $app.StandardError.ReadLineAsync()
-        if (!$next.Wait(10000) -or $null -eq $next.Result -or $timeout.Elapsed.TotalSeconds -gt 30) {
-            throw "No looping D3D11 playback with DXGI feedback. Last sample: $line"
-        }
-        $line = $next.Result
-    } until ($line -match 'frames=[1-9]\d+ decoded=[1-9]\d+ loops=[1-9]\d* decoder=d3d11h264dec .*dxgi=[1-9]')
-    $line
-    $drain = $app.StandardError.ReadToEndAsync()
+        Start-Sleep -Milliseconds 50
+        $app.Refresh()
+        if ($app.HasExited -or $hide.Elapsed.TotalSeconds -gt 10) { throw 'Manager did not hide' }
+    } while ([LiveRLayer]::Manager($app.Id) -ne [IntPtr]::Zero)
+    if (![LiveRLayer]::Close($app.Id)) { throw 'Missing desktop layer' }
+    Wait-LiveRFrame 'paused=1 .*lost=1 '
+    Wait-LiveRFrame 'paused=0 .*lost=0 .*dxgi=[1-9]'
+    $null = $app.StandardError.ReadToEndAsync()
     Invoke-LiveRSetup $Installer 2
-    if ($app.HasExited) { throw 'Upgrade interrupted playback' }
+    if ($app.HasExited) { throw 'Playback ended before the lifecycle check' }
 } finally {
     if (!$app.HasExited) { $app.Kill() }
     $app.WaitForExit()
 }
-'Installed video loop, isolated plugins, locked upgrade, abrupt stop OK'
+'Installed D3D11 loop, isolated plugins, hidden-manager reattachment, locked upgrade, abrupt stop OK'
 $locked = [IO.File]::OpenRead("$install\bin\gstapp-1.0-0.dll")
 try {
     # _?= runs the uninstaller in place so its actual return code is observable.
