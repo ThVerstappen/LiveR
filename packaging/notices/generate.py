@@ -9,6 +9,7 @@ import argparse
 import json
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
@@ -49,11 +50,22 @@ def inventory():
 
 
 def license_files(crate):
-    for path in sorted(crate.iterdir(), key=lambda f: f.name):
-        if path.is_file() and re.match(r"^(LICEN[CS]E|NOTICE|COPYING|COPYRIGHT|UNLICENSE|AUTHORS)([.-]|$)", path.name, re.I):
+    for path in sorted(crate.rglob("*"), key=lambda f: f.as_posix()):
+        if "tests" in path.relative_to(crate).parts or path.suffix == ".rs":
+            continue
+        named = re.match(r"^(LICEN[CS]ES?|NOTICES?|COPYING|COPYRIGHTS?|UNLICENSE|AUTHORS)([.-]|$)", path.name, re.I)
+        font = crate.name.startswith("epaint_default_fonts-") and path.parent.name == "fonts" and path.suffix == ".txt"
+        if (named or font or path.parent.name == "LICENSES") and path.is_file():
             yield path
-    if crate.name.startswith("epaint_default_fonts-"):
-        yield from sorted(crate.glob("fonts/*.txt"), key=lambda f: f.name)
+
+
+def protocol_notices(crate):
+    for xml in sorted(crate.rglob("*.xml"), key=lambda f: f.as_posix()):
+        path = xml.relative_to(crate)
+        if "tests" not in path.parts:
+            text = ET.parse(xml).findtext("copyright")
+            if text:
+                yield path.as_posix() + "\n" + text.strip()
 
 
 def generate():
@@ -72,6 +84,8 @@ def generate():
         counts = [str(sum(r[i] == role for r in roles.values())) for role in "NBD"]
         rows.append(f"| `{target}` | " + " | ".join(counts) + " |")
     rows.extend([
+        "",
+        "Văn bản kèm theo gồm cả thông báo trong thư mục con và phần bản quyền của các định nghĩa giao thức Wayland. Không lấy dữ liệu từ thư mục tests của crate.",
         "",
         "Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách viết cũ dùng dấu /. Với `self_cell` dùng nhánh Apache-2.0. Mã C dẫn đến văn bản bên dưới. Dấu † chỉ crate thiếu tệp giấy phép riêng ở thư mục gốc của bản tải về. Xem ghi chú bổ sung ở phần cuối.",
         "",
@@ -93,10 +107,15 @@ def generate():
             if body.startswith("Apache License") and "LLVM Exceptions" not in body:
                 if n == "winit":
                     apache = body
-                body = "\n".join(s.strip() for s in body.splitlines() if re.match(r"^\s*Copyright (?![\[{])", s))
+                body = "\n".join(s.strip() for s in body.splitlines() if re.match(r"^\s*Copyright (?!\[yyyy\]|\{yyyy\})", s))
                 if not body:
                     continue
             refs.append(texts.setdefault(body, f"C{len(texts) + 1:03}"))
+        if n.startswith("wayland-"):
+            xml = "\n\n".join(protocol_notices(crate))
+            if xml:
+                body = "\n".join(line.expandtabs().rstrip() for line in xml.splitlines())
+                refs.append(texts.setdefault(body, f"C{len(texts) + 1:03}"))
         if "Apache-2.0" in p["license"] and p["license"] != "Apache-2.0 WITH LLVM-exception":
             refs.append("Apache")
         refs = [f"[{code}](#{code.lower()})" for code in refs]

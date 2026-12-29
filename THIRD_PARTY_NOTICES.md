@@ -9,7 +9,7 @@ LiveR dùng [GStreamer](https://gstreamer.freedesktop.org/) qua thư viện đ�
 - **Windows 11 x64** dùng [GStreamer 1.28.10 MSVC x86_64](https://gstreamer.freedesktop.org/data/pkg/windows/1.28.10/msvc/), plugin `d3d11` và bộ giải mã `d3d11h264dec` qua Direct3D 11 của hệ thống. Các thư viện riêng cho đường phát này gồm gstcodecs, gstd3d11, gstd3dshader và gstdxva.
 - **macOS Apple silicon** dự kiến dùng phần arm64 của [GStreamer 1.28.10 universal](https://gstreamer.freedesktop.org/data/pkg/osx/1.28.10/), plugin `applemedia` và `vtdec_hw` qua VideoToolbox. Phụ thuộc gián tiếp gồm gstgl, gstvulkan và MoltenVK. Đây là kết quả đọc gói gốc và lệnh nạp Mach-O. Cần kiểm tra lại sau khi liên kết, đổi đường dẫn nạp và ký trên máy Mac.
 - **Hai gói trên** dùng trình quét `gst-plugin-scanner` cùng các plugin `coreelements`, `app`, `isomp4`, `videoparsersbad` và `videoconvertscale`. Các thư viện chung gồm gstreamer, gstbase, gstapp, gstaudio, gstvideo, gstpbutils, gsttag, gstriff, gstrtp và gstcodecparsers. Không kèm OpenH264, gst-libav, FFmpeg hoặc SDK phát triển.
-- **Debian 13 amd64** dùng thư viện của hệ thống. Gói LiveR không mang theo các tệp .so này. Trên máy dựng Debian 13.8, GStreamer core là 1.26.2-2, plugins-base/good là 1.26.2-1+deb13u3 và plugins-bad là 1.26.2-3+deb13u4. Có thể dùng `vah264dec` hoặc `openh264dec` và dự phòng `avdec_h264` nếu có gstreamer1.0-libav (bản quan sát 1.26.2-1+deb13u1). Xem mục Depends và Suggests của gói, phiên bản thực cài qua `dpkg-query -W`, nguồn tại [Debian Sources](https://sources.debian.org/) và điều khoản tại `/usr/share/doc/<tên-gói>/copyright`. Việc cài thêm codec có thể thay đổi điều khoản áp dụng.
+- **Debian 13 amd64** dùng thư viện của hệ thống. Gói LiveR không mang theo các tệp .so này. Có thể dùng `vah264dec` hoặc `openh264dec` và dự phòng `avdec_h264` nếu có gstreamer1.0-libav. Xem mục Depends và Suggests của gói cùng bảng bên dưới.
 
 ### Thành phần trong bộ chạy Windows và macOS
 
@@ -33,7 +33,28 @@ Phiên bản trên lấy từ chuỗi phiên bản, đường dẫn dựng trong
 
 ### Thư viện hệ thống trên Debian 13.8
 
-Các phiên bản quan sát trên máy dựng gồm libwayland-client0 và libwayland-cursor0 1.23.1-3, libxkbcommon0 1.7.0-2, libvulkan1 1.4.309.0-1, mesa-vulkan-drivers 25.0.7-2+deb13u1, fonts-dejavu-core 2.37-8, libdbus-1-3 1.16.6-0+deb13u1, zenity 4.1.90-1 và Sway 1.10.1-2. Phiên bản trên máy người dùng có thể khác. Trình điều khiển Vulkan phù hợp khác có thể thay Mesa.
+Bảng ghi các phiên bản đối chiếu trong môi trường dựng hoặc chạy thử, gồm cả lựa chọn dự phòng. Cột cuối tóm tắt điều khoản chính trong tệp bản quyền của gói Debian. Một số gói có nhiều giấy phép theo từng tệp. Tra cứu bản thực cài bằng `dpkg-query -W` và xem [thông báo bản quyền của Debian](https://www.debian.org/doc/debian-policy/ch-docs.html#copyright-information) tại `/usr/share/doc/<tên-gói>/copyright`. Mã nguồn và các bản vá có trên [Debian Sources](https://sources.debian.org/).
+
+| Gói hệ thống | Phiên bản | Giấy phép chính và lưu ý |
+|---|---|---|
+| libgstreamer1.0-0 | 1.26.2-2 | LGPL-2.0-or-later, một số tệp LGPL-2.1-or-later |
+| libgstreamer-plugins-base1.0-0, gstreamer1.0-plugins-base | 1.26.2-1+deb13u3 | LGPL-2.0-or-later, có thêm MIT/X11 và BSD theo tệp |
+| gstreamer1.0-plugins-good | 1.26.2-1+deb13u3 | LGPL-2.0-or-later, có thêm MIT/X11 và BSD theo tệp |
+| gstreamer1.0-plugins-bad | 1.26.2-3+deb13u4 | LGPL-2.0-or-later cho phần chung và bộ phân tích H.264. Có điều khoản riêng theo plugin và thư viện ngoài |
+| libopenh264-8 | 2.6.0+dfsg-2 | BSD-2-Clause cho phần chung. Gói Debian dựng từ nguồn, cần kiểm tra riêng quyền sáng chế H.264 |
+| gstreamer1.0-libav (tùy chọn) | 1.26.2-1+deb13u1 | LGPL-2.0-or-later cho plugin. Kiểm tra riêng các thư viện FFmpeg mà plugin nạp |
+| libavcodec61, libavformat61 và libavutil59 | 7:7.1.6-0+deb13u1 | Bản nhị phân FFmpeg mặc định của Debian dùng GPL-2.0-or-later. Biến thể extra có thể dùng GPL-3.0-or-later |
+| libc6 | 2.41-12+deb13u6 | LGPL-2.1-or-later cho phần chung, có ngoại lệ theo tệp |
+| libgcc-s1 | 14.2.0-19 | GPL-3.0-or-later kèm GCC Runtime Library Exception 3.1 |
+| libglib2.0-0t64 | 2.84.4-3~deb13u5 | LGPL-2.1-or-later cho phần chung |
+| libwayland-client0 và libwayland-cursor0 | 1.23.1-3 | X11 |
+| libxkbcommon0 | 1.7.0-2 | MIT/X11 và điều khoản riêng của Silicon Graphics, Digital Equipment |
+| libvulkan1 | 1.4.309.0-1 | Apache-2.0, một số tệp MIT |
+| mesa-vulkan-drivers | 25.0.7-2+deb13u1 | MIT cho phần chung, có BSD, Apache-2.0 và điều khoản khác theo tệp. Nếu thay bằng nhà cung cấp vulkan-icd khác, xem điều khoản của chính trình điều khiển đó |
+| fonts-dejavu-core | 2.37-8 | Bitstream Vera, thay đổi của DejaVu thuộc phạm vi công cộng. Phần đóng gói Debian dùng GPL-2.0-or-later |
+| libdbus-1-3 | 1.16.6-0+deb13u1 | Thư viện dùng GPL-2.0-or-later hoặc AFL-2.1, kèm thông báo Expat và Tcl-BSDish |
+| zenity | 4.1.90-1 | LGPL-2.0-or-later |
+| sway | 1.10.1-2 | Expat (MIT), một số giao thức dùng MIT-like hoặc LGPL-2.1-or-later |
 
 ## Phông chữ
 
@@ -67,6 +88,8 @@ Cây Cargo dùng tính năng mặc định của LiveR. Đây là phạm vi rà 
 | `x86_64-pc-windows-msvc` | 162 | 29 | 0 |
 | `aarch64-apple-darwin` | 163 | 28 | 0 |
 | `x86_64-unknown-linux-gnu` | 192 | 33 | 0 |
+
+Văn bản kèm theo gồm cả thông báo trong thư mục con và phần bản quyền của các định nghĩa giao thức Wayland. Không lấy dữ liệu từ thư mục tests của crate.
 
 Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách viết cũ dùng dấu /. Với `self_cell` dùng nhánh Apache-2.0. Mã C dẫn đến văn bản bên dưới. Dấu † chỉ crate thiếu tệp giấy phép riêng ở thư mục gốc của bản tải về. Xem ghi chú bổ sung ở phần cuối.
 
@@ -102,107 +125,107 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [cc 1.16.0](https://crates.io/crates/cc/1.16.0) | – | – | B | `MIT OR Apache-2.0` | [C022](#c022), [Apache](#apache) |
 | [cfg-expr 0.20.11](https://crates.io/crates/cfg-expr/0.20.11) | B | B | B | `MIT OR Apache-2.0` | [C023](#c023), [Apache](#apache) |
 | [cfg-if 1.0.5](https://crates.io/crates/cfg-if/1.0.5) | N | N | N | `MIT OR Apache-2.0` | [C022](#c022), [Apache](#apache) |
-| [cfg_aliases 0.2.2](https://crates.io/crates/cfg_aliases/0.2.2) | B | B | B | `MIT` | [C024](#c024) |
+| [cfg_aliases 0.2.2](https://crates.io/crates/cfg_aliases/0.2.2) | B | B | B | `MIT` | [C024](#c024), [C025](#c025) |
 | [clipboard-win 5.5.1](https://crates.io/crates/clipboard-win/5.5.1) | N | – | – | `BSL-1.0` | † |
 | [codespan-reporting 0.13.1](https://crates.io/crates/codespan-reporting/0.13.1) | N | N | N | `Apache-2.0` | [Apache](#apache) |
-| [color 0.3.3](https://crates.io/crates/color/0.3.3) | N | N | N | `Apache-2.0 OR MIT` | [C025](#c025), [Apache](#apache) |
-| [color_quant 1.1.0](https://crates.io/crates/color_quant/1.1.0) | N | N | N | `MIT` | [C026](#c026) |
-| [core-foundation 0.9.4](https://crates.io/crates/core-foundation/0.9.4) | – | N | – | `MIT OR Apache-2.0` | [C027](#c027), [Apache](#apache) |
-| [core-foundation-sys 0.8.7](https://crates.io/crates/core-foundation-sys/0.8.7) | – | N | – | `MIT OR Apache-2.0` | [C027](#c027), [Apache](#apache) |
-| [core-graphics 0.23.2](https://crates.io/crates/core-graphics/0.23.2) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [C027](#c027), [Apache](#apache) |
-| [core-graphics-types 0.1.3](https://crates.io/crates/core-graphics-types/0.1.3) | – | N | – | `MIT OR Apache-2.0` | [C027](#c027), [Apache](#apache) |
-| [crc32fast 1.5.6](https://crates.io/crates/crc32fast/1.5.6) | N | N | N | `MIT OR Apache-2.0` | [C029](#c029), [Apache](#apache) |
-| [cursor-icon 1.2.0](https://crates.io/crates/cursor-icon/1.2.0) | N | N | N | `MIT OR Apache-2.0 OR Zlib` | [C030](#c030), [C031](#c031), [C032](#c032), [Apache](#apache) |
+| [color 0.3.3](https://crates.io/crates/color/0.3.3) | N | N | N | `Apache-2.0 OR MIT` | [C026](#c026), [Apache](#apache) |
+| [color_quant 1.1.0](https://crates.io/crates/color_quant/1.1.0) | N | N | N | `MIT` | [C027](#c027) |
+| [core-foundation 0.9.4](https://crates.io/crates/core-foundation/0.9.4) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [Apache](#apache) |
+| [core-foundation-sys 0.8.7](https://crates.io/crates/core-foundation-sys/0.8.7) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [Apache](#apache) |
+| [core-graphics 0.23.2](https://crates.io/crates/core-graphics/0.23.2) | – | N | – | `MIT OR Apache-2.0` | [C029](#c029), [C028](#c028), [Apache](#apache) |
+| [core-graphics-types 0.1.3](https://crates.io/crates/core-graphics-types/0.1.3) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [Apache](#apache) |
+| [crc32fast 1.5.6](https://crates.io/crates/crc32fast/1.5.6) | N | N | N | `MIT OR Apache-2.0` | [C030](#c030), [Apache](#apache) |
+| [cursor-icon 1.2.0](https://crates.io/crates/cursor-icon/1.2.0) | N | N | N | `MIT OR Apache-2.0 OR Zlib` | [C031](#c031), [C032](#c032), [C033](#c033), [Apache](#apache) |
 | [dispatch 0.2.0](https://crates.io/crates/dispatch/0.2.0) | – | N | – | `MIT` | † |
 | [dispatch2 0.3.1](https://crates.io/crates/dispatch2/0.3.1) | – | N | – | `Zlib OR Apache-2.0 OR MIT` | [Apache](#apache), † |
-| [dlib 0.5.3](https://crates.io/crates/dlib/0.5.3) | – | – | N | `MIT` | [C033](#c033) |
-| [document-features 0.2.12](https://crates.io/crates/document-features/0.2.12) | B | B | B | `MIT OR Apache-2.0` | [C034](#c034), [Apache](#apache) |
-| [downcast-rs 1.2.1](https://crates.io/crates/downcast-rs/1.2.1) | – | – | N | `MIT/Apache-2.0` | [C035](#c035), [Apache](#apache) |
-| [dpi 0.1.2](https://crates.io/crates/dpi/0.1.2) | N | N | N | `Apache-2.0 AND MIT` | [C036](#c036), [Apache](#apache) |
+| [dlib 0.5.3](https://crates.io/crates/dlib/0.5.3) | – | – | N | `MIT` | [C034](#c034) |
+| [document-features 0.2.12](https://crates.io/crates/document-features/0.2.12) | B | B | B | `MIT OR Apache-2.0` | [C035](#c035), [Apache](#apache) |
+| [downcast-rs 1.2.1](https://crates.io/crates/downcast-rs/1.2.1) | – | – | N | `MIT/Apache-2.0` | [C036](#c036), [Apache](#apache) |
+| [dpi 0.1.2](https://crates.io/crates/dpi/0.1.2) | N | N | N | `Apache-2.0 AND MIT` | [C037](#c037), [Apache](#apache) |
 | [ecolor 0.34.3](https://crates.io/crates/ecolor/0.34.3) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
 | [egui 0.34.3](https://crates.io/crates/egui/0.34.3) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
 | [egui-wgpu 0.34.3](https://crates.io/crates/egui-wgpu/0.34.3) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
 | [egui-winit 0.34.3](https://crates.io/crates/egui-winit/0.34.3) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
-| [either 1.19.0](https://crates.io/crates/either/1.19.0) | N | N | N | `MIT OR Apache-2.0` | [C037](#c037), [Apache](#apache) |
+| [either 1.19.0](https://crates.io/crates/either/1.19.0) | N | N | N | `MIT OR Apache-2.0` | [C038](#c038), [Apache](#apache) |
 | [emath 0.34.3](https://crates.io/crates/emath/0.34.3) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
 | [epaint 0.34.3](https://crates.io/crates/epaint/0.34.3) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
-| [epaint_default_fonts 0.34.3](https://crates.io/crates/epaint_default_fonts/0.34.3) | N | N | N | `(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0` | [C038](#c038), [C039](#c039), [C040](#c040), [C041](#c041), [Apache](#apache), † |
-| [equivalent 1.0.3](https://crates.io/crates/equivalent/1.0.3) | N | N | N | `Apache-2.0 OR MIT` | [C042](#c042), [Apache](#apache) |
-| [errno 0.3.15](https://crates.io/crates/errno/0.3.15) | – | N | – | `MIT OR Apache-2.0` | [C043](#c043), [Apache](#apache) |
-| [error-code 3.4.1](https://crates.io/crates/error-code/3.4.1) | N | – | – | `BSL-1.0` | [C044](#c044) |
+| [epaint_default_fonts 0.34.3](https://crates.io/crates/epaint_default_fonts/0.34.3) | N | N | N | `(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0` | [C039](#c039), [C040](#c040), [C041](#c041), [C042](#c042), [Apache](#apache), † |
+| [equivalent 1.0.3](https://crates.io/crates/equivalent/1.0.3) | N | N | N | `Apache-2.0 OR MIT` | [C043](#c043), [Apache](#apache) |
+| [errno 0.3.15](https://crates.io/crates/errno/0.3.15) | – | N | – | `MIT OR Apache-2.0` | [C044](#c044), [Apache](#apache) |
+| [error-code 3.4.1](https://crates.io/crates/error-code/3.4.1) | N | – | – | `BSL-1.0` | [C045](#c045) |
 | [fastrand 2.5.0](https://crates.io/crates/fastrand/2.5.0) | N | N | N | `Apache-2.0 OR MIT` | [C002](#c002), [Apache](#apache) |
-| [fax 0.2.7](https://crates.io/crates/fax/0.2.7) | – | N | – | `MIT` | [C045](#c045) |
-| [fdeflate 0.3.7](https://crates.io/crates/fdeflate/0.3.7) | N | – | N | `MIT OR Apache-2.0` | [C046](#c046), [Apache](#apache) |
-| [fearless_simd 0.3.0](https://crates.io/crates/fearless_simd/0.3.0) | N | N | N | `Apache-2.0 OR MIT` | [C047](#c047), [Apache](#apache) |
+| [fax 0.2.7](https://crates.io/crates/fax/0.2.7) | – | N | – | `MIT` | [C046](#c046) |
+| [fdeflate 0.3.7](https://crates.io/crates/fdeflate/0.3.7) | N | – | N | `MIT OR Apache-2.0` | [C047](#c047), [Apache](#apache) |
+| [fearless_simd 0.3.0](https://crates.io/crates/fearless_simd/0.3.0) | N | N | N | `Apache-2.0 OR MIT` | [C048](#c048), [Apache](#apache) |
 | [find-msvc-tools 0.1.18](https://crates.io/crates/find-msvc-tools/0.1.18) | – | – | B | `MIT OR Apache-2.0` | [C022](#c022), [Apache](#apache) |
-| [flate2 1.2.0](https://crates.io/crates/flate2/1.2.0) | N | N | N | `MIT OR Apache-2.0` | [C048](#c048), [Apache](#apache) |
-| [foldhash 0.1.5](https://crates.io/crates/foldhash/0.1.5) | N | – | N | `Zlib` | [C049](#c049) |
-| [foldhash 0.2.0](https://crates.io/crates/foldhash/0.2.0) | N | N | N | `Zlib` | [C049](#c049) |
-| [font-types 0.11.3](https://crates.io/crates/font-types/0.11.3) | N | N | N | `MIT OR Apache-2.0` | [C050](#c050), [C051](#c051), [Apache](#apache) |
-| [foreign-types 0.5.0](https://crates.io/crates/foreign-types/0.5.0) | – | N | – | `MIT/Apache-2.0` | [C052](#c052), [Apache](#apache) |
-| [foreign-types-macros 0.2.4](https://crates.io/crates/foreign-types-macros/0.2.4) | – | B | – | `MIT/Apache-2.0` | [C052](#c052), [Apache](#apache) |
-| [foreign-types-shared 0.3.1](https://crates.io/crates/foreign-types-shared/0.3.1) | – | N | – | `MIT/Apache-2.0` | [C052](#c052), [Apache](#apache) |
-| [four-cc 0.4.0](https://crates.io/crates/four-cc/0.4.0) | N | N | N | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
-| [futures-channel 0.3.34](https://crates.io/crates/futures-channel/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
-| [futures-core 0.3.34](https://crates.io/crates/futures-core/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
-| [futures-executor 0.3.34](https://crates.io/crates/futures-executor/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
-| [futures-macro 0.3.34](https://crates.io/crates/futures-macro/0.3.34) | B | B | B | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
-| [futures-sink 0.3.34](https://crates.io/crates/futures-sink/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
-| [futures-task 0.3.34](https://crates.io/crates/futures-task/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
-| [futures-util 0.3.34](https://crates.io/crates/futures-util/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C054](#c054), [C055](#c055), [Apache](#apache) |
+| [flate2 1.2.0](https://crates.io/crates/flate2/1.2.0) | N | N | N | `MIT OR Apache-2.0` | [C049](#c049), [Apache](#apache) |
+| [foldhash 0.1.5](https://crates.io/crates/foldhash/0.1.5) | N | – | N | `Zlib` | [C050](#c050) |
+| [foldhash 0.2.0](https://crates.io/crates/foldhash/0.2.0) | N | N | N | `Zlib` | [C050](#c050) |
+| [font-types 0.11.3](https://crates.io/crates/font-types/0.11.3) | N | N | N | `MIT OR Apache-2.0` | [C051](#c051), [C052](#c052), [Apache](#apache) |
+| [foreign-types 0.5.0](https://crates.io/crates/foreign-types/0.5.0) | – | N | – | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
+| [foreign-types-macros 0.2.4](https://crates.io/crates/foreign-types-macros/0.2.4) | – | B | – | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
+| [foreign-types-shared 0.3.1](https://crates.io/crates/foreign-types-shared/0.3.1) | – | N | – | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
+| [four-cc 0.4.0](https://crates.io/crates/four-cc/0.4.0) | N | N | N | `MIT/Apache-2.0` | [C054](#c054), [Apache](#apache) |
+| [futures-channel 0.3.34](https://crates.io/crates/futures-channel/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-core 0.3.34](https://crates.io/crates/futures-core/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-executor 0.3.34](https://crates.io/crates/futures-executor/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-macro 0.3.34](https://crates.io/crates/futures-macro/0.3.34) | B | B | B | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-sink 0.3.34](https://crates.io/crates/futures-sink/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-task 0.3.34](https://crates.io/crates/futures-task/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-util 0.3.34](https://crates.io/crates/futures-util/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
 | [gethostname 1.1.0](https://crates.io/crates/gethostname/1.1.0) | – | – | N | `Apache-2.0` | [Apache](#apache) |
-| [getrandom 0.4.4](https://crates.io/crates/getrandom/0.4.4) | N | N | N | `MIT OR Apache-2.0` | [C056](#c056), [Apache](#apache) |
-| [gif 0.14.2](https://crates.io/crates/gif/0.14.2) | N | N | N | `MIT OR Apache-2.0` | [C057](#c057), [Apache](#apache) |
-| [gio-sys 0.22.11](https://crates.io/crates/gio-sys/0.22.11) | N | N | N | `MIT` | [C058](#c058) |
-| [glib 0.22.11](https://crates.io/crates/glib/0.22.11) | N | N | N | `MIT` | [C059](#c059), [C058](#c058) |
-| [glib-macros 0.22.11](https://crates.io/crates/glib-macros/0.22.11) | B | B | B | `MIT` | [C059](#c059), [C058](#c058) |
-| [glib-sys 0.22.11](https://crates.io/crates/glib-sys/0.22.11) | N | N | N | `MIT` | [C058](#c058) |
-| [gobject-sys 0.22.9](https://crates.io/crates/gobject-sys/0.22.9) | N | N | N | `MIT` | [C058](#c058) |
-| [gpu-allocator 0.28.0](https://crates.io/crates/gpu-allocator/0.28.0) | N | – | N | `MIT OR Apache-2.0` | [C060](#c060), [C061](#c061), [Apache](#apache) |
+| [getrandom 0.4.4](https://crates.io/crates/getrandom/0.4.4) | N | N | N | `MIT OR Apache-2.0` | [C057](#c057), [Apache](#apache) |
+| [gif 0.14.2](https://crates.io/crates/gif/0.14.2) | N | N | N | `MIT OR Apache-2.0` | [C058](#c058), [Apache](#apache) |
+| [gio-sys 0.22.11](https://crates.io/crates/gio-sys/0.22.11) | N | N | N | `MIT` | [C059](#c059) |
+| [glib 0.22.11](https://crates.io/crates/glib/0.22.11) | N | N | N | `MIT` | [C060](#c060), [C059](#c059) |
+| [glib-macros 0.22.11](https://crates.io/crates/glib-macros/0.22.11) | B | B | B | `MIT` | [C060](#c060), [C059](#c059) |
+| [glib-sys 0.22.11](https://crates.io/crates/glib-sys/0.22.11) | N | N | N | `MIT` | [C059](#c059) |
+| [gobject-sys 0.22.9](https://crates.io/crates/gobject-sys/0.22.9) | N | N | N | `MIT` | [C059](#c059) |
+| [gpu-allocator 0.28.0](https://crates.io/crates/gpu-allocator/0.28.0) | N | – | N | `MIT OR Apache-2.0` | [C061](#c061), [C062](#c062), [Apache](#apache) |
 | [gpu-descriptor 0.3.2](https://crates.io/crates/gpu-descriptor/0.3.2) | N | – | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
 | [gpu-descriptor-types 0.2.0](https://crates.io/crates/gpu-descriptor-types/0.2.0) | N | – | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
-| [gstreamer 0.25.4](https://crates.io/crates/gstreamer/0.25.4) | N | N | N | `MIT OR Apache-2.0` | [C062](#c062), [C002](#c002), [Apache](#apache) |
-| [gstreamer-app 0.25.2](https://crates.io/crates/gstreamer-app/0.25.2) | N | N | N | `MIT OR Apache-2.0` | [C062](#c062), [C002](#c002), [Apache](#apache) |
-| [gstreamer-app-sys 0.25.4](https://crates.io/crates/gstreamer-app-sys/0.25.4) | N | N | N | `MIT` | [C062](#c062), [C002](#c002) |
-| [gstreamer-base 0.25.4](https://crates.io/crates/gstreamer-base/0.25.4) | N | N | N | `MIT OR Apache-2.0` | [C062](#c062), [C002](#c002), [Apache](#apache) |
-| [gstreamer-base-sys 0.25.4](https://crates.io/crates/gstreamer-base-sys/0.25.4) | N | N | N | `MIT` | [C062](#c062), [C002](#c002) |
-| [gstreamer-sys 0.25.4](https://crates.io/crates/gstreamer-sys/0.25.4) | N | N | N | `MIT` | [C062](#c062), [C002](#c002) |
-| [gstreamer-video 0.25.4](https://crates.io/crates/gstreamer-video/0.25.4) | N | N | N | `MIT OR Apache-2.0` | [C062](#c062), [C002](#c002), [Apache](#apache) |
-| [gstreamer-video-sys 0.25.4](https://crates.io/crates/gstreamer-video-sys/0.25.4) | N | N | N | `MIT` | [C062](#c062), [C002](#c002) |
-| [h264-reader 0.10.0](https://crates.io/crates/h264-reader/0.10.0) | N | N | N | `MIT/Apache-2.0` | [C063](#c063), [Apache](#apache) |
-| [half 2.7.1](https://crates.io/crates/half/2.7.1) | N | N | N | `MIT OR Apache-2.0` | [C025](#c025), [Apache](#apache) |
-| [hashbrown 0.15.5](https://crates.io/crates/hashbrown/0.15.5) | N | – | N | `MIT OR Apache-2.0` | [C064](#c064), [Apache](#apache) |
-| [hashbrown 0.16.1](https://crates.io/crates/hashbrown/0.16.1) | N | N | N | `MIT OR Apache-2.0` | [C064](#c064), [Apache](#apache) |
-| [hashbrown 0.17.2](https://crates.io/crates/hashbrown/0.17.2) | N | N | N | `MIT OR Apache-2.0` | [C064](#c064), [Apache](#apache) |
-| [heck 0.5.0](https://crates.io/crates/heck/0.5.0) | B | B | B | `MIT OR Apache-2.0` | [C065](#c065), [Apache](#apache) |
+| [gstreamer 0.25.4](https://crates.io/crates/gstreamer/0.25.4) | N | N | N | `MIT OR Apache-2.0` | [C063](#c063), [C002](#c002), [Apache](#apache) |
+| [gstreamer-app 0.25.2](https://crates.io/crates/gstreamer-app/0.25.2) | N | N | N | `MIT OR Apache-2.0` | [C063](#c063), [C002](#c002), [Apache](#apache) |
+| [gstreamer-app-sys 0.25.4](https://crates.io/crates/gstreamer-app-sys/0.25.4) | N | N | N | `MIT` | [C063](#c063), [C002](#c002) |
+| [gstreamer-base 0.25.4](https://crates.io/crates/gstreamer-base/0.25.4) | N | N | N | `MIT OR Apache-2.0` | [C063](#c063), [C002](#c002), [Apache](#apache) |
+| [gstreamer-base-sys 0.25.4](https://crates.io/crates/gstreamer-base-sys/0.25.4) | N | N | N | `MIT` | [C063](#c063), [C002](#c002) |
+| [gstreamer-sys 0.25.4](https://crates.io/crates/gstreamer-sys/0.25.4) | N | N | N | `MIT` | [C063](#c063), [C002](#c002) |
+| [gstreamer-video 0.25.4](https://crates.io/crates/gstreamer-video/0.25.4) | N | N | N | `MIT OR Apache-2.0` | [C063](#c063), [C002](#c002), [Apache](#apache) |
+| [gstreamer-video-sys 0.25.4](https://crates.io/crates/gstreamer-video-sys/0.25.4) | N | N | N | `MIT` | [C063](#c063), [C002](#c002) |
+| [h264-reader 0.10.0](https://crates.io/crates/h264-reader/0.10.0) | N | N | N | `MIT/Apache-2.0` | [C064](#c064), [Apache](#apache) |
+| [half 2.7.1](https://crates.io/crates/half/2.7.1) | N | N | N | `MIT OR Apache-2.0` | [C026](#c026), [Apache](#apache) |
+| [hashbrown 0.15.5](https://crates.io/crates/hashbrown/0.15.5) | N | – | N | `MIT OR Apache-2.0` | [C065](#c065), [Apache](#apache) |
+| [hashbrown 0.16.1](https://crates.io/crates/hashbrown/0.16.1) | N | N | N | `MIT OR Apache-2.0` | [C065](#c065), [Apache](#apache) |
+| [hashbrown 0.17.2](https://crates.io/crates/hashbrown/0.17.2) | N | N | N | `MIT OR Apache-2.0` | [C065](#c065), [Apache](#apache) |
+| [heck 0.5.0](https://crates.io/crates/heck/0.5.0) | B | B | B | `MIT OR Apache-2.0` | [C066](#c066), [Apache](#apache) |
 | [hex-slice 0.1.4](https://crates.io/crates/hex-slice/0.1.4) | N | N | N | `MIT` | † |
 | [hexf-parse 0.2.1](https://crates.io/crates/hexf-parse/0.2.1) | N | N | N | `CC0-1.0` | † |
-| [image 0.25.10](https://crates.io/crates/image/0.25.10) | N | N | N | `MIT OR Apache-2.0` | [C046](#c046), [Apache](#apache) |
-| [indexmap 2.15.0](https://crates.io/crates/indexmap/2.15.0) | N | N | N | `Apache-2.0 OR MIT` | [C066](#c066), [Apache](#apache) |
-| [itertools 0.15.0](https://crates.io/crates/itertools/0.15.0) | N | N | N | `MIT OR Apache-2.0` | [C037](#c037), [Apache](#apache) |
+| [image 0.25.10](https://crates.io/crates/image/0.25.10) | N | N | N | `MIT OR Apache-2.0` | [C047](#c047), [Apache](#apache) |
+| [indexmap 2.15.0](https://crates.io/crates/indexmap/2.15.0) | N | N | N | `Apache-2.0 OR MIT` | [C067](#c067), [Apache](#apache) |
+| [itertools 0.15.0](https://crates.io/crates/itertools/0.15.0) | N | N | N | `MIT OR Apache-2.0` | [C038](#c038), [Apache](#apache) |
 | [itoa 1.0.19](https://crates.io/crates/itoa/1.0.19) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [kstring 2.0.5](https://crates.io/crates/kstring/2.0.5) | N | N | N | `MIT OR Apache-2.0` | [C067](#c067), [Apache](#apache) |
-| [kurbo 0.13.2](https://crates.io/crates/kurbo/0.13.2) | N | N | N | `Apache-2.0 OR MIT` | [C047](#c047), [Apache](#apache) |
-| [libc 0.2.192](https://crates.io/crates/libc/0.2.192) | N | N | N | `MIT OR Apache-2.0` | [C068](#c068), [Apache](#apache) |
-| [libloading 0.8.9](https://crates.io/crates/libloading/0.8.9) | N | – | N | `ISC` | [C069](#c069) |
-| [libm 0.2.16](https://crates.io/crates/libm/0.2.16) | N | N | N | `MIT` | [C070](#c070) |
-| [linebender_resource_handle 0.1.1](https://crates.io/crates/linebender_resource_handle/0.1.1) | N | N | N | `Apache-2.0 OR MIT` | [C071](#c071), [C025](#c025), [Apache](#apache) |
-| [linux-raw-sys 0.12.1](https://crates.io/crates/linux-raw-sys/0.12.1) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C072](#c072), [C073](#c073), [C002](#c002), [Apache](#apache) |
-| [linux-raw-sys 0.4.15](https://crates.io/crates/linux-raw-sys/0.4.15) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C072](#c072), [C073](#c073), [C002](#c002), [Apache](#apache) |
-| [litrs 1.1.0](https://crates.io/crates/litrs/1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C074](#c074), [Apache](#apache) |
-| [lock_api 0.4.14](https://crates.io/crates/lock_api/0.4.14) | N | N | N | `MIT OR Apache-2.0` | [C075](#c075), [Apache](#apache) |
+| [kstring 2.0.5](https://crates.io/crates/kstring/2.0.5) | N | N | N | `MIT OR Apache-2.0` | [C068](#c068), [Apache](#apache) |
+| [kurbo 0.13.2](https://crates.io/crates/kurbo/0.13.2) | N | N | N | `Apache-2.0 OR MIT` | [C048](#c048), [Apache](#apache) |
+| [libc 0.2.192](https://crates.io/crates/libc/0.2.192) | N | N | N | `MIT OR Apache-2.0` | [C069](#c069), [Apache](#apache) |
+| [libloading 0.8.9](https://crates.io/crates/libloading/0.8.9) | N | – | N | `ISC` | [C070](#c070) |
+| [libm 0.2.16](https://crates.io/crates/libm/0.2.16) | N | N | N | `MIT` | [C071](#c071) |
+| [linebender_resource_handle 0.1.1](https://crates.io/crates/linebender_resource_handle/0.1.1) | N | N | N | `Apache-2.0 OR MIT` | [C072](#c072), [C026](#c026), [Apache](#apache) |
+| [linux-raw-sys 0.12.1](https://crates.io/crates/linux-raw-sys/0.12.1) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C073](#c073), [C074](#c074), [C002](#c002), [Apache](#apache) |
+| [linux-raw-sys 0.4.15](https://crates.io/crates/linux-raw-sys/0.4.15) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C073](#c073), [C074](#c074), [C002](#c002), [Apache](#apache) |
+| [litrs 1.1.0](https://crates.io/crates/litrs/1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C075](#c075), [Apache](#apache) |
+| [lock_api 0.4.14](https://crates.io/crates/lock_api/0.4.14) | N | N | N | `MIT OR Apache-2.0` | [C076](#c076), [Apache](#apache) |
 | [log 0.4.35](https://crates.io/crates/log/0.4.35) | N | N | N | `MIT OR Apache-2.0` | [C014](#c014), [Apache](#apache) |
-| [memchr 2.8.4](https://crates.io/crates/memchr/2.8.4) | N | N | N | `Unlicense OR MIT` | [C076](#c076), [C018](#c018), [C019](#c019) |
-| [memmap2 0.9.12](https://crates.io/crates/memmap2/0.9.12) | – | – | N | `MIT OR Apache-2.0` | [C077](#c077), [Apache](#apache) |
-| [miniz_oxide 0.8.9](https://crates.io/crates/miniz_oxide/0.8.9) | N | – | N | `MIT OR Zlib OR Apache-2.0` | [C078](#c078), [C079](#c079), [C080](#c080), [Apache](#apache) |
-| [miniz_oxide 0.9.1](https://crates.io/crates/miniz_oxide/0.9.1) | N | N | N | `MIT OR Zlib OR Apache-2.0` | [C078](#c078), [C079](#c079), [C080](#c080), [Apache](#apache) |
-| [moxcms 0.8.2](https://crates.io/crates/moxcms/0.8.2) | N | N | N | `BSD-3-Clause OR Apache-2.0` | [C081](#c081), [C082](#c082), [Apache](#apache) |
+| [memchr 2.8.4](https://crates.io/crates/memchr/2.8.4) | N | N | N | `Unlicense OR MIT` | [C077](#c077), [C018](#c018), [C019](#c019) |
+| [memmap2 0.9.12](https://crates.io/crates/memmap2/0.9.12) | – | – | N | `MIT OR Apache-2.0` | [C078](#c078), [C079](#c079), [Apache](#apache) |
+| [miniz_oxide 0.8.9](https://crates.io/crates/miniz_oxide/0.8.9) | N | – | N | `MIT OR Zlib OR Apache-2.0` | [C080](#c080), [C081](#c081), [C082](#c082), [Apache](#apache) |
+| [miniz_oxide 0.9.1](https://crates.io/crates/miniz_oxide/0.9.1) | N | N | N | `MIT OR Zlib OR Apache-2.0` | [C080](#c080), [C081](#c081), [C082](#c082), [Apache](#apache) |
+| [moxcms 0.8.2](https://crates.io/crates/moxcms/0.8.2) | N | N | N | `BSD-3-Clause OR Apache-2.0` | [C083](#c083), [C084](#c084), [Apache](#apache) |
 | [mp4ra-rust 0.6.0](https://crates.io/crates/mp4ra-rust/0.6.0) | N | N | N | `MIT/Apache-2.0` | [Apache](#apache), † |
-| [mpeg4-audio-const 0.3.0](https://crates.io/crates/mpeg4-audio-const/0.3.0) | N | N | N | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
-| [muldiv 1.0.1](https://crates.io/crates/muldiv/1.0.1) | N | N | N | `MIT` | [C083](#c083) |
-| [naga 29.0.4](https://crates.io/crates/naga/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [no_std_io2 0.9.4](https://crates.io/crates/no_std_io2/0.9.4) | N | N | N | `Apache-2.0 OR MIT` | [C085](#c085), [Apache](#apache) |
-| [nohash-hasher 0.2.0](https://crates.io/crates/nohash-hasher/0.2.0) | N | N | N | `Apache-2.0 OR MIT` | [C086](#c086), [Apache](#apache) |
+| [mpeg4-audio-const 0.3.0](https://crates.io/crates/mpeg4-audio-const/0.3.0) | N | N | N | `MIT/Apache-2.0` | [C054](#c054), [Apache](#apache) |
+| [muldiv 1.0.1](https://crates.io/crates/muldiv/1.0.1) | N | N | N | `MIT` | [C085](#c085) |
+| [naga 29.0.4](https://crates.io/crates/naga/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [no_std_io2 0.9.4](https://crates.io/crates/no_std_io2/0.9.4) | N | N | N | `Apache-2.0 OR MIT` | [C087](#c087), [Apache](#apache) |
+| [nohash-hasher 0.2.0](https://crates.io/crates/nohash-hasher/0.2.0) | N | N | N | `Apache-2.0 OR MIT` | [C088](#c088), [Apache](#apache) |
 | [num-integer 0.1.47](https://crates.io/crates/num-integer/0.1.47) | N | N | N | `MIT OR Apache-2.0` | [C014](#c014), [Apache](#apache) |
 | [num-rational 0.4.2](https://crates.io/crates/num-rational/0.4.2) | N | N | N | `MIT OR Apache-2.0` | [C014](#c014), [Apache](#apache) |
 | [num-traits 0.2.19](https://crates.io/crates/num-traits/0.2.19) | N | N | N | `MIT OR Apache-2.0` | [C014](#c014), [Apache](#apache) |
@@ -221,133 +244,133 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [objc2-uniform-type-identifiers 0.3.2](https://crates.io/crates/objc2-uniform-type-identifiers/0.3.2) | – | N | – | `Zlib OR Apache-2.0 OR MIT` | [Apache](#apache), † |
 | [once_cell 1.21.4](https://crates.io/crates/once_cell/1.21.4) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [option-operations 0.6.1](https://crates.io/crates/option-operations/0.6.1) | N | N | N | `MIT/Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [ordered-float 5.5.1](https://crates.io/crates/ordered-float/5.5.1) | N | – | N | `MIT` | [C087](#c087) |
+| [ordered-float 5.5.1](https://crates.io/crates/ordered-float/5.5.1) | N | – | N | `MIT` | [C089](#c089) |
 | [owned_ttf_parser 0.25.3](https://crates.io/crates/owned_ttf_parser/0.25.3) | – | – | N | `Apache-2.0` | [Apache](#apache) |
-| [parking_lot 0.12.5](https://crates.io/crates/parking_lot/0.12.5) | N | N | N | `MIT OR Apache-2.0` | [C075](#c075), [Apache](#apache) |
-| [parking_lot_core 0.9.12](https://crates.io/crates/parking_lot_core/0.9.12) | N | N | N | `MIT OR Apache-2.0` | [C075](#c075), [Apache](#apache) |
+| [parking_lot 0.12.5](https://crates.io/crates/parking_lot/0.12.5) | N | N | N | `MIT OR Apache-2.0` | [C076](#c076), [Apache](#apache) |
+| [parking_lot_core 0.9.12](https://crates.io/crates/parking_lot_core/0.9.12) | N | N | N | `MIT OR Apache-2.0` | [C076](#c076), [Apache](#apache) |
 | [pastey 0.2.4](https://crates.io/crates/pastey/0.2.4) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [peniko 0.6.1](https://crates.io/crates/peniko/0.6.1) | N | N | N | `Apache-2.0 OR MIT` | [C047](#c047), [Apache](#apache) |
-| [percent-encoding 2.3.2](https://crates.io/crates/percent-encoding/2.3.2) | – | – | N | `MIT OR Apache-2.0` | [C088](#c088), [Apache](#apache) |
+| [peniko 0.6.1](https://crates.io/crates/peniko/0.6.1) | N | N | N | `Apache-2.0 OR MIT` | [C048](#c048), [Apache](#apache) |
+| [percent-encoding 2.3.2](https://crates.io/crates/percent-encoding/2.3.2) | – | – | N | `MIT OR Apache-2.0` | [C090](#c090), [Apache](#apache) |
 | [pin-project-lite 0.2.19](https://crates.io/crates/pin-project-lite/0.2.19) | N | N | N | `Apache-2.0 OR MIT` | [C002](#c002), [Apache](#apache) |
 | [pkg-config 0.3.34](https://crates.io/crates/pkg-config/0.3.34) | B | B | B | `MIT OR Apache-2.0` | [C022](#c022), [Apache](#apache) |
-| [png 0.18.1](https://crates.io/crates/png/0.18.1) | N | – | N | `MIT OR Apache-2.0` | [C089](#c089), [Apache](#apache) |
+| [png 0.18.1](https://crates.io/crates/png/0.18.1) | N | – | N | `MIT OR Apache-2.0` | [C091](#c091), [Apache](#apache) |
 | [polling 3.12.0](https://crates.io/crates/polling/3.12.0) | – | – | N | `Apache-2.0 OR MIT` | [C002](#c002), [Apache](#apache) |
-| [pollster 1.0.3](https://crates.io/crates/pollster/1.0.3) | – | – | N | `MIT OR Apache-2.0` | [C090](#c090), [Apache](#apache) |
-| [polycool 0.4.0](https://crates.io/crates/polycool/0.4.0) | N | N | N | `MIT OR Apache-2.0` | [C047](#c047), [Apache](#apache) |
+| [pollster 1.0.3](https://crates.io/crates/pollster/1.0.3) | – | – | N | `MIT OR Apache-2.0` | [C092](#c092), [Apache](#apache) |
+| [polycool 0.4.0](https://crates.io/crates/polycool/0.4.0) | N | N | N | `MIT OR Apache-2.0` | [C048](#c048), [Apache](#apache) |
 | [presser 0.3.1](https://crates.io/crates/presser/0.3.1) | N | – | N | `MIT OR Apache-2.0` | [C023](#c023), [Apache](#apache) |
 | [proc-macro2 1.0.112](https://crates.io/crates/proc-macro2/1.0.112) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [profiling 1.0.18](https://crates.io/crates/profiling/1.0.18) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
-| [pxfm 0.2.4](https://crates.io/crates/pxfm/0.2.4) | N | N | N | `BSD-3-Clause OR Apache-2.0` | [C081](#c081), [C082](#c082), [Apache](#apache) |
-| [quick-error 2.0.1](https://crates.io/crates/quick-error/2.0.1) | – | N | – | `MIT/Apache-2.0` | [C091](#c091), [Apache](#apache) |
-| [quick-xml 0.41.0](https://crates.io/crates/quick-xml/0.41.0) | – | – | B | `MIT` | [C092](#c092) |
+| [pxfm 0.2.4](https://crates.io/crates/pxfm/0.2.4) | N | N | N | `BSD-3-Clause OR Apache-2.0` | [C083](#c083), [C084](#c084), [Apache](#apache) |
+| [quick-error 2.0.1](https://crates.io/crates/quick-error/2.0.1) | – | N | – | `MIT/Apache-2.0` | [C093](#c093), [Apache](#apache) |
+| [quick-xml 0.41.0](https://crates.io/crates/quick-xml/0.41.0) | – | – | B | `MIT` | [C094](#c094) |
 | [quote 1.0.47](https://crates.io/crates/quote/1.0.47) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [range-alloc 0.1.5](https://crates.io/crates/range-alloc/0.1.5) | N | – | – | `MIT OR Apache-2.0` | [C093](#c093), [Apache](#apache) |
-| [raw-window-handle 0.6.2](https://crates.io/crates/raw-window-handle/0.6.2) | N | N | N | `MIT OR Apache-2.0 OR Zlib` | [C094](#c094), [C095](#c095), [Apache](#apache) |
-| [raw-window-metal 1.1.0](https://crates.io/crates/raw-window-metal/1.1.0) | – | N | – | `MIT OR Apache-2.0` | [C058](#c058), [Apache](#apache) |
-| [read-fonts 0.37.0](https://crates.io/crates/read-fonts/0.37.0) | N | N | N | `MIT OR Apache-2.0` | [C050](#c050), [C051](#c051), [Apache](#apache) |
-| [renderdoc-sys 1.1.0](https://crates.io/crates/renderdoc-sys/1.1.0) | N | – | N | `MIT OR Apache-2.0` | [C096](#c096), [Apache](#apache) |
-| [rfc6381-codec 0.3.0](https://crates.io/crates/rfc6381-codec/0.3.0) | N | N | N | `MIT/Apache-2.0` | [C063](#c063), [Apache](#apache) |
-| [rfd 0.18.0](https://crates.io/crates/rfd/0.18.0) | N | N | N | `MIT` | [C097](#c097) |
+| [range-alloc 0.1.5](https://crates.io/crates/range-alloc/0.1.5) | N | – | – | `MIT OR Apache-2.0` | [C095](#c095), [Apache](#apache) |
+| [raw-window-handle 0.6.2](https://crates.io/crates/raw-window-handle/0.6.2) | N | N | N | `MIT OR Apache-2.0 OR Zlib` | [C096](#c096), [C097](#c097), [Apache](#apache) |
+| [raw-window-metal 1.1.0](https://crates.io/crates/raw-window-metal/1.1.0) | – | N | – | `MIT OR Apache-2.0` | [C059](#c059), [Apache](#apache) |
+| [read-fonts 0.37.0](https://crates.io/crates/read-fonts/0.37.0) | N | N | N | `MIT OR Apache-2.0` | [C051](#c051), [C052](#c052), [Apache](#apache) |
+| [renderdoc-sys 1.1.0](https://crates.io/crates/renderdoc-sys/1.1.0) | N | – | N | `MIT OR Apache-2.0` | [C098](#c098), [Apache](#apache) |
+| [rfc6381-codec 0.3.0](https://crates.io/crates/rfc6381-codec/0.3.0) | N | N | N | `MIT/Apache-2.0` | [C064](#c064), [Apache](#apache) |
+| [rfd 0.18.0](https://crates.io/crates/rfd/0.18.0) | N | N | N | `MIT` | [C099](#c099), [C100](#c100) |
 | [rustc-hash 1.1.0](https://crates.io/crates/rustc-hash/1.1.0) | N | N | N | `Apache-2.0/MIT` | [C002](#c002), [Apache](#apache) |
 | [rustc-hash 2.1.5](https://crates.io/crates/rustc-hash/2.1.5) | N | N | N | `Apache-2.0 OR MIT` | [C002](#c002), [Apache](#apache) |
-| [rustix 0.38.44](https://crates.io/crates/rustix/0.38.44) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C098](#c098), [C073](#c073), [C002](#c002), [Apache](#apache) |
-| [rustix 1.1.7](https://crates.io/crates/rustix/1.1.7) | – | N | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C098](#c098), [C073](#c073), [C002](#c002), [Apache](#apache) |
+| [rustix 0.38.44](https://crates.io/crates/rustix/0.38.44) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C101](#c101), [C074](#c074), [C002](#c002), [Apache](#apache) |
+| [rustix 1.1.7](https://crates.io/crates/rustix/1.1.7) | – | N | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C101](#c101), [C074](#c074), [C002](#c002), [Apache](#apache) |
 | [scoped-tls 1.0.1](https://crates.io/crates/scoped-tls/1.0.1) | – | – | N | `MIT/Apache-2.0` | [C022](#c022), [Apache](#apache) |
-| [scopeguard 1.2.0](https://crates.io/crates/scopeguard/1.2.0) | N | N | N | `MIT OR Apache-2.0` | [C099](#c099), [Apache](#apache) |
-| [sctk-adwaita 0.10.1](https://crates.io/crates/sctk-adwaita/0.10.1) | – | – | N | `MIT` | [C097](#c097) |
+| [scopeguard 1.2.0](https://crates.io/crates/scopeguard/1.2.0) | N | N | N | `MIT OR Apache-2.0` | [C102](#c102), [Apache](#apache) |
+| [sctk-adwaita 0.10.1](https://crates.io/crates/sctk-adwaita/0.10.1) | – | – | N | `MIT` | [C099](#c099) |
 | [self_cell 1.3.0](https://crates.io/crates/self_cell/1.3.0) | N | N | N | `Apache-2.0 OR GPL-2.0-only` | [Apache](#apache) |
 | [serde 1.0.230](https://crates.io/crates/serde/1.0.230) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [serde_core 1.0.230](https://crates.io/crates/serde_core/1.0.230) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [serde_derive 1.0.230](https://crates.io/crates/serde_derive/1.0.230) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [serde_json 1.0.157](https://crates.io/crates/serde_json/1.0.157) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [serde_spanned 1.1.3](https://crates.io/crates/serde_spanned/1.1.3) | B | B | B | `MIT OR Apache-2.0` | [C100](#c100), [C067](#c067), [Apache](#apache) |
-| [shlex 2.0.1](https://crates.io/crates/shlex/2.0.1) | – | – | B | `MIT OR Apache-2.0` | [C101](#c101), [C102](#c102), [Apache](#apache) |
-| [simd-adler32 0.3.10](https://crates.io/crates/simd-adler32/0.3.10) | N | N | N | `MIT` | [C103](#c103) |
-| [skrifa 0.40.0](https://crates.io/crates/skrifa/0.40.0) | N | N | N | `MIT OR Apache-2.0` | [C050](#c050), [C051](#c051), [Apache](#apache) |
-| [slab 0.4.12](https://crates.io/crates/slab/0.4.12) | N | N | N | `MIT` | [C104](#c104) |
-| [smallvec 1.16.7](https://crates.io/crates/smallvec/1.16.7) | N | N | N | `MIT OR Apache-2.0` | [C105](#c105), [Apache](#apache) |
+| [serde_spanned 1.1.3](https://crates.io/crates/serde_spanned/1.1.3) | B | B | B | `MIT OR Apache-2.0` | [C103](#c103), [C068](#c068), [Apache](#apache) |
+| [shlex 2.0.1](https://crates.io/crates/shlex/2.0.1) | – | – | B | `MIT OR Apache-2.0` | [C104](#c104), [C105](#c105), [Apache](#apache) |
+| [simd-adler32 0.3.10](https://crates.io/crates/simd-adler32/0.3.10) | N | N | N | `MIT` | [C106](#c106) |
+| [skrifa 0.40.0](https://crates.io/crates/skrifa/0.40.0) | N | N | N | `MIT OR Apache-2.0` | [C051](#c051), [C052](#c052), [Apache](#apache) |
+| [slab 0.4.12](https://crates.io/crates/slab/0.4.12) | N | N | N | `MIT` | [C107](#c107) |
+| [smallvec 1.16.7](https://crates.io/crates/smallvec/1.16.7) | N | N | N | `MIT OR Apache-2.0` | [C108](#c108), [Apache](#apache) |
 | [smithay-client-toolkit 0.19.2](https://crates.io/crates/smithay-client-toolkit/0.19.2) | – | – | N | `MIT` | [C020](#c020) |
 | [smithay-client-toolkit 0.20.0](https://crates.io/crates/smithay-client-toolkit/0.20.0) | – | – | N | `MIT` | [C020](#c020) |
-| [smithay-clipboard 0.7.3](https://crates.io/crates/smithay-clipboard/0.7.3) | – | – | N | `MIT` | [C106](#c106) |
+| [smithay-clipboard 0.7.3](https://crates.io/crates/smithay-clipboard/0.7.3) | – | – | N | `MIT` | [C109](#c109) |
 | [smol_str 0.2.2](https://crates.io/crates/smol_str/0.2.2) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [spirv 0.4.0+sdk-1.4.341.0](https://crates.io/crates/spirv/0.4.0+sdk-1.4.341.0) | N | – | N | `Apache-2.0` | [Apache](#apache), † |
-| [static_assertions 1.1.0](https://crates.io/crates/static_assertions/1.1.0) | N | N | N | `MIT OR Apache-2.0` | [C107](#c107), [Apache](#apache) |
-| [strict-num 0.1.1](https://crates.io/crates/strict-num/0.1.1) | – | – | N | `MIT` | [C108](#c108) |
+| [static_assertions 1.1.0](https://crates.io/crates/static_assertions/1.1.0) | N | N | N | `MIT OR Apache-2.0` | [C110](#c110), [Apache](#apache) |
+| [strict-num 0.1.1](https://crates.io/crates/strict-num/0.1.1) | – | – | N | `MIT` | [C111](#c111) |
 | [syn 2.0.119](https://crates.io/crates/syn/2.0.119) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [syn 3.0.10](https://crates.io/crates/syn/3.0.10) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [system-deps 9.0.1](https://crates.io/crates/system-deps/9.0.1) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [target-lexicon 0.13.5](https://crates.io/crates/target-lexicon/0.13.5) | B | B | B | `Apache-2.0 WITH LLVM-exception` | [C073](#c073) |
-| [tempfile 3.27.0](https://crates.io/crates/tempfile/3.27.0) | N | N | N | `MIT OR Apache-2.0` | [C109](#c109), [Apache](#apache) |
+| [target-lexicon 0.13.5](https://crates.io/crates/target-lexicon/0.13.5) | B | B | B | `Apache-2.0 WITH LLVM-exception` | [C074](#c074) |
+| [tempfile 3.27.0](https://crates.io/crates/tempfile/3.27.0) | N | N | N | `MIT OR Apache-2.0` | [C112](#c112), [Apache](#apache) |
 | [thiserror 1.0.69](https://crates.io/crates/thiserror/1.0.69) | – | – | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [thiserror 2.0.24](https://crates.io/crates/thiserror/2.0.24) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [thiserror-impl 1.0.69](https://crates.io/crates/thiserror-impl/1.0.69) | – | – | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
 | [thiserror-impl 2.0.24](https://crates.io/crates/thiserror-impl/2.0.24) | B | B | B | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
-| [tiff 0.11.3](https://crates.io/crates/tiff/0.11.3) | – | N | – | `MIT` | [C110](#c110) |
-| [tiny-skia 0.11.4](https://crates.io/crates/tiny-skia/0.11.4) | – | – | N | `BSD-3-Clause` | [C111](#c111) |
-| [tiny-skia-path 0.11.4](https://crates.io/crates/tiny-skia-path/0.11.4) | – | – | N | `BSD-3-Clause` | [C111](#c111) |
-| [toml 1.2.3+spec-1.1.0](https://crates.io/crates/toml/1.2.3+spec-1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C100](#c100), [C067](#c067), [Apache](#apache) |
-| [toml_datetime 1.1.3+spec-1.1.0](https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C100](#c100), [C067](#c067), [Apache](#apache) |
-| [toml_parser 1.1.7+spec-1.1.0](https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C100](#c100), [C067](#c067), [Apache](#apache) |
-| [tracing 0.1.45](https://crates.io/crates/tracing/0.1.45) | N | N | N | `MIT` | [C112](#c112) |
-| [tracing-core 0.1.37](https://crates.io/crates/tracing-core/0.1.37) | N | N | N | `MIT` | [C112](#c112) |
-| [ttf-parser 0.25.1](https://crates.io/crates/ttf-parser/0.25.1) | – | – | N | `MIT OR Apache-2.0` | [C113](#c113), [Apache](#apache) |
-| [type-map 0.5.1](https://crates.io/crates/type-map/0.5.1) | N | N | N | `MIT/Apache-2.0` | [C114](#c114), [C115](#c115), [Apache](#apache) |
-| [unicode-ident 1.0.27](https://crates.io/crates/unicode-ident/1.0.27) | N | N | N | `(MIT OR Apache-2.0) AND Unicode-3.0` | [C002](#c002), [C116](#c116), [Apache](#apache) |
-| [unicode-segmentation 1.14.0](https://crates.io/crates/unicode-segmentation/1.14.0) | N | N | N | `MIT OR Apache-2.0` | [C117](#c117), [C065](#c065), [Apache](#apache) |
-| [unicode-width 0.2.3](https://crates.io/crates/unicode-width/0.2.3) | N | N | N | `MIT OR Apache-2.0` | [C117](#c117), [C065](#c065), [Apache](#apache) |
-| [uuid 1.30.0](https://crates.io/crates/uuid/1.30.0) | N | N | N | `Apache-2.0 OR MIT` | [C118](#c118), [Apache](#apache) |
-| [vello_common 0.0.6](https://crates.io/crates/vello_common/0.0.6) | N | N | N | `Apache-2.0 OR MIT` | [C119](#c119), [Apache](#apache) |
-| [vello_cpu 0.0.6](https://crates.io/crates/vello_cpu/0.0.6) | N | N | N | `Apache-2.0 OR MIT` | [C119](#c119), [Apache](#apache) |
-| [version-compare 0.2.2](https://crates.io/crates/version-compare/0.2.2) | B | B | B | `MIT` | [C120](#c120) |
-| [version_check 0.9.5](https://crates.io/crates/version_check/0.9.5) | B | B | B | `MIT/Apache-2.0` | [C121](#c121), [Apache](#apache) |
-| [wayland-backend 0.3.17](https://crates.io/crates/wayland-backend/0.3.17) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-client 0.31.15](https://crates.io/crates/wayland-client/0.31.15) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-csd-frame 0.3.0](https://crates.io/crates/wayland-csd-frame/0.3.0) | – | – | N | `MIT` | [C031](#c031) |
-| [wayland-cursor 0.31.14](https://crates.io/crates/wayland-cursor/0.31.14) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-protocols 0.32.13](https://crates.io/crates/wayland-protocols/0.32.13) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-protocols-experimental 20250721.0.1](https://crates.io/crates/wayland-protocols-experimental/20250721.0.1) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-protocols-misc 0.3.12](https://crates.io/crates/wayland-protocols-misc/0.3.12) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-protocols-plasma 0.3.12](https://crates.io/crates/wayland-protocols-plasma/0.3.12) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-protocols-wlr 0.3.12](https://crates.io/crates/wayland-protocols-wlr/0.3.12) | – | – | N | `MIT` | [C122](#c122) |
-| [wayland-scanner 0.31.11](https://crates.io/crates/wayland-scanner/0.31.11) | – | – | B | `MIT` | [C122](#c122) |
-| [wayland-sys 0.31.11](https://crates.io/crates/wayland-sys/0.31.11) | – | – | N | `MIT` | [C122](#c122) |
-| [web-time 1.1.0](https://crates.io/crates/web-time/1.1.0) | N | N | N | `MIT OR Apache-2.0` | [C123](#c123), [C124](#c124), [Apache](#apache) |
-| [weezl 0.1.12](https://crates.io/crates/weezl/0.1.12) | N | N | N | `MIT OR Apache-2.0` | [C125](#c125), [Apache](#apache) |
-| [wgpu 29.0.4](https://crates.io/crates/wgpu/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [wgpu-core 29.0.4](https://crates.io/crates/wgpu-core/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [wgpu-core-deps-apple 29.0.4](https://crates.io/crates/wgpu-core-deps-apple/29.0.4) | – | N | – | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [wgpu-core-deps-windows-linux-android 29.0.4](https://crates.io/crates/wgpu-core-deps-windows-linux-android/29.0.4) | N | – | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [wgpu-hal 29.0.4](https://crates.io/crates/wgpu-hal/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [wgpu-naga-bridge 29.0.4](https://crates.io/crates/wgpu-naga-bridge/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [wgpu-types 29.0.4](https://crates.io/crates/wgpu-types/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C084](#c084), [Apache](#apache) |
-| [windows 0.62.2](https://crates.io/crates/windows/0.62.2) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-collections 0.3.2](https://crates.io/crates/windows-collections/0.3.2) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-core 0.62.2](https://crates.io/crates/windows-core/0.62.2) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-future 0.3.2](https://crates.io/crates/windows-future/0.3.2) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-implement 0.60.2](https://crates.io/crates/windows-implement/0.60.2) | B | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-interface 0.59.3](https://crates.io/crates/windows-interface/0.59.3) | B | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-link 0.2.1](https://crates.io/crates/windows-link/0.2.1) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-numerics 0.3.1](https://crates.io/crates/windows-numerics/0.3.1) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-result 0.4.1](https://crates.io/crates/windows-result/0.4.1) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-strings 0.5.1](https://crates.io/crates/windows-strings/0.5.1) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-sys 0.52.0](https://crates.io/crates/windows-sys/0.52.0) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-sys 0.61.2](https://crates.io/crates/windows-sys/0.61.2) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-targets 0.52.6](https://crates.io/crates/windows-targets/0.52.6) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows-threading 0.2.1](https://crates.io/crates/windows-threading/0.2.1) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
-| [windows_x86_64_msvc 0.52.6](https://crates.io/crates/windows_x86_64_msvc/0.52.6) | N | – | – | `MIT OR Apache-2.0` | [C126](#c126), [C127](#c127), [Apache](#apache) |
+| [tiff 0.11.3](https://crates.io/crates/tiff/0.11.3) | – | N | – | `MIT` | [C113](#c113) |
+| [tiny-skia 0.11.4](https://crates.io/crates/tiny-skia/0.11.4) | – | – | N | `BSD-3-Clause` | [C114](#c114) |
+| [tiny-skia-path 0.11.4](https://crates.io/crates/tiny-skia-path/0.11.4) | – | – | N | `BSD-3-Clause` | [C114](#c114) |
+| [toml 1.2.3+spec-1.1.0](https://crates.io/crates/toml/1.2.3+spec-1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C103](#c103), [C068](#c068), [Apache](#apache) |
+| [toml_datetime 1.1.3+spec-1.1.0](https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C103](#c103), [C068](#c068), [Apache](#apache) |
+| [toml_parser 1.1.7+spec-1.1.0](https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0) | B | B | B | `MIT OR Apache-2.0` | [C103](#c103), [C068](#c068), [Apache](#apache) |
+| [tracing 0.1.45](https://crates.io/crates/tracing/0.1.45) | N | N | N | `MIT` | [C115](#c115) |
+| [tracing-core 0.1.37](https://crates.io/crates/tracing-core/0.1.37) | N | N | N | `MIT` | [C115](#c115), [C116](#c116) |
+| [ttf-parser 0.25.1](https://crates.io/crates/ttf-parser/0.25.1) | – | – | N | `MIT OR Apache-2.0` | [C117](#c117), [Apache](#apache) |
+| [type-map 0.5.1](https://crates.io/crates/type-map/0.5.1) | N | N | N | `MIT/Apache-2.0` | [C118](#c118), [C119](#c119), [Apache](#apache) |
+| [unicode-ident 1.0.27](https://crates.io/crates/unicode-ident/1.0.27) | N | N | N | `(MIT OR Apache-2.0) AND Unicode-3.0` | [C002](#c002), [C120](#c120), [Apache](#apache) |
+| [unicode-segmentation 1.14.0](https://crates.io/crates/unicode-segmentation/1.14.0) | N | N | N | `MIT OR Apache-2.0` | [C121](#c121), [C066](#c066), [Apache](#apache) |
+| [unicode-width 0.2.3](https://crates.io/crates/unicode-width/0.2.3) | N | N | N | `MIT OR Apache-2.0` | [C121](#c121), [C066](#c066), [Apache](#apache) |
+| [uuid 1.30.0](https://crates.io/crates/uuid/1.30.0) | N | N | N | `Apache-2.0 OR MIT` | [C122](#c122), [Apache](#apache) |
+| [vello_common 0.0.6](https://crates.io/crates/vello_common/0.0.6) | N | N | N | `Apache-2.0 OR MIT` | [C123](#c123), [Apache](#apache) |
+| [vello_cpu 0.0.6](https://crates.io/crates/vello_cpu/0.0.6) | N | N | N | `Apache-2.0 OR MIT` | [C123](#c123), [Apache](#apache) |
+| [version-compare 0.2.2](https://crates.io/crates/version-compare/0.2.2) | B | B | B | `MIT` | [C124](#c124) |
+| [version_check 0.9.5](https://crates.io/crates/version_check/0.9.5) | B | B | B | `MIT/Apache-2.0` | [C125](#c125), [Apache](#apache) |
+| [wayland-backend 0.3.17](https://crates.io/crates/wayland-backend/0.3.17) | – | – | N | `MIT` | [C126](#c126) |
+| [wayland-client 0.31.15](https://crates.io/crates/wayland-client/0.31.15) | – | – | N | `MIT` | [C126](#c126), [C127](#c127) |
+| [wayland-csd-frame 0.3.0](https://crates.io/crates/wayland-csd-frame/0.3.0) | – | – | N | `MIT` | [C032](#c032) |
+| [wayland-cursor 0.31.14](https://crates.io/crates/wayland-cursor/0.31.14) | – | – | N | `MIT` | [C126](#c126) |
+| [wayland-protocols 0.32.13](https://crates.io/crates/wayland-protocols/0.32.13) | – | – | N | `MIT` | [C126](#c126), [C128](#c128), [C129](#c129) |
+| [wayland-protocols-experimental 20250721.0.1](https://crates.io/crates/wayland-protocols-experimental/20250721.0.1) | – | – | N | `MIT` | [C126](#c126), [C130](#c130) |
+| [wayland-protocols-misc 0.3.12](https://crates.io/crates/wayland-protocols-misc/0.3.12) | – | – | N | `MIT` | [C126](#c126), [C131](#c131) |
+| [wayland-protocols-plasma 0.3.12](https://crates.io/crates/wayland-protocols-plasma/0.3.12) | – | – | N | `MIT` | [C126](#c126), [C132](#c132), [C133](#c133), [C134](#c134), [C135](#c135), [C136](#c136), [C137](#c137), [C138](#c138) |
+| [wayland-protocols-wlr 0.3.12](https://crates.io/crates/wayland-protocols-wlr/0.3.12) | – | – | N | `MIT` | [C126](#c126), [C139](#c139) |
+| [wayland-scanner 0.31.11](https://crates.io/crates/wayland-scanner/0.31.11) | – | – | B | `MIT` | [C126](#c126) |
+| [wayland-sys 0.31.11](https://crates.io/crates/wayland-sys/0.31.11) | – | – | N | `MIT` | [C126](#c126) |
+| [web-time 1.1.0](https://crates.io/crates/web-time/1.1.0) | N | N | N | `MIT OR Apache-2.0` | [C140](#c140), [C141](#c141), [Apache](#apache) |
+| [weezl 0.1.12](https://crates.io/crates/weezl/0.1.12) | N | N | N | `MIT OR Apache-2.0` | [C142](#c142), [Apache](#apache) |
+| [wgpu 29.0.4](https://crates.io/crates/wgpu/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [wgpu-core 29.0.4](https://crates.io/crates/wgpu-core/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [wgpu-core-deps-apple 29.0.4](https://crates.io/crates/wgpu-core-deps-apple/29.0.4) | – | N | – | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [wgpu-core-deps-windows-linux-android 29.0.4](https://crates.io/crates/wgpu-core-deps-windows-linux-android/29.0.4) | N | – | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [wgpu-hal 29.0.4](https://crates.io/crates/wgpu-hal/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [wgpu-naga-bridge 29.0.4](https://crates.io/crates/wgpu-naga-bridge/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [wgpu-types 29.0.4](https://crates.io/crates/wgpu-types/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
+| [windows 0.62.2](https://crates.io/crates/windows/0.62.2) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-collections 0.3.2](https://crates.io/crates/windows-collections/0.3.2) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-core 0.62.2](https://crates.io/crates/windows-core/0.62.2) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-future 0.3.2](https://crates.io/crates/windows-future/0.3.2) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-implement 0.60.2](https://crates.io/crates/windows-implement/0.60.2) | B | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-interface 0.59.3](https://crates.io/crates/windows-interface/0.59.3) | B | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-link 0.2.1](https://crates.io/crates/windows-link/0.2.1) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-numerics 0.3.1](https://crates.io/crates/windows-numerics/0.3.1) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-result 0.4.1](https://crates.io/crates/windows-result/0.4.1) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-strings 0.5.1](https://crates.io/crates/windows-strings/0.5.1) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-sys 0.52.0](https://crates.io/crates/windows-sys/0.52.0) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-sys 0.61.2](https://crates.io/crates/windows-sys/0.61.2) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-targets 0.52.6](https://crates.io/crates/windows-targets/0.52.6) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows-threading 0.2.1](https://crates.io/crates/windows-threading/0.2.1) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
+| [windows_x86_64_msvc 0.52.6](https://crates.io/crates/windows_x86_64_msvc/0.52.6) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
 | [winit 0.30.13](https://crates.io/crates/winit/0.30.13) | N | N | N | `Apache-2.0` | [Apache](#apache) |
-| [winnow 1.0.5](https://crates.io/crates/winnow/1.0.5) | B | B | B | `MIT` | [C128](#c128) |
+| [winnow 1.0.5](https://crates.io/crates/winnow/1.0.5) | B | B | B | `MIT` | [C145](#c145) |
 | [x11-dl 2.21.0](https://crates.io/crates/x11-dl/2.21.0) | – | – | N | `MIT` | [C002](#c002) |
-| [x11rb 0.13.2](https://crates.io/crates/x11rb/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C129](#c129), [Apache](#apache) |
-| [x11rb-protocol 0.13.2](https://crates.io/crates/x11rb-protocol/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C129](#c129), [Apache](#apache) |
-| [xcursor 0.3.12](https://crates.io/crates/xcursor/0.3.12) | – | – | N | `MIT` | [C130](#c130) |
-| [xkbcommon-dl 0.4.2](https://crates.io/crates/xkbcommon-dl/0.4.2) | – | – | N | `MIT` | [C131](#c131) |
-| [xkeysym 0.2.1](https://crates.io/crates/xkeysym/0.2.1) | – | – | N | `MIT OR Apache-2.0 OR Zlib` | [C132](#c132), [C133](#c133), [C134](#c134), [Apache](#apache) |
-| [zerocopy 0.8.66](https://crates.io/crates/zerocopy/0.8.66) | N | N | N | `BSD-2-Clause OR Apache-2.0 OR MIT` | [C135](#c135), [C136](#c136), [C137](#c137), [Apache](#apache) |
-| [zerocopy-derive 0.8.66](https://crates.io/crates/zerocopy-derive/0.8.66) | B | B | B | `BSD-2-Clause OR Apache-2.0 OR MIT` | [C135](#c135), [C136](#c136), [C137](#c137), [Apache](#apache) |
+| [x11rb 0.13.2](https://crates.io/crates/x11rb/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C146](#c146), [Apache](#apache) |
+| [x11rb-protocol 0.13.2](https://crates.io/crates/x11rb-protocol/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C146](#c146), [Apache](#apache) |
+| [xcursor 0.3.12](https://crates.io/crates/xcursor/0.3.12) | – | – | N | `MIT` | [C147](#c147) |
+| [xkbcommon-dl 0.4.2](https://crates.io/crates/xkbcommon-dl/0.4.2) | – | – | N | `MIT` | [C148](#c148) |
+| [xkeysym 0.2.1](https://crates.io/crates/xkeysym/0.2.1) | – | – | N | `MIT OR Apache-2.0 OR Zlib` | [C149](#c149), [C150](#c150), [C151](#c151), [Apache](#apache) |
+| [zerocopy 0.8.66](https://crates.io/crates/zerocopy/0.8.66) | N | N | N | `BSD-2-Clause OR Apache-2.0 OR MIT` | [C152](#c152), [C153](#c153), [C154](#c154), [Apache](#apache) |
+| [zerocopy-derive 0.8.66](https://crates.io/crates/zerocopy-derive/0.8.66) | B | B | B | `BSD-2-Clause OR Apache-2.0 OR MIT` | [C152](#c152), [C153](#c153), [C154](#c154), [Apache](#apache) |
 | [zmij 1.0.23](https://crates.io/crates/zmij/1.0.23) | N | N | N | `MIT` | [C002](#c002) |
-| [zune-core 0.5.6](https://crates.io/crates/zune-core/0.5.6) | – | N | – | `MIT OR Apache-2.0 OR Zlib` | [C138](#c138), [C139](#c139), [Apache](#apache) |
-| [zune-jpeg 0.5.19](https://crates.io/crates/zune-jpeg/0.5.19) | – | N | – | `MIT OR Apache-2.0 OR Zlib` | [C138](#c138), [C139](#c139), [Apache](#apache) |
+| [zune-core 0.5.6](https://crates.io/crates/zune-core/0.5.6) | – | N | – | `MIT OR Apache-2.0 OR Zlib` | [C155](#c155), [C156](#c156), [Apache](#apache) |
+| [zune-jpeg 0.5.19](https://crates.io/crates/zune-jpeg/0.5.19) | – | N | – | `MIT OR Apache-2.0 OR Zlib` | [C155](#c155), [C156](#c156), [Apache](#apache) |
 
 ## Văn bản từ các gói Rust
 
@@ -1171,6 +1194,37 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ### C025
 
 ````text
+# 3rd Party Notices
+
+The `cfg_aliases!` macro uses a lot of the code from [`tectonic_cfg_support::target_cfg!`] macro which is under the following license:
+
+[`tectonic_cfg_support::target_cfg!`]: https://github.com/tectonic-typesetting/tectonic/blob/f2439b936470ad27bdf92882064bc4702ee01899/cfg_support/src/lib.rs#L166
+
+    tectonic_cfg_support is licensed under the MIT License.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the “Software”), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+---
+````
+
+### C026
+
+````text
 MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -1192,7 +1246,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C026
+### C027
 
 ````text
 The MIT License (MIT)
@@ -1218,7 +1272,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C027
+### C028
 
 ````text
 Copyright (c) 2012-2013 Mozilla Foundation
@@ -1248,7 +1302,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C028
+### C029
 
 ````text
 Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
@@ -1258,7 +1312,7 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 ````
 
-### C029
+### C030
 
 ````text
 MIT License
@@ -1284,13 +1338,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C030
+### C031
 
 ````text
 Copyright 2023 Kirill Chibisov
 ````
 
-### C031
+### C032
 
 ````text
 Copyright (c) 2023 Kirill Chibisov
@@ -1314,7 +1368,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C032
+### C033
 
 ````text
 Copyright (c) 2023 Kirill Chibisov
@@ -1330,7 +1384,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ````
 
-### C033
+### C034
 
 ````text
 Copyright (c) 2015 Victor Berger
@@ -1354,7 +1408,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C034
+### C035
 
 ````text
 Copyright (c) 2020 Olivier Goffart <ogoffart@sixtyfps.io>
@@ -1378,7 +1432,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C035
+### C036
 
 ````text
 Copyright (c) 2020 Ashish Myles and contributors
@@ -1408,7 +1462,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C036
+### C037
 
 ````text
 rust-lang/libm as a whole is available for use under the MIT license:
@@ -1464,7 +1518,7 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 ````
 
-### C037
+### C038
 
 ````text
 Copyright (c) 2015
@@ -1494,7 +1548,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C038
+### C039
 
 ````text
 The work in the Hack project is Copyright 2018 Source Foundry Authors and licensed under the MIT License
@@ -1530,7 +1584,7 @@ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
 Except as contained in this notice, the names of Gnome, the Gnome Foundation, and Bitstream Inc., shall not be used in advertising or otherwise to promote the sale, use or other dealings in this Font Software without prior written authorization from the Gnome Foundation or Bitstream Inc., respectively. For further information, contact: fonts at gnome dot org.
 ````
 
-### C039
+### C040
 
 ````text
 This Font Software is licensed under the SIL Open Font License,
@@ -1627,7 +1681,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ````
 
-### C040
+### C041
 
 ````text
 -------------------------------
@@ -1728,7 +1782,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
 DEALINGS IN THE FONT SOFTWARE.
 ````
 
-### C041
+### C042
 
 ````text
 MIT License
@@ -1742,7 +1796,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### C042
+### C043
 
 ````text
 Copyright (c) 2016--2023
@@ -1772,7 +1826,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C043
+### C044
 
 ````text
 Copyright (c) 2014 Chris Wong
@@ -1802,7 +1856,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C044
+### C045
 
 ````text
 Boost Software License - Version 1.0 - August 17th, 2003
@@ -1830,7 +1884,7 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C045
+### C046
 
 ````text
 Copyright © 2021 The pdf-rs contributers.
@@ -1842,7 +1896,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### C046
+### C047
 
 ````text
 MIT License
@@ -1872,7 +1926,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C047
+### C048
 
 ````text
 Copyright (c) 2018 Raph Levien
@@ -1902,7 +1956,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C048
+### C049
 
 ````text
 Copyright (c) 2014-2026 Alex Crichton
@@ -1932,7 +1986,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C049
+### C050
 
 ````text
 Copyright (c) 2024 Orson Peters
@@ -1956,13 +2010,13 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ````
 
-### C050
+### C051
 
 ````text
 Copyright 2019 Colin Rothfels
 ````
 
-### C051
+### C052
 
 ````text
 Copyright (c) 2019 Colin Rothfels
@@ -1992,7 +2046,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C052
+### C053
 
 ````text
 Copyright (c) 2017 The foreign-types Developers
@@ -2016,7 +2070,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C053
+### C054
 
 ````text
 Copyright (c) 2020 David Holroyd
@@ -2046,14 +2100,14 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C054
+### C055
 
 ````text
 Copyright (c) 2016 Alex Crichton
 Copyright (c) 2017 The Tokio Authors
 ````
 
-### C055
+### C056
 
 ````text
 Copyright (c) 2016 Alex Crichton
@@ -2084,7 +2138,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C056
+### C057
 
 ````text
 Copyright (c) 2018-2026 The rust-random Project Developers
@@ -2115,7 +2169,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C057
+### C058
 
 ````text
 The MIT License (MIT)
@@ -2141,7 +2195,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C058
+### C059
 
 ````text
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -2163,7 +2217,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C059
+### C060
 
 ````text
 The gtk-rs Project is licensed under the MIT license, see the LICENSE file or
@@ -2182,13 +2236,13 @@ LGPL or other licenses. For more information check the license of each GNOME
 library.
 ````
 
-### C060
+### C061
 
 ````text
 Copyright 2021 Traverse Research B.V.
 ````
 
-### C061
+### C062
 
 ````text
 Copyright (c) 2021 Traverse Research B.V.
@@ -2200,7 +2254,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### C062
+### C063
 
 ````text
 The gstreamer-rs project is dual-licensed under Apache 2.0 and MIT terms, with
@@ -2228,7 +2282,7 @@ LGPL or other licenses. For more information check the license of each
 GStreamer library.
 ````
 
-### C063
+### C064
 
 ````text
 Copyright (c) 2018 David Holroyd
@@ -2258,7 +2312,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C064
+### C065
 
 ````text
 Copyright (c) 2016 Amanieu d'Antras
@@ -2288,7 +2342,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C065
+### C066
 
 ````text
 Copyright (c) 2015 The Rust Project Developers
@@ -2318,7 +2372,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C066
+### C067
 
 ````text
 Copyright (c) 2016--2017
@@ -2348,7 +2402,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C067
+### C068
 
 ````text
 Copyright (c) Individual contributors
@@ -2372,7 +2426,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C068
+### C069
 
 ````text
 Copyright (c) The Rust Project Developers
@@ -2402,7 +2456,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C069
+### C070
 
 ````text
 Copyright © 2015, Simonas Kazlauskas
@@ -2419,7 +2473,7 @@ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE US
 THIS SOFTWARE.
 ````
 
-### C070
+### C071
 
 ````text
 rust-lang/libm as a whole is available for use under the MIT license:
@@ -2682,7 +2736,7 @@ have been licensed under extremely permissive terms.
 Copyright notices are retained in src/* files where relevant.
 ````
 
-### C071
+### C072
 
 ````text
 # This is the list of Raw Resource Handle's significant contributors.
@@ -2695,7 +2749,7 @@ Google LLC
 Chad Brokaw
 ````
 
-### C072
+### C073
 
 ````text
 Short version for non-lawyers:
@@ -2729,7 +2783,7 @@ is licensed under:
 at your option.
 ````
 
-### C073
+### C074
 
 ````text
 Apache License
@@ -2952,7 +3006,7 @@ the License, but only in their entirety and only with respect to the Combined
 Software.
 ````
 
-### C074
+### C075
 
 ````text
 Copyright (c) 2020 Project Developers
@@ -2982,7 +3036,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C075
+### C076
 
 ````text
 Copyright (c) 2016 The Rust Project Developers
@@ -3012,7 +3066,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C076
+### C077
 
 ````text
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -3020,7 +3074,13 @@ This project is dual-licensed under the Unlicense and MIT licenses.
 You may use this code under the terms of either license.
 ````
 
-### C077
+### C078
+
+````text
+Copyright [2015] [Dan Burkert]
+````
+
+### C079
 
 ````text
 Copyright (c) 2020 Yevhenii Reizner
@@ -3051,66 +3111,66 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C078
-
-````text
-MIT License
-
-Copyright 2013-2014 RAD Game Tools and Valve Software
-Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
-Copyright (c) 2017 Frommi
-Copyright (c) 2017-2024 oyvindln
-
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-````
-
-### C079
-
-````text
-MIT License
-
-Copyright 2013-2014 RAD Game Tools and Valve Software
-Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
-Copyright (c) 2017 Frommi
-Copyright (c) 2017-2024 oyvindln
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-````
-
 ### C080
+
+````text
+MIT License
+
+Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+Copyright (c) 2017 Frommi
+Copyright (c) 2017-2024 oyvindln
+
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### C081
+
+````text
+MIT License
+
+Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+Copyright (c) 2017 Frommi
+Copyright (c) 2017-2024 oyvindln
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### C082
 
 ````text
 Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -3129,13 +3189,13 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ````
 
-### C081
+### C083
 
 ````text
 Copyright 2024 Radzivon Bartoshyk
 ````
 
-### C082
+### C084
 
 ````text
 Copyright (c) Radzivon Bartoshyk. All rights reserved.
@@ -3166,7 +3226,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### C083
+### C085
 
 ````text
 The MIT License (MIT)
@@ -3192,7 +3252,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C084
+### C086
 
 ````text
 MIT License
@@ -3218,7 +3278,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C085
+### C087
 
 ````text
 Copyright (c) 2020-2021  Brendan Molloy <brendan@bbqsrc.net>
@@ -3242,7 +3302,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C086
+### C088
 
 ````text
 Copyright 2018 Parity Technologies (UK) Ltd.
@@ -3265,7 +3325,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### C087
+### C089
 
 ````text
 Copyright (c) 2015 Jonathan Reem
@@ -3295,7 +3355,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C088
+### C090
 
 ````text
 Copyright (c) 2013-2025 The rust-url developers
@@ -3325,7 +3385,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C089
+### C091
 
 ````text
 Copyright (c) 2015 nwin
@@ -3355,7 +3415,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C090
+### C092
 
 ````text
 Copyright (c) 2020-2021 Joshua Barretto
@@ -3385,7 +3445,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C091
+### C093
 
 ````text
 Copyright (c) 2015 The quick-error Developers
@@ -3409,7 +3469,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C092
+### C094
 
 ````text
 The MIT License (MIT)
@@ -3437,7 +3497,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C093
+### C095
 
 ````text
 MIT License
@@ -3463,7 +3523,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C094
+### C096
 
 ````text
 MIT License
@@ -3489,7 +3549,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C095
+### C097
 
 ````text
 Copyright (c) 2020 Osspial
@@ -3505,7 +3565,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ````
 
-### C096
+### C098
 
 ````text
 Copyright (c) 2022 Eyal Kalderon
@@ -3535,7 +3595,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C097
+### C099
 
 ````text
 MIT License
@@ -3561,7 +3621,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C098
+### C100
+
+````text
+MIT License
+
+Copyright (c) 2020 Bilal Elmoussaoui
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### C101
 
 ````text
 Short version for non-lawyers:
@@ -3595,7 +3681,7 @@ is licensed under:
 at your option.
 ````
 
-### C099
+### C102
 
 ````text
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
@@ -3625,13 +3711,13 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C100
+### C103
 
 ````text
 Copyright Individual contributors
 ````
 
-### C101
+### C104
 
 ````text
 Copyright 2015 Nicholas Allegra (comex).
@@ -3649,7 +3735,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ````
 
-### C102
+### C105
 
 ````text
 The MIT License (MIT)
@@ -3675,7 +3761,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C103
+### C106
 
 ````text
 MIT License
@@ -3701,7 +3787,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C104
+### C107
 
 ````text
 Copyright (c) 2019 Carl Lerche
@@ -3731,7 +3817,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C105
+### C108
 
 ````text
 Copyright (c) 2018 The Servo Project Developers
@@ -3761,7 +3847,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C106
+### C109
 
 ````text
 Copyright (c) 2018 Lucas Timmins & Victor Berger
@@ -3785,7 +3871,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C107
+### C110
 
 ````text
 MIT License
@@ -3811,7 +3897,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C108
+### C111
 
 ````text
 Copyright (c) 2022 Yevhenii Reizner
@@ -3835,7 +3921,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C109
+### C112
 
 ````text
 Copyright (c) 2015 Steven Allen
@@ -3865,7 +3951,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C110
+### C113
 
 ````text
 MIT License
@@ -3891,7 +3977,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C111
+### C114
 
 ````text
 Copyright (c) 2011 Google Inc. All rights reserved.
@@ -3926,7 +4012,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### C112
+### C115
 
 ````text
 Copyright (c) 2019 Tokio Contributors
@@ -3956,7 +4042,33 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C113
+### C116
+
+````text
+The MIT License (MIT)
+
+Copyright (c) 2014 Mathijs van de Nes
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### C117
 
 ````text
 Copyright (c) 2018 Yevhenii Reizner
@@ -3980,13 +4092,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C114
+### C118
 
 ````text
 Copyright 2017-NOW Actix Team
 ````
 
-### C115
+### C119
 
 ````text
 Copyright (c) 2022 Jacob Brown
@@ -4070,7 +4182,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C116
+### C120
 
 ````text
 UNICODE LICENSE V3
@@ -4114,7 +4226,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ````
 
-### C117
+### C121
 
 ````text
 Licensed under the Apache License, Version 2.0
@@ -4126,7 +4238,7 @@ notice may not be copied, modified, or distributed except
 according to those terms.
 ````
 
-### C118
+### C122
 
 ````text
 Copyright (c) 2014 The Rust Project Developers
@@ -4157,7 +4269,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C119
+### C123
 
 ````text
 Copyright 2020 the Vello Authors
@@ -4187,7 +4299,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C120
+### C124
 
 ````text
 Copyright (c) 2017 Tim Visée
@@ -4211,7 +4323,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C121
+### C125
 
 ````text
 The MIT License (MIT)
@@ -4235,7 +4347,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### C122
+### C126
 
 ````text
 Copyright (c) 2015 Elinor Berger
@@ -4259,13 +4371,3080 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### C123
+### C127
+
+````text
+wayland.xml
+Copyright © 2008-2011 Kristian Høgsberg
+    Copyright © 2010-2011 Intel Corporation
+    Copyright © 2012-2013 Collabora, Ltd.
+
+    Permission is hereby granted, free of charge, to any person
+    obtaining a copy of this software and associated documentation files
+    (the "Software"), to deal in the Software without restriction,
+    including without limitation the rights to use, copy, modify, merge,
+    publish, distribute, sublicense, and/or sell copies of the Software,
+    and to permit persons to whom the Software is furnished to do so,
+    subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the
+    next paragraph) shall be included in all copies or substantial
+    portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+    BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+    ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+````
+
+### C128
+
+````text
+Copyright © 2008-2013 Kristian Høgsberg
+Copyright © 2010-2013 Intel Corporation
+Copyright © 2013      Rafael Antognolli
+Copyright © 2013      Jasper St. Pierre
+Copyright © 2014      Jonas Ådahl
+Copyright © 2014      Jason Ekstrand
+Copyright © 2014-2015 Collabora, Ltd.
+Copyright © 2015      Red Hat Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+---
+
+The above is the version of the MIT "Expat" License used by X.org:
+
+    http://cgit.freedesktop.org/xorg/xserver/tree/COPYING
+````
+
+### C129
+
+````text
+protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml
+Copyright © 2014, 2015 Collabora, Ltd.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/stable/presentation-time/presentation-time.xml
+Copyright © 2013-2014 Collabora, Ltd.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/stable/tablet/tablet-v2.xml
+Copyright 2014 © Stephen "Lyude" Chandler Paul
+    Copyright 2015-2024 © Red Hat, Inc.
+
+    Permission is hereby granted, free of charge, to any person
+    obtaining a copy of this software and associated documentation files
+    (the "Software"), to deal in the Software without restriction,
+    including without limitation the rights to use, copy, modify, merge,
+    publish, distribute, sublicense, and/or sell copies of the Software,
+    and to permit persons to whom the Software is furnished to do so,
+    subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the
+    next paragraph) shall be included in all copies or substantial
+    portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+    BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+    ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+protocols/stable/viewporter/viewporter.xml
+Copyright © 2013-2016 Collabora, Ltd.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/stable/xdg-shell/xdg-shell.xml
+Copyright © 2008-2013 Kristian Høgsberg
+    Copyright © 2013      Rafael Antognolli
+    Copyright © 2013      Jasper St. Pierre
+    Copyright © 2010-2013 Intel Corporation
+    Copyright © 2015-2017 Samsung Electronics Co., Ltd
+    Copyright © 2015-2017 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/alpha-modifier/alpha-modifier-v1.xml
+Copyright © 2024 Xaver Hugl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/color-management/color-management-v1.xml
+Copyright 2019 Sebastian Wick
+    Copyright 2019 Erwin Burema
+    Copyright 2020 AMD
+    Copyright 2020-2024 Collabora, Ltd.
+    Copyright 2024 Xaver Hugl
+    Copyright 2022-2025 Red Hat, Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/color-representation/color-representation-v1.xml
+Copyright 2022 Simon Ser
+    Copyright 2022 Red Hat, Inc.
+    Copyright 2022 Collabora, Ltd.
+    Copyright 2022-2025 Red Hat, Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/commit-timing/commit-timing-v1.xml
+Copyright © 2023 Valve Corporation
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/content-type/content-type-v1.xml
+Copyright © 2021 Emmanuel Gil Peyrot
+    Copyright © 2022 Xaver Hugl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/cursor-shape/cursor-shape-v1.xml
+Copyright 2018 The Chromium Authors
+    Copyright 2023 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/drm-lease/drm-lease-v1.xml
+Copyright © 2018 NXP
+    Copyright © 2019 Status Research & Development GmbH.
+    Copyright © 2021 Xaver Hugl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/ext-background-effect/ext-background-effect-v1.xml
+Copyright (C) 2015 Martin Gräßlin
+    Copyright (C) 2015 Marco Martin
+    Copyright (C) 2020 Vlad Zahorodnii
+    Copyright (C) 2024 Xaver Hugl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/ext-data-control/ext-data-control-v1.xml
+Copyright © 2018 Simon Ser
+    Copyright © 2019 Ivan Molodetskikh
+    Copyright © 2024 Neal Gompa
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+protocols/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml
+Copyright © 2018 Ilia Bozhinov
+    Copyright © 2020 Isaac Freund
+    Copyright © 2022 wb9688
+    Copyright © 2023 i509VCB
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+protocols/staging/ext-idle-notify/ext-idle-notify-v1.xml
+Copyright © 2015 Martin Gräßlin
+    Copyright © 2022 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/ext-image-capture-source/ext-image-capture-source-v1.xml
+Copyright © 2022 Andri Yngvason
+    Copyright © 2024 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml
+Copyright © 2021-2023 Andri Yngvason
+    Copyright © 2024 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/ext-session-lock/ext-session-lock-v1.xml
+Copyright 2021 Isaac Freund
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+
+protocols/staging/ext-transient-seat/ext-transient-seat-v1.xml
+Copyright © 2020 - 2023 Andri Yngvason
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/ext-workspace/ext-workspace-v1.xml
+Copyright © 2019 Christopher Billington
+    Copyright © 2020 Ilia Bozhinov
+    Copyright © 2022 Victoria Brekenfeld
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+protocols/staging/fifo/fifo-v1.xml
+Copyright © 2023 Valve Corporation
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/fractional-scale/fractional-scale-v1.xml
+Copyright © 2022 Kenny Levinsen
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml
+Copyright 2016 The Chromium Authors.
+    Copyright 2017 Intel Corporation
+    Copyright 2018 Collabora, Ltd
+    Copyright 2021 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/pointer-warp/pointer-warp-v1.xml
+Copyright © 2024 Neal Gompa
+    Copyright © 2024 Xaver Hugl
+    Copyright © 2024 Matthias Klumpp
+    Copyright © 2024 Vlad Zahorodnii
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/security-context/security-context-v1.xml
+Copyright © 2021 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/single-pixel-buffer/single-pixel-buffer-v1.xml
+Copyright © 2022 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/tearing-control/tearing-control-v1.xml
+Copyright © 2021 Xaver Hugl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-activation/xdg-activation-v1.xml
+Copyright © 2020 Aleix Pol Gonzalez <aleixpol@kde.org>
+    Copyright © 2020 Carlos Garnacho <carlosg@gnome.org>
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-dialog/xdg-dialog-v1.xml
+Copyright © 2023 Carlos Garnacho
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-session-management/xdg-session-management-v1.xml
+Copyright 2018 Mike Blumenkrantz
+    Copyright 2018 Samsung Electronics Co., Ltd
+    Copyright 2018 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-system-bell/xdg-system-bell-v1.xml
+Copyright © 2016, 2023 Red Hat
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-toplevel-drag/xdg-toplevel-drag-v1.xml
+Copyright 2023 David Redondo
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-toplevel-icon/xdg-toplevel-icon-v1.xml
+Copyright © 2023-2024 Matthias Klumpp
+    Copyright ©      2024 David Edmundson
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xdg-toplevel-tag/xdg-toplevel-tag-v1.xml
+Copyright © 2024 Xaver Hugl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/staging/xwayland-shell/xwayland-shell-v1.xml
+Copyright © 2022 Joshua Ashton
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/fullscreen-shell/fullscreen-shell-unstable-v1.xml
+Copyright © 2016 Yong Bakos
+    Copyright © 2015 Jason Ekstrand
+    Copyright © 2015 Jonas Ådahl
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/idle-inhibit/idle-inhibit-unstable-v1.xml
+Copyright © 2015 Samsung Electronics Co., Ltd
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/input-method/input-method-unstable-v1.xml
+Copyright © 2012, 2013 Intel Corporation
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/input-timestamps/input-timestamps-unstable-v1.xml
+Copyright © 2017 Collabora, Ltd.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml
+Copyright © 2017 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/linux-explicit-synchronization/linux-explicit-synchronization-unstable-v1.xml
+Copyright 2016 The Chromium Authors.
+    Copyright 2017 Intel Corporation
+    Copyright 2018 Collabora, Ltd
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/pointer-constraints/pointer-constraints-unstable-v1.xml
+Copyright © 2014      Jonas Ådahl
+    Copyright © 2015      Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/pointer-gestures/pointer-gestures-unstable-v1.xml
+Copyright © 2015, 2021 Red Hat Inc.
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+protocols/unstable/primary-selection/primary-selection-unstable-v1.xml
+Copyright © 2015, 2016 Red Hat
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/relative-pointer/relative-pointer-unstable-v1.xml
+Copyright © 2014      Jonas Ådahl
+    Copyright © 2015      Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/tablet/tablet-unstable-v1.xml
+Copyright 2014 © Stephen "Lyude" Chandler Paul
+    Copyright 2015-2016 © Red Hat, Inc.
+
+    Permission is hereby granted, free of charge, to any person
+    obtaining a copy of this software and associated documentation files
+    (the "Software"), to deal in the Software without restriction,
+    including without limitation the rights to use, copy, modify, merge,
+    publish, distribute, sublicense, and/or sell copies of the Software,
+    and to permit persons to whom the Software is furnished to do so,
+    subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the
+    next paragraph) shall be included in all copies or substantial
+    portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+    BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+    ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+protocols/unstable/text-input/text-input-unstable-v1.xml
+Copyright © 2012, 2013 Intel Corporation
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/text-input/text-input-unstable-v3.xml
+Copyright © 2012, 2013 Intel Corporation
+    Copyright © 2015, 2016 Jan Arne Petersen
+    Copyright © 2017, 2018 Red Hat, Inc.
+    Copyright © 2018       Purism SPC
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+protocols/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml
+Copyright © 2018 Simon Ser
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/xdg-foreign/xdg-foreign-unstable-v1.xml
+Copyright © 2015-2016 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/xdg-foreign/xdg-foreign-unstable-v2.xml
+Copyright © 2015-2016 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/xdg-output/xdg-output-unstable-v1.xml
+Copyright © 2017 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/unstable/xwayland-keyboard-grab/xwayland-keyboard-grab-unstable-v1.xml
+Copyright © 2017 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+````
+
+### C130
+
+````text
+protocols/xx-input-method/xx-input-method-v2.xml
+Copyright © 2008-2011 Kristian Høgsberg
+    Copyright © 2010-2011 Intel Corporation
+    Copyright © 2012-2013 Collabora, Ltd.
+    Copyright © 2012, 2013 Intel Corporation
+    Copyright © 2015, 2016 Jan Arne Petersen
+    Copyright © 2017, 2018 Red Hat, Inc.
+    Copyright © 2018       Purism SPC
+    Copyright © 2025       DorotaC
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/xx-session-management/xx-session-management-v1.xml
+Copyright 2018 Mike Blumenkrantz
+    Copyright 2018 Samsung Electronics Co., Ltd
+    Copyright 2018 Red Hat Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+````
+
+### C131
+
+````text
+protocols/gtk-primary-selection.xml
+Copyright © 2015, 2016 Red Hat
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/input-method-unstable-v2.xml
+Copyright © 2008-2011 Kristian Høgsberg
+    Copyright © 2010-2011 Intel Corporation
+    Copyright © 2012-2013 Collabora, Ltd.
+    Copyright © 2012, 2013 Intel Corporation
+    Copyright © 2015, 2016 Jan Arne Petersen
+    Copyright © 2017, 2018 Red Hat, Inc.
+    Copyright © 2018       Purism SPC
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+protocols/server-decoration.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+protocols/virtual-keyboard-unstable-v1.xml
+Copyright © 2008-2011  Kristian Høgsberg
+    Copyright © 2010-2013  Intel Corporation
+    Copyright © 2012-2013  Collabora, Ltd.
+    Copyright © 2018       Purism SPC
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+````
+
+### C132
+
+````text
+GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 2.1, February 1999
+
+ Copyright (C) 1991, 1999 Free Software Foundation, Inc.
+	51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+[This is the first released version of the Lesser GPL.  It also counts
+ as the successor of the GNU Library Public License, version 2, hence
+ the version number 2.1.]
+
+                            Preamble
+
+  The licenses for most software are designed to take away your
+freedom to share and change it.  By contrast, the GNU General Public
+Licenses are intended to guarantee your freedom to share and change
+free software--to make sure the software is free for all its users.
+
+  This license, the Lesser General Public License, applies to some
+specially designated software packages--typically libraries--of the
+Free Software Foundation and other authors who decide to use it.  You
+can use it too, but we suggest you first think carefully about whether
+this license or the ordinary General Public License is the better
+strategy to use in any particular case, based on the explanations
+below.
+
+  When we speak of free software, we are referring to freedom of use,
+not price.  Our General Public Licenses are designed to make sure that
+you have the freedom to distribute copies of free software (and charge
+for this service if you wish); that you receive source code or can get
+it if you want it; that you can change the software and use pieces of
+it in new free programs; and that you are informed that you can do
+these things.
+
+  To protect your rights, we need to make restrictions that forbid
+distributors to deny you these rights or to ask you to surrender these
+rights.  These restrictions translate to certain responsibilities for
+you if you distribute copies of the library or if you modify it.
+
+  For example, if you distribute copies of the library, whether gratis
+or for a fee, you must give the recipients all the rights that we gave
+you.  You must make sure that they, too, receive or can get the source
+code.  If you link other code with the library, you must provide
+complete object files to the recipients, so that they can relink them
+with the library after making changes to the library and recompiling
+it.  And you must show them these terms so they know their rights.
+
+  We protect your rights with a two-step method: (1) we copyright the
+library, and (2) we offer you this license, which gives you legal
+permission to copy, distribute and/or modify the library.
+
+  To protect each distributor, we want to make it very clear that
+there is no warranty for the free library.  Also, if the library is
+modified by someone else and passed on, the recipients should know
+that what they have is not the original version, so that the original
+author's reputation will not be affected by problems that might be
+introduced by others.
+
+
+  Finally, software patents pose a constant threat to the existence of
+any free program.  We wish to make sure that a company cannot
+effectively restrict the users of a free program by obtaining a
+restrictive license from a patent holder.  Therefore, we insist that
+any patent license obtained for a version of the library must be
+consistent with the full freedom of use specified in this license.
+
+  Most GNU software, including some libraries, is covered by the
+ordinary GNU General Public License.  This license, the GNU Lesser
+General Public License, applies to certain designated libraries, and
+is quite different from the ordinary General Public License.  We use
+this license for certain libraries in order to permit linking those
+libraries into non-free programs.
+
+  When a program is linked with a library, whether statically or using
+a shared library, the combination of the two is legally speaking a
+combined work, a derivative of the original library.  The ordinary
+General Public License therefore permits such linking only if the
+entire combination fits its criteria of freedom.  The Lesser General
+Public License permits more lax criteria for linking other code with
+the library.
+
+  We call this license the "Lesser" General Public License because it
+does Less to protect the user's freedom than the ordinary General
+Public License.  It also provides other free software developers Less
+of an advantage over competing non-free programs.  These disadvantages
+are the reason we use the ordinary General Public License for many
+libraries.  However, the Lesser license provides advantages in certain
+special circumstances.
+
+  For example, on rare occasions, there may be a special need to
+encourage the widest possible use of a certain library, so that it
+becomes a de-facto standard.  To achieve this, non-free programs must
+be allowed to use the library.  A more frequent case is that a free
+library does the same job as widely used non-free libraries.  In this
+case, there is little to gain by limiting the free library to free
+software only, so we use the Lesser General Public License.
+
+  In other cases, permission to use a particular library in non-free
+programs enables a greater number of people to use a large body of
+free software.  For example, permission to use the GNU C Library in
+non-free programs enables many more people to use the whole GNU
+operating system, as well as its variant, the GNU/Linux operating
+system.
+
+  Although the Lesser General Public License is Less protective of the
+users' freedom, it does ensure that the user of a program that is
+linked with the Library has the freedom and the wherewithal to run
+that program using a modified version of the Library.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.  Pay close attention to the difference between a
+"work based on the library" and a "work that uses the library".  The
+former contains code derived from the library, whereas the latter must
+be combined with the library in order to run.
+
+
+                  GNU LESSER GENERAL PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. This License Agreement applies to any software library or other
+program which contains a notice placed by the copyright holder or
+other authorized party saying it may be distributed under the terms of
+this Lesser General Public License (also called "this License").
+Each licensee is addressed as "you".
+
+  A "library" means a collection of software functions and/or data
+prepared so as to be conveniently linked with application programs
+(which use some of those functions and data) to form executables.
+
+  The "Library", below, refers to any such software library or work
+which has been distributed under these terms.  A "work based on the
+Library" means either the Library or any derivative work under
+copyright law: that is to say, a work containing the Library or a
+portion of it, either verbatim or with modifications and/or translated
+straightforwardly into another language.  (Hereinafter, translation is
+included without limitation in the term "modification".)
+
+  "Source code" for a work means the preferred form of the work for
+making modifications to it.  For a library, complete source code means
+all the source code for all modules it contains, plus any associated
+interface definition files, plus the scripts used to control
+compilation and installation of the library.
+
+  Activities other than copying, distribution and modification are not
+covered by this License; they are outside its scope.  The act of
+running a program using the Library is not restricted, and output from
+such a program is covered only if its contents constitute a work based
+on the Library (independent of the use of the Library in a tool for
+writing it).  Whether that is true depends on what the Library does
+and what the program that uses the Library does.
+
+  1. You may copy and distribute verbatim copies of the Library's
+complete source code as you receive it, in any medium, provided that
+you conspicuously and appropriately publish on each copy an
+appropriate copyright notice and disclaimer of warranty; keep intact
+all the notices that refer to this License and to the absence of any
+warranty; and distribute a copy of this License along with the
+Library.
+
+  You may charge a fee for the physical act of transferring a copy,
+and you may at your option offer warranty protection in exchange for a
+fee.
+
+
+  2. You may modify your copy or copies of the Library or any portion
+of it, thus forming a work based on the Library, and copy and
+distribute such modifications or work under the terms of Section 1
+above, provided that you also meet all of these conditions:
+
+    a) The modified work must itself be a software library.
+
+    b) You must cause the files modified to carry prominent notices
+    stating that you changed the files and the date of any change.
+
+    c) You must cause the whole of the work to be licensed at no
+    charge to all third parties under the terms of this License.
+
+    d) If a facility in the modified Library refers to a function or a
+    table of data to be supplied by an application program that uses
+    the facility, other than as an argument passed when the facility
+    is invoked, then you must make a good faith effort to ensure that,
+    in the event an application does not supply such function or
+    table, the facility still operates, and performs whatever part of
+    its purpose remains meaningful.
+
+    (For example, a function in a library to compute square roots has
+    a purpose that is entirely well-defined independent of the
+    application.  Therefore, Subsection 2d requires that any
+    application-supplied function or table used by this function must
+    be optional: if the application does not supply it, the square
+    root function must still compute square roots.)
+
+These requirements apply to the modified work as a whole.  If
+identifiable sections of that work are not derived from the Library,
+and can be reasonably considered independent and separate works in
+themselves, then this License, and its terms, do not apply to those
+sections when you distribute them as separate works.  But when you
+distribute the same sections as part of a whole which is a work based
+on the Library, the distribution of the whole must be on the terms of
+this License, whose permissions for other licensees extend to the
+entire whole, and thus to each and every part regardless of who wrote
+it.
+
+Thus, it is not the intent of this section to claim rights or contest
+your rights to work written entirely by you; rather, the intent is to
+exercise the right to control the distribution of derivative or
+collective works based on the Library.
+
+In addition, mere aggregation of another work not based on the Library
+with the Library (or with a work based on the Library) on a volume of
+a storage or distribution medium does not bring the other work under
+the scope of this License.
+
+  3. You may opt to apply the terms of the ordinary GNU General Public
+License instead of this License to a given copy of the Library.  To do
+this, you must alter all the notices that refer to this License, so
+that they refer to the ordinary GNU General Public License, version 2,
+instead of to this License.  (If a newer version than version 2 of the
+ordinary GNU General Public License has appeared, then you can specify
+that version instead if you wish.)  Do not make any other change in
+these notices.
+
+
+  Once this change is made in a given copy, it is irreversible for
+that copy, so the ordinary GNU General Public License applies to all
+subsequent copies and derivative works made from that copy.
+
+  This option is useful when you wish to copy part of the code of
+the Library into a program that is not a library.
+
+  4. You may copy and distribute the Library (or a portion or
+derivative of it, under Section 2) in object code or executable form
+under the terms of Sections 1 and 2 above provided that you accompany
+it with the complete corresponding machine-readable source code, which
+must be distributed under the terms of Sections 1 and 2 above on a
+medium customarily used for software interchange.
+
+  If distribution of object code is made by offering access to copy
+from a designated place, then offering equivalent access to copy the
+source code from the same place satisfies the requirement to
+distribute the source code, even though third parties are not
+compelled to copy the source along with the object code.
+
+  5. A program that contains no derivative of any portion of the
+Library, but is designed to work with the Library by being compiled or
+linked with it, is called a "work that uses the Library".  Such a
+work, in isolation, is not a derivative work of the Library, and
+therefore falls outside the scope of this License.
+
+  However, linking a "work that uses the Library" with the Library
+creates an executable that is a derivative of the Library (because it
+contains portions of the Library), rather than a "work that uses the
+library".  The executable is therefore covered by this License.
+Section 6 states terms for distribution of such executables.
+
+  When a "work that uses the Library" uses material from a header file
+that is part of the Library, the object code for the work may be a
+derivative work of the Library even though the source code is not.
+Whether this is true is especially significant if the work can be
+linked without the Library, or if the work is itself a library.  The
+threshold for this to be true is not precisely defined by law.
+
+  If such an object file uses only numerical parameters, data
+structure layouts and accessors, and small macros and small inline
+functions (ten lines or less in length), then the use of the object
+file is unrestricted, regardless of whether it is legally a derivative
+work.  (Executables containing this object code plus portions of the
+Library will still fall under Section 6.)
+
+  Otherwise, if the work is a derivative of the Library, you may
+distribute the object code for the work under the terms of Section 6.
+Any executables containing that work also fall under Section 6,
+whether or not they are linked directly with the Library itself.
+
+
+  6. As an exception to the Sections above, you may also combine or
+link a "work that uses the Library" with the Library to produce a
+work containing portions of the Library, and distribute that work
+under terms of your choice, provided that the terms permit
+modification of the work for the customer's own use and reverse
+engineering for debugging such modifications.
+
+  You must give prominent notice with each copy of the work that the
+Library is used in it and that the Library and its use are covered by
+this License.  You must supply a copy of this License.  If the work
+during execution displays copyright notices, you must include the
+copyright notice for the Library among them, as well as a reference
+directing the user to the copy of this License.  Also, you must do one
+of these things:
+
+    a) Accompany the work with the complete corresponding
+    machine-readable source code for the Library including whatever
+    changes were used in the work (which must be distributed under
+    Sections 1 and 2 above); and, if the work is an executable linked
+    with the Library, with the complete machine-readable "work that
+    uses the Library", as object code and/or source code, so that the
+    user can modify the Library and then relink to produce a modified
+    executable containing the modified Library.  (It is understood
+    that the user who changes the contents of definitions files in the
+    Library will not necessarily be able to recompile the application
+    to use the modified definitions.)
+
+    b) Use a suitable shared library mechanism for linking with the
+    Library.  A suitable mechanism is one that (1) uses at run time a
+    copy of the library already present on the user's computer system,
+    rather than copying library functions into the executable, and (2)
+    will operate properly with a modified version of the library, if
+    the user installs one, as long as the modified version is
+    interface-compatible with the version that the work was made with.
+
+    c) Accompany the work with a written offer, valid for at least
+    three years, to give the same user the materials specified in
+    Subsection 6a, above, for a charge no more than the cost of
+    performing this distribution.
+
+    d) If distribution of the work is made by offering access to copy
+    from a designated place, offer equivalent access to copy the above
+    specified materials from the same place.
+
+    e) Verify that the user has already received a copy of these
+    materials or that you have already sent this user a copy.
+
+  For an executable, the required form of the "work that uses the
+Library" must include any data and utility programs needed for
+reproducing the executable from it.  However, as a special exception,
+the materials to be distributed need not include anything that is
+normally distributed (in either source or binary form) with the major
+components (compiler, kernel, and so on) of the operating system on
+which the executable runs, unless that component itself accompanies
+the executable.
+
+  It may happen that this requirement contradicts the license
+restrictions of other proprietary libraries that do not normally
+accompany the operating system.  Such a contradiction means you cannot
+use both them and the Library together in an executable that you
+distribute.
+
+
+  7. You may place library facilities that are a work based on the
+Library side-by-side in a single library together with other library
+facilities not covered by this License, and distribute such a combined
+library, provided that the separate distribution of the work based on
+the Library and of the other library facilities is otherwise
+permitted, and provided that you do these two things:
+
+    a) Accompany the combined library with a copy of the same work
+    based on the Library, uncombined with any other library
+    facilities.  This must be distributed under the terms of the
+    Sections above.
+
+    b) Give prominent notice with the combined library of the fact
+    that part of it is a work based on the Library, and explaining
+    where to find the accompanying uncombined form of the same work.
+
+  8. You may not copy, modify, sublicense, link with, or distribute
+the Library except as expressly provided under this License.  Any
+attempt otherwise to copy, modify, sublicense, link with, or
+distribute the Library is void, and will automatically terminate your
+rights under this License.  However, parties who have received copies,
+or rights, from you under this License will not have their licenses
+terminated so long as such parties remain in full compliance.
+
+  9. You are not required to accept this License, since you have not
+signed it.  However, nothing else grants you permission to modify or
+distribute the Library or its derivative works.  These actions are
+prohibited by law if you do not accept this License.  Therefore, by
+modifying or distributing the Library (or any work based on the
+Library), you indicate your acceptance of this License to do so, and
+all its terms and conditions for copying, distributing or modifying
+the Library or works based on it.
+
+  10. Each time you redistribute the Library (or any work based on the
+Library), the recipient automatically receives a license from the
+original licensor to copy, distribute, link with or modify the Library
+subject to these terms and conditions.  You may not impose any further
+restrictions on the recipients' exercise of the rights granted herein.
+You are not responsible for enforcing compliance by third parties with
+this License.
+
+
+  11. If, as a consequence of a court judgment or allegation of patent
+infringement or for any other reason (not limited to patent issues),
+conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot
+distribute so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you
+may not distribute the Library at all.  For example, if a patent
+license would not permit royalty-free redistribution of the Library by
+all those who receive copies directly or indirectly through you, then
+the only way you could satisfy both it and this License would be to
+refrain entirely from distribution of the Library.
+
+If any portion of this section is held invalid or unenforceable under
+any particular circumstance, the balance of the section is intended to
+apply, and the section as a whole is intended to apply in other
+circumstances.
+
+It is not the purpose of this section to induce you to infringe any
+patents or other property right claims or to contest validity of any
+such claims; this section has the sole purpose of protecting the
+integrity of the free software distribution system which is
+implemented by public license practices.  Many people have made
+generous contributions to the wide range of software distributed
+through that system in reliance on consistent application of that
+system; it is up to the author/donor to decide if he or she is willing
+to distribute software through any other system and a licensee cannot
+impose that choice.
+
+This section is intended to make thoroughly clear what is believed to
+be a consequence of the rest of this License.
+
+  12. If the distribution and/or use of the Library is restricted in
+certain countries either by patents or by copyrighted interfaces, the
+original copyright holder who places the Library under this License
+may add an explicit geographical distribution limitation excluding those
+countries, so that distribution is permitted only in or among
+countries not thus excluded.  In such case, this License incorporates
+the limitation as if written in the body of this License.
+
+  13. The Free Software Foundation may publish revised and/or new
+versions of the Lesser General Public License from time to time.
+Such new versions will be similar in spirit to the present version,
+but may differ in detail to address new problems or concerns.
+
+Each version is given a distinguishing version number.  If the Library
+specifies a version number of this License which applies to it and
+"any later version", you have the option of following the terms and
+conditions either of that version or of any later version published by
+the Free Software Foundation.  If the Library does not specify a
+license version number, you may choose any version ever published by
+the Free Software Foundation.
+
+
+  14. If you wish to incorporate parts of the Library into other free
+programs whose distribution conditions are incompatible with these,
+write to the author to ask for permission.  For software which is
+copyrighted by the Free Software Foundation, write to the Free
+Software Foundation; we sometimes make exceptions for this.  Our
+decision will be guided by the two goals of preserving the free status
+of all derivatives of our free software and of promoting the sharing
+and reuse of software generally.
+
+                            NO WARRANTY
+
+  15. BECAUSE THE LIBRARY IS LICENSED FREE OF CHARGE, THERE IS NO
+WARRANTY FOR THE LIBRARY, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
+EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR
+OTHER PARTIES PROVIDE THE LIBRARY "AS IS" WITHOUT WARRANTY OF ANY
+KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE
+LIBRARY IS WITH YOU.  SHOULD THE LIBRARY PROVE DEFECTIVE, YOU ASSUME
+THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN
+WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY
+AND/OR REDISTRIBUTE THE LIBRARY AS PERMITTED ABOVE, BE LIABLE TO YOU
+FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR
+CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE
+LIBRARY (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING
+RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A
+FAILURE OF THE LIBRARY TO OPERATE WITH ANY OTHER SOFTWARE), EVEN IF
+SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGES.
+
+                     END OF TERMS AND CONDITIONS
+
+
+           How to Apply These Terms to Your New Libraries
+
+  If you develop a new library, and you want it to be of the greatest
+possible use to the public, we recommend making it free software that
+everyone can redistribute and change.  You can do so by permitting
+redistribution under these terms (or, alternatively, under the terms
+of the ordinary General Public License).
+
+  To apply these terms, attach the following notices to the library.
+It is safest to attach them to the start of each source file to most
+effectively convey the exclusion of warranty; and each file should
+have at least the "copyright" line and a pointer to where the full
+notice is found.
+
+
+    <one line to give the library's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This library is free software; you can redistribute it and/or
+    modify it under the terms of the GNU Lesser General Public
+    License as published by the Free Software Foundation; either
+    version 2.1 of the License, or (at your option) any later version.
+
+    This library is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+    Lesser General Public License for more details.
+
+    You should have received a copy of the GNU Lesser General Public
+    License along with this library; if not, write to the Free Software
+    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+
+Also add information on how to contact you by electronic and paper mail.
+
+You should also get your employer (if you work as a programmer) or
+your school, if any, to sign a "copyright disclaimer" for the library,
+if necessary.  Here is a sample; alter the names:
+
+  Yoyodyne, Inc., hereby disclaims all copyright interest in the
+  library `Frob' (a library for tweaking knobs) written by James
+  Random Hacker.
+
+  <signature of Ty Coon>, 1 April 1990
+  Ty Coon, President of Vice
+
+That's all there is to it!
+````
+
+### C133
+
+````text
+Copyright (c) <year> <owner>. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE
+USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+````
+
+### C134
+
+````text
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights (defined below) upon the creator
+and subsequent owner(s) (each and all, an "owner") of an original work of
+authorship and/or a database (each, a "Work").
+
+Certain owners wish to permanently relinquish those rights to a Work for
+the purpose of contributing to a commons of creative, cultural and
+scientific works ("Commons") that the public can reliably and without fear
+of later claims of infringement build upon, modify, incorporate in other
+works, reuse and redistribute as freely as possible in any form whatsoever
+and for any purposes, including without limitation commercial purposes.
+These owners may contribute to the Commons to promote the ideal of a free
+culture and the further production of creative, cultural and scientific
+works, or to gain reputation or greater distribution for their Work in
+part through the use and efforts of others.
+
+For these and/or other purposes and motivations, and without any
+expectation of additional consideration or compensation, the person
+associating CC0 with a Work (the "Affirmer"), to the extent that he or she
+is an owner of Copyright and Related Rights in the Work, voluntarily
+elects to apply CC0 to the Work and publicly distribute the Work under its
+terms, with knowledge of his or her Copyright and Related Rights in the
+Work and the meaning and intended legal effect of CC0 on those rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights ("Copyright and
+Related Rights"). Copyright and Related Rights include, but are not
+limited to, the following:
+
+  i. the right to reproduce, adapt, distribute, perform, display,
+     communicate, and translate a Work;
+ ii. moral rights retained by the original author(s) and/or performer(s);
+iii. publicity and privacy rights pertaining to a person's image or
+     likeness depicted in a Work;
+ iv. rights protecting against unfair competition in regards to a Work,
+     subject to the limitations in paragraph 4(a), below;
+  v. rights protecting the extraction, dissemination, use and reuse of data
+     in a Work;
+ vi. database rights (such as those arising under Directive 96/9/EC of the
+     European Parliament and of the Council of 11 March 1996 on the legal
+     protection of databases, and under any national implementation
+     thereof, including any amended or successor version of such
+     directive); and
+vii. other similar, equivalent or corresponding rights throughout the
+     world based on applicable law or treaty, and any national
+     implementations thereof.
+
+2. Waiver. To the greatest extent permitted by, but not in contravention
+of, applicable law, Affirmer hereby overtly, fully, permanently,
+irrevocably and unconditionally waives, abandons, and surrenders all of
+Affirmer's Copyright and Related Rights and associated claims and causes
+of action, whether now known or unknown (including existing as well as
+future claims and causes of action), in the Work (i) in all territories
+worldwide, (ii) for the maximum duration provided by applicable law or
+treaty (including future time extensions), (iii) in any current or future
+medium and for any number of copies, and (iv) for any purpose whatsoever,
+including without limitation commercial, advertising or promotional
+purposes (the "Waiver"). Affirmer makes the Waiver for the benefit of each
+member of the public at large and to the detriment of Affirmer's heirs and
+successors, fully intending that such Waiver shall not be subject to
+revocation, rescission, cancellation, termination, or any other legal or
+equitable action to disrupt the quiet enjoyment of the Work by the public
+as contemplated by Affirmer's express Statement of Purpose.
+
+3. Public License Fallback. Should any part of the Waiver for any reason
+be judged legally invalid or ineffective under applicable law, then the
+Waiver shall be preserved to the maximum extent permitted taking into
+account Affirmer's express Statement of Purpose. In addition, to the
+extent the Waiver is so judged Affirmer hereby grants to each affected
+person a royalty-free, non transferable, non sublicensable, non exclusive,
+irrevocable and unconditional license to exercise Affirmer's Copyright and
+Related Rights in the Work (i) in all territories worldwide, (ii) for the
+maximum duration provided by applicable law or treaty (including future
+time extensions), (iii) in any current or future medium and for any number
+of copies, and (iv) for any purpose whatsoever, including without
+limitation commercial, advertising or promotional purposes (the
+"License"). The License shall be deemed effective as of the date CC0 was
+applied by Affirmer to the Work. Should any part of the License for any
+reason be judged legally invalid or ineffective under applicable law, such
+partial invalidity or ineffectiveness shall not invalidate the remainder
+of the License, and in such case Affirmer hereby affirms that he or she
+will not (i) exercise any of his or her remaining Copyright and Related
+Rights in the Work or (ii) assert any associated claims and causes of
+action with respect to the Work, in either case contrary to Affirmer's
+express Statement of Purpose.
+
+4. Limitations and Disclaimers.
+
+ a. No trademark or patent rights held by Affirmer are waived, abandoned,
+    surrendered, licensed or otherwise affected by this document.
+ b. Affirmer offers the Work as-is and makes no representations or
+    warranties of any kind concerning the Work, express, implied,
+    statutory or otherwise, including without limitation warranties of
+    title, merchantability, fitness for a particular purpose, non
+    infringement, or the absence of latent or other defects, accuracy, or
+    the present or absence of errors, whether or not discoverable, all to
+    the greatest extent permissible under applicable law.
+ c. Affirmer disclaims responsibility for clearing rights of other persons
+    that may apply to the Work or any use thereof, including without
+    limitation any person's Copyright and Related Rights in the Work.
+    Further, Affirmer disclaims responsibility for obtaining any necessary
+    consents, permissions or other rights required for any use of the
+    Work.
+ d. Affirmer understands and acknowledges that Creative Commons is not a
+    party to this document and has no duty or obligation with respect to
+    this CC0 or use of the Work.
+````
+
+### C135
+
+````text
+GNU LESSER GENERAL PUBLIC LICENSE
+
+Version 2.1, February 1999
+
+Copyright (C) 1991, 1999 Free Software Foundation, Inc.
+
+51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+
+Everyone is permitted to copy and distribute verbatim copies of this license
+document, but changing it is not allowed.
+
+[This is the first released version of the Lesser GPL. It also counts as the
+successor of the GNU Library Public License, version 2, hence the version
+number 2.1.]
+
+Preamble
+
+The licenses for most software are designed to take away your freedom to share
+and change it. By contrast, the GNU General Public Licenses are intended to
+guarantee your freedom to share and change free software--to make sure the
+software is free for all its users.
+
+This license, the Lesser General Public License, applies to some specially
+designated software packages--typically libraries--of the Free Software Foundation
+and other authors who decide to use it. You can use it too, but we suggest
+you first think carefully about whether this license or the ordinary General
+Public License is the better strategy to use in any particular case, based
+on the explanations below.
+
+When we speak of free software, we are referring to freedom of use, not price.
+Our General Public Licenses are designed to make sure that you have the freedom
+to distribute copies of free software (and charge for this service if you
+wish); that you receive source code or can get it if you want it; that you
+can change the software and use pieces of it in new free programs; and that
+you are informed that you can do these things.
+
+To protect your rights, we need to make restrictions that forbid distributors
+to deny you these rights or to ask you to surrender these rights. These restrictions
+translate to certain responsibilities for you if you distribute copies of
+the library or if you modify it.
+
+For example, if you distribute copies of the library, whether gratis or for
+a fee, you must give the recipients all the rights that we gave you. You must
+make sure that they, too, receive or can get the source code. If you link
+other code with the library, you must provide complete object files to the
+recipients, so that they can relink them with the library after making changes
+to the library and recompiling it. And you must show them these terms so they
+know their rights.
+
+We protect your rights with a two-step method: (1) we copyright the library,
+and (2) we offer you this license, which gives you legal permission to copy,
+distribute and/or modify the library.
+
+To protect each distributor, we want to make it very clear that there is no
+warranty for the free library. Also, if the library is modified by someone
+else and passed on, the recipients should know that what they have is not
+the original version, so that the original author's reputation will not be
+affected by problems that might be introduced by others.
+
+Finally, software patents pose a constant threat to the existence of any free
+program. We wish to make sure that a company cannot effectively restrict the
+users of a free program by obtaining a restrictive license from a patent holder.
+Therefore, we insist that any patent license obtained for a version of the
+library must be consistent with the full freedom of use specified in this
+license.
+
+Most GNU software, including some libraries, is covered by the ordinary GNU
+General Public License. This license, the GNU Lesser General Public License,
+applies to certain designated libraries, and is quite different from the ordinary
+General Public License. We use this license for certain libraries in order
+to permit linking those libraries into non-free programs.
+
+When a program is linked with a library, whether statically or using a shared
+library, the combination of the two is legally speaking a combined work, a
+derivative of the original library. The ordinary General Public License therefore
+permits such linking only if the entire combination fits its criteria of freedom.
+The Lesser General Public License permits more lax criteria for linking other
+code with the library.
+
+We call this license the "Lesser" General Public License because it does Less
+to protect the user's freedom than the ordinary General Public License. It
+also provides other free software developers Less of an advantage over competing
+non-free programs. These disadvantages are the reason we use the ordinary
+General Public License for many libraries. However, the Lesser license provides
+advantages in certain special circumstances.
+
+For example, on rare occasions, there may be a special need to encourage the
+widest possible use of a certain library, so that it becomes a de-facto standard.
+To achieve this, non-free programs must be allowed to use the library. A more
+frequent case is that a free library does the same job as widely used non-free
+libraries. In this case, there is little to gain by limiting the free library
+to free software only, so we use the Lesser General Public License.
+
+In other cases, permission to use a particular library in non-free programs
+enables a greater number of people to use a large body of free software. For
+example, permission to use the GNU C Library in non-free programs enables
+many more people to use the whole GNU operating system, as well as its variant,
+the GNU/Linux operating system.
+
+Although the Lesser General Public License is Less protective of the users'
+freedom, it does ensure that the user of a program that is linked with the
+Library has the freedom and the wherewithal to run that program using a modified
+version of the Library.
+
+The precise terms and conditions for copying, distribution and modification
+follow. Pay close attention to the difference between a "work based on the
+library" and a "work that uses the library". The former contains code derived
+from the library, whereas the latter must be combined with the library in
+order to run.
+
+TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+0. This License Agreement applies to any software library or other program
+which contains a notice placed by the copyright holder or other authorized
+party saying it may be distributed under the terms of this Lesser General
+Public License (also called "this License"). Each licensee is addressed as
+"you".
+
+A "library" means a collection of software functions and/or data prepared
+so as to be conveniently linked with application programs (which use some
+of those functions and data) to form executables.
+
+The "Library", below, refers to any such software library or work which has
+been distributed under these terms. A "work based on the Library" means either
+the Library or any derivative work under copyright law: that is to say, a
+work containing the Library or a portion of it, either verbatim or with modifications
+and/or translated straightforwardly into another language. (Hereinafter, translation
+is included without limitation in the term "modification".)
+
+"Source code" for a work means the preferred form of the work for making modifications
+to it. For a library, complete source code means all the source code for all
+modules it contains, plus any associated interface definition files, plus
+the scripts used to control compilation and installation of the library.
+
+Activities other than copying, distribution and modification are not covered
+by this License; they are outside its scope. The act of running a program
+using the Library is not restricted, and output from such a program is covered
+only if its contents constitute a work based on the Library (independent of
+the use of the Library in a tool for writing it). Whether that is true depends
+on what the Library does and what the program that uses the Library does.
+
+1. You may copy and distribute verbatim copies of the Library's complete source
+code as you receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice and disclaimer
+of warranty; keep intact all the notices that refer to this License and to
+the absence of any warranty; and distribute a copy of this License along with
+the Library.
+
+You may charge a fee for the physical act of transferring a copy, and you
+may at your option offer warranty protection in exchange for a fee.
+
+2. You may modify your copy or copies of the Library or any portion of it,
+thus forming a work based on the Library, and copy and distribute such modifications
+or work under the terms of Section 1 above, provided that you also meet all
+of these conditions:
+
+      a) The modified work must itself be a software library.
+
+b) You must cause the files modified to carry prominent notices stating that
+you changed the files and the date of any change.
+
+c) You must cause the whole of the work to be licensed at no charge to all
+third parties under the terms of this License.
+
+d) If a facility in the modified Library refers to a function or a table of
+data to be supplied by an application program that uses the facility, other
+than as an argument passed when the facility is invoked, then you must make
+a good faith effort to ensure that, in the event an application does not supply
+such function or table, the facility still operates, and performs whatever
+part of its purpose remains meaningful.
+
+(For example, a function in a library to compute square roots has a purpose
+that is entirely well-defined independent of the application. Therefore, Subsection
+2d requires that any application-supplied function or table used by this function
+must be optional: if the application does not supply it, the square root function
+must still compute square roots.)
+
+These requirements apply to the modified work as a whole. If identifiable
+sections of that work are not derived from the Library, and can be reasonably
+considered independent and separate works in themselves, then this License,
+and its terms, do not apply to those sections when you distribute them as
+separate works. But when you distribute the same sections as part of a whole
+which is a work based on the Library, the distribution of the whole must be
+on the terms of this License, whose permissions for other licensees extend
+to the entire whole, and thus to each and every part regardless of who wrote
+it.
+
+Thus, it is not the intent of this section to claim rights or contest your
+rights to work written entirely by you; rather, the intent is to exercise
+the right to control the distribution of derivative or collective works based
+on the Library.
+
+In addition, mere aggregation of another work not based on the Library with
+the Library (or with a work based on the Library) on a volume of a storage
+or distribution medium does not bring the other work under the scope of this
+License.
+
+3. You may opt to apply the terms of the ordinary GNU General Public License
+instead of this License to a given copy of the Library. To do this, you must
+alter all the notices that refer to this License, so that they refer to the
+ordinary GNU General Public License, version 2, instead of to this License.
+(If a newer version than version 2 of the ordinary GNU General Public License
+has appeared, then you can specify that version instead if you wish.) Do not
+make any other change in these notices.
+
+Once this change is made in a given copy, it is irreversible for that copy,
+so the ordinary GNU General Public License applies to all subsequent copies
+and derivative works made from that copy.
+
+This option is useful when you wish to copy part of the code of the Library
+into a program that is not a library.
+
+4. You may copy and distribute the Library (or a portion or derivative of
+it, under Section 2) in object code or executable form under the terms of
+Sections 1 and 2 above provided that you accompany it with the complete corresponding
+machine-readable source code, which must be distributed under the terms of
+Sections 1 and 2 above on a medium customarily used for software interchange.
+
+If distribution of object code is made by offering access to copy from a designated
+place, then offering equivalent access to copy the source code from the same
+place satisfies the requirement to distribute the source code, even though
+third parties are not compelled to copy the source along with the object code.
+
+5. A program that contains no derivative of any portion of the Library, but
+is designed to work with the Library by being compiled or linked with it,
+is called a "work that uses the Library". Such a work, in isolation, is not
+a derivative work of the Library, and therefore falls outside the scope of
+this License.
+
+However, linking a "work that uses the Library" with the Library creates an
+executable that is a derivative of the Library (because it contains portions
+of the Library), rather than a "work that uses the library". The executable
+is therefore covered by this License. Section 6 states terms for distribution
+of such executables.
+
+When a "work that uses the Library" uses material from a header file that
+is part of the Library, the object code for the work may be a derivative work
+of the Library even though the source code is not. Whether this is true is
+especially significant if the work can be linked without the Library, or if
+the work is itself a library. The threshold for this to be true is not precisely
+defined by law.
+
+If such an object file uses only numerical parameters, data structure layouts
+and accessors, and small macros and small inline functions (ten lines or less
+in length), then the use of the object file is unrestricted, regardless of
+whether it is legally a derivative work. (Executables containing this object
+code plus portions of the Library will still fall under Section 6.)
+
+Otherwise, if the work is a derivative of the Library, you may distribute
+the object code for the work under the terms of Section 6. Any executables
+containing that work also fall under Section 6, whether or not they are linked
+directly with the Library itself.
+
+6. As an exception to the Sections above, you may also combine or link a "work
+that uses the Library" with the Library to produce a work containing portions
+of the Library, and distribute that work under terms of your choice, provided
+that the terms permit modification of the work for the customer's own use
+and reverse engineering for debugging such modifications.
+
+You must give prominent notice with each copy of the work that the Library
+is used in it and that the Library and its use are covered by this License.
+You must supply a copy of this License. If the work during execution displays
+copyright notices, you must include the copyright notice for the Library among
+them, as well as a reference directing the user to the copy of this License.
+Also, you must do one of these things:
+
+a) Accompany the work with the complete corresponding machine-readable source
+code for the Library including whatever changes were used in the work (which
+must be distributed under Sections 1 and 2 above); and, if the work is an
+executable linked with the Library, with the complete machine-readable "work
+that uses the Library", as object code and/or source code, so that the user
+can modify the Library and then relink to produce a modified executable containing
+the modified Library. (It is understood that the user who changes the contents
+of definitions files in the Library will not necessarily be able to recompile
+the application to use the modified definitions.)
+
+b) Use a suitable shared library mechanism for linking with the Library. A
+suitable mechanism is one that (1) uses at run time a copy of the library
+already present on the user's computer system, rather than copying library
+functions into the executable, and (2) will operate properly with a modified
+version of the library, if the user installs one, as long as the modified
+version is interface-compatible with the version that the work was made with.
+
+c) Accompany the work with a written offer, valid for at least three years,
+to give the same user the materials specified in Subsection 6a, above, for
+a charge no more than the cost of performing this distribution.
+
+d) If distribution of the work is made by offering access to copy from a designated
+place, offer equivalent access to copy the above specified materials from
+the same place.
+
+e) Verify that the user has already received a copy of these materials or
+that you have already sent this user a copy.
+
+For an executable, the required form of the "work that uses the Library" must
+include any data and utility programs needed for reproducing the executable
+from it. However, as a special exception, the materials to be distributed
+need not include anything that is normally distributed (in either source or
+binary form) with the major components (compiler, kernel, and so on) of the
+operating system on which the executable runs, unless that component itself
+accompanies the executable.
+
+It may happen that this requirement contradicts the license restrictions of
+other proprietary libraries that do not normally accompany the operating system.
+Such a contradiction means you cannot use both them and the Library together
+in an executable that you distribute.
+
+7. You may place library facilities that are a work based on the Library side-by-side
+in a single library together with other library facilities not covered by
+this License, and distribute such a combined library, provided that the separate
+distribution of the work based on the Library and of the other library facilities
+is otherwise permitted, and provided that you do these two things:
+
+a) Accompany the combined library with a copy of the same work based on the
+Library, uncombined with any other library facilities. This must be distributed
+under the terms of the Sections above.
+
+b) Give prominent notice with the combined library of the fact that part of
+it is a work based on the Library, and explaining where to find the accompanying
+uncombined form of the same work.
+
+8. You may not copy, modify, sublicense, link with, or distribute the Library
+except as expressly provided under this License. Any attempt otherwise to
+copy, modify, sublicense, link with, or distribute the Library is void, and
+will automatically terminate your rights under this License. However, parties
+who have received copies, or rights, from you under this License will not
+have their licenses terminated so long as such parties remain in full compliance.
+
+9. You are not required to accept this License, since you have not signed
+it. However, nothing else grants you permission to modify or distribute the
+Library or its derivative works. These actions are prohibited by law if you
+do not accept this License. Therefore, by modifying or distributing the Library
+(or any work based on the Library), you indicate your acceptance of this License
+to do so, and all its terms and conditions for copying, distributing or modifying
+the Library or works based on it.
+
+10. Each time you redistribute the Library (or any work based on the Library),
+the recipient automatically receives a license from the original licensor
+to copy, distribute, link with or modify the Library subject to these terms
+and conditions. You may not impose any further restrictions on the recipients'
+exercise of the rights granted herein. You are not responsible for enforcing
+compliance by third parties with this License.
+
+11. If, as a consequence of a court judgment or allegation of patent infringement
+or for any other reason (not limited to patent issues), conditions are imposed
+on you (whether by court order, agreement or otherwise) that contradict the
+conditions of this License, they do not excuse you from the conditions of
+this License. If you cannot distribute so as to satisfy simultaneously your
+obligations under this License and any other pertinent obligations, then as
+a consequence you may not distribute the Library at all. For example, if a
+patent license would not permit royalty-free redistribution of the Library
+by all those who receive copies directly or indirectly through you, then the
+only way you could satisfy both it and this License would be to refrain entirely
+from distribution of the Library.
+
+If any portion of this section is held invalid or unenforceable under any
+particular circumstance, the balance of the section is intended to apply,
+and the section as a whole is intended to apply in other circumstances.
+
+It is not the purpose of this section to induce you to infringe any patents
+or other property right claims or to contest validity of any such claims;
+this section has the sole purpose of protecting the integrity of the free
+software distribution system which is implemented by public license practices.
+Many people have made generous contributions to the wide range of software
+distributed through that system in reliance on consistent application of that
+system; it is up to the author/donor to decide if he or she is willing to
+distribute software through any other system and a licensee cannot impose
+that choice.
+
+This section is intended to make thoroughly clear what is believed to be a
+consequence of the rest of this License.
+
+12. If the distribution and/or use of the Library is restricted in certain
+countries either by patents or by copyrighted interfaces, the original copyright
+holder who places the Library under this License may add an explicit geographical
+distribution limitation excluding those countries, so that distribution is
+permitted only in or among countries not thus excluded. In such case, this
+License incorporates the limitation as if written in the body of this License.
+
+13. The Free Software Foundation may publish revised and/or new versions of
+the Lesser General Public License from time to time. Such new versions will
+be similar in spirit to the present version, but may differ in detail to address
+new problems or concerns.
+
+Each version is given a distinguishing version number. If the Library specifies
+a version number of this License which applies to it and "any later version",
+you have the option of following the terms and conditions either of that version
+or of any later version published by the Free Software Foundation. If the
+Library does not specify a license version number, you may choose any version
+ever published by the Free Software Foundation.
+
+14. If you wish to incorporate parts of the Library into other free programs
+whose distribution conditions are incompatible with these, write to the author
+to ask for permission. For software which is copyrighted by the Free Software
+Foundation, write to the Free Software Foundation; we sometimes make exceptions
+for this. Our decision will be guided by the two goals of preserving the free
+status of all derivatives of our free software and of promoting the sharing
+and reuse of software generally.
+
+   NO WARRANTY
+
+15. BECAUSE THE LIBRARY IS LICENSED FREE OF CHARGE, THERE IS NO WARRANTY FOR
+THE LIBRARY, TO THE EXTENT PERMITTED BY APPLICABLE LAW. EXCEPT WHEN OTHERWISE
+STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE LIBRARY
+"AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING,
+BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE
+OF THE LIBRARY IS WITH YOU. SHOULD THE LIBRARY PROVE DEFECTIVE, YOU ASSUME
+THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+16. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY AND/OR REDISTRIBUTE
+THE LIBRARY AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE
+OR INABILITY TO USE THE LIBRARY (INCLUDING BUT NOT LIMITED TO LOSS OF DATA
+OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES
+OR A FAILURE OF THE LIBRARY TO OPERATE WITH ANY OTHER SOFTWARE), EVEN IF SUCH
+HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+END OF TERMS AND CONDITIONS
+
+How to Apply These Terms to Your New Libraries
+
+If you develop a new library, and you want it to be of the greatest possible
+use to the public, we recommend making it free software that everyone can
+redistribute and change. You can do so by permitting redistribution under
+these terms (or, alternatively, under the terms of the ordinary General Public
+License).
+
+To apply these terms, attach the following notices to the library. It is safest
+to attach them to the start of each source file to most effectively convey
+the exclusion of warranty; and each file should have at least the "copyright"
+line and a pointer to where the full notice is found.
+
+<one line to give the library's name and an idea of what it does.>
+
+Copyright (C) <year> <name of author>
+
+This library is free software; you can redistribute it and/or modify it under
+the terms of the GNU Lesser General Public License as published by the Free
+Software Foundation; either version 2.1 of the License, or (at your option)
+any later version.
+
+This library is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+details.
+
+You should have received a copy of the GNU Lesser General Public License along
+with this library; if not, write to the Free Software Foundation, Inc., 51
+Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+
+Also add information on how to contact you by electronic and paper mail.
+
+You should also get your employer (if you work as a programmer) or your school,
+if any, to sign a "copyright disclaimer" for the library, if necessary. Here
+is a sample; alter the names:
+
+Yoyodyne, Inc., hereby disclaims all copyright interest in
+
+the library `Frob' (a library for tweaking knobs) written
+
+by James Random Hacker.
+
+< signature of Ty Coon > , 1 April 1990
+
+Ty Coon, President of Vice
+
+That's all there is to it!
+````
+
+### C136
+
+````text
+<copyright notice> By obtaining, using, and/or copying this software and/or
+its associated documentation, you agree that you have read, understood, and
+will comply with the following terms and conditions:
+
+Permission to use, copy, modify, and distribute this software and its associated
+documentation for any purpose and without fee is hereby granted, provided
+that the above copyright notice appears in all copies, and that both that
+copyright notice and this permission notice appear in supporting documentation,
+and that the name of the copyright holder not be used in advertising or publicity
+pertaining to distribution of the software without specific, written permission.
+
+THE COPYRIGHT HOLDER DISCLAIM ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT
+SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL
+DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM THE LOSS OF USE, DATA OR
+PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+````
+
+### C137
+
+````text
+MIT License Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+````
+
+### C138
+
+````text
+plasma-wayland-protocols/src/protocols/appmenu.xml
+SPDX-FileCopyrightText: 2017 David Edmundson
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/blur.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+    SPDX-FileCopyrightText: 2015 Marco Martin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/contrast.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+    SPDX-FileCopyrightText: 2015 Marco Martin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/dpms.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/fake-input.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/idle.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/kde-external-brightness-v1.xml
+SPDX-FileCopyrightText: 2024 Xaver Hugl <xaver.hugl@gmail.com>
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/kde-lockscreen-overlay-v1.xml
+SPDX-FileCopyrightText: 2022 Aleix Pol Gonzalez <aleixpol@kde.org>
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/kde-output-device-v2.xml
+SPDX-FileCopyrightText: 2008-2011 Kristian Høgsberg
+    SPDX-FileCopyrightText: 2010-2011 Intel Corporation
+    SPDX-FileCopyrightText: 2012-2013 Collabora, Ltd.
+    SPDX-FileCopyrightText: 2015 Sebastian Kügler <sebas@kde.org>
+    SPDX-FileCopyrightText: 2021 Méven Car <meven.car@enioka.com>
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/kde-output-management-v2.xml
+SPDX-FileCopyrightText: 2008-2011 Kristian Høgsberg
+    SPDX-FileCopyrightText: 2010-2011 Intel Corporation
+    SPDX-FileCopyrightText: 2012-2013 Collabora, Ltd.
+    SPDX-FileCopyrightText: 2015 Sebastian Kügler <sebas@kde.org>
+    SPDX-FileCopyrightText: 2021 Méven Car <meven.car@enioka.com>
+    SPDX-FileCopyrightText: 2023 Xaver Hugl <xaver.hugl@kde.org>
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/kde-output-order-v1.xml
+SPDX-FileCopyrightText: 2022 Xaver Hugl <xaver.hugl@gmail.com>
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/kde-primary-output-v1.xml
+SPDX-FileCopyrightText: 2021 Aleix Pol Gonzalez <aleixpol@kde.org>
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/kde-screen-edge-v1.xml
+SPDX-FileCopyrightText: 2023 Vlad Zahorodnii
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/keystate.xml
+SPDX-FileCopyrightText: 2019 Aleix Pol Gonzalez <aleixpol@kde.org>
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/org-kde-plasma-virtual-desktop.xml
+SPDX-FileCopyrightText: 2018 Marco Martin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/output-management.xml
+SPDX-FileCopyrightText: 2008-2011 Kristian Høgsberg
+        SPDX-FileCopyrightText: 2010-2011 Intel Corporation
+        SPDX-FileCopyrightText: 2012-2013 Collabora, Ltd.
+        SPDX-FileCopyrightText: 2015 Sebastian Kügler <sebas@kde.org>
+
+        SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/outputdevice.xml
+SPDX-FileCopyrightText: 2008-2011 Kristian Høgsberg
+        SPDX-FileCopyrightText: 2010-2011 Intel Corporation
+        SPDX-FileCopyrightText: 2012-2013 Collabora, Ltd.
+        SPDX-FileCopyrightText: 2015 Sebastian Kügler <sebas@kde.org>
+
+        SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/plasma-shell.xml
+SPDX-FileCopyrightText: 2013-2014 Pier Luigi Fiorini
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/plasma-window-management.xml
+SPDX-FileCopyrightText: 2013-2014 Pier Luigi Fiorini
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/remote-access.xml
+SPDX-FileCopyrightText: 2016 Oleg Chernovskiy
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/server-decoration-palette.xml
+SPDX-FileCopyrightText: 2017 David Edmundson
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/server-decoration.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/shadow.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/slide.xml
+SPDX-FileCopyrightText: 2015 Martin Gräßlin
+    SPDX-FileCopyrightText: 2015 Marco Martin
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+
+plasma-wayland-protocols/src/protocols/surface-extension.xml
+This file is part of the plugins of the Qt Toolkit.
+        SPDX-FileCopyrightText: 2012 Digia Plc and/or its subsidiary(-ies).
+        Contact: http://www.qt-project.org/legal
+
+        SPDX-License-Identifier: BSD-3-Clause
+
+plasma-wayland-protocols/src/protocols/text-input-unstable-v2.xml
+SPDX-FileCopyrightText: 2012, 2013 Intel Corporation
+    SPDX-FileCopyrightText: 2015, 2016 Jan Arne Petersen
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/text-input.xml
+SPDX-FileCopyrightText: 2012, 2013 Intel Corporation
+
+    SPDX-License-Identifier: MIT-CMU
+
+plasma-wayland-protocols/src/protocols/wayland-eglstream-controller.xml
+SPDX-FileCopyrightText: 2017-2018, NVIDIA CORPORATION. All rights reserved.
+
+    SPDX-License-Identifier: MIT
+
+plasma-wayland-protocols/src/protocols/zkde-screencast-unstable-v1.xml
+SPDX-FileCopyrightText: 2020-2021 Aleix Pol Gonzalez <aleixpol@kde.org>
+
+    SPDX-License-Identifier: LGPL-2.1-or-later
+````
+
+### C139
+
+````text
+wlr-protocols/unstable/wlr-data-control-unstable-v1.xml
+Copyright © 2018 Simon Ser
+    Copyright © 2019 Ivan Molodetskikh
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+wlr-protocols/unstable/wlr-export-dmabuf-unstable-v1.xml
+Copyright © 2018 Rostislav Pehlivanov
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+wlr-protocols/unstable/wlr-foreign-toplevel-management-unstable-v1.xml
+Copyright © 2018 Ilia Bozhinov
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+wlr-protocols/unstable/wlr-gamma-control-unstable-v1.xml
+Copyright © 2015 Giulio camuffo
+    Copyright © 2018 Simon Ser
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+wlr-protocols/unstable/wlr-input-inhibitor-unstable-v1.xml
+Copyright © 2018 Drew DeVault
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+wlr-protocols/unstable/wlr-layer-shell-unstable-v1.xml
+Copyright © 2017 Drew DeVault
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+wlr-protocols/unstable/wlr-output-management-unstable-v1.xml
+Copyright © 2019 Purism SPC
+
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
+
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+
+wlr-protocols/unstable/wlr-output-power-management-unstable-v1.xml
+Copyright © 2019 Purism SPC
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+wlr-protocols/unstable/wlr-screencopy-unstable-v1.xml
+Copyright © 2018 Simon Ser
+    Copyright © 2019 Andri Yngvason
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+wlr-protocols/unstable/wlr-virtual-pointer-unstable-v1.xml
+Copyright © 2019 Josef Gajdusek
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+````
+
+### C140
 
 ````text
 Copyright 2023 dAxpeDDa
 ````
 
-### C124
+### C141
 
 ````text
 MIT License
@@ -4291,7 +7470,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C125
+### C142
 
 ````text
 The MIT License (MIT)
@@ -4317,13 +7496,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C126
+### C143
 
 ````text
 Copyright (c) Microsoft Corporation.
 ````
 
-### C127
+### C144
 
 ````text
 MIT License
@@ -4349,7 +7528,7 @@ MIT License
     SOFTWARE
 ````
 
-### C128
+### C145
 
 ````text
 Permission is hereby granted, free of charge, to any person obtaining
@@ -4372,7 +7551,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### C129
+### C146
 
 ````text
 Copyright 2019 x11rb Contributers
@@ -4402,7 +7581,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C130
+### C147
 
 ````text
 MIT License
@@ -4428,7 +7607,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C131
+### C148
 
 ````text
 The MIT License (MIT)
@@ -4454,13 +7633,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C132
+### C149
 
 ````text
 Copyright 2022-2023 John Nunley
 ````
 
-### C133
+### C150
 
 ````text
 Copyright (c) 2022-2023 John Nunley
@@ -4484,7 +7663,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C134
+### C151
 
 ````text
 Copyright (c) 2022-2023 John Nunley
@@ -4500,13 +7679,13 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ````
 
-### C135
+### C152
 
 ````text
 Copyright 2023 The Fuchsia Authors
 ````
 
-### C136
+### C153
 
 ````text
 Copyright 2019 The Fuchsia Authors.
@@ -4535,7 +7714,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### C137
+### C154
 
 ````text
 Copyright 2023 The Fuchsia Authors
@@ -4565,7 +7744,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### C138
+### C155
 
 ````text
 MIT License
@@ -4591,7 +7770,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### C139
+### C156
 
 ````text
 zlib License
@@ -4616,6 +7795,11 @@ freely, subject to the following restrictions:
 ````
 
 <!-- native-licenses -->
+
+## Mã và giao thức kèm theo crate
+
+- `cfg_aliases` chứa mã từ `tectonic_cfg_support` theo MIT. `rfd` có mã định danh cửa sổ cho XDG Desktop Portal của Bilal Elmoussaoui theo MIT. `tracing-core` có phần spin của Mathijs van de Nes theo MIT, chỉ dùng trong một số cấu hình.
+- Các crate Wayland khai báo giấy phép riêng cho mã Rust. Bảng cũng dẫn đến thông báo từ `protocols/COPYING`, các thẻ bản quyền XML và `plasma-wayland-protocols/COPYING.LIB`. Định nghĩa giao thức Plasma có các điều khoản riêng, gồm LGPL-2.1-or-later, MIT-CMU, MIT và BSD-3-Clause. `fullscreen-shell.xml` không có thẻ bản quyền riêng. Cần xác định chính xác mã sinh nào được liên kết và điều khoản tương ứng trước khi phân phối.
 
 ## Ghi chú bổ sung cho các gói Rust có dấu †
 
