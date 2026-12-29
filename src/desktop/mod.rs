@@ -127,6 +127,8 @@ struct Attached {
 /// A single wallpaper or an explicitly requested preview on the control window.
 pub struct Desktop {
     attached: Option<Attached>,
+    #[cfg(windows)]
+    shell: Option<windows::ShellWatch>,
     control: Arc<Window>,
     wake: Wake,
     target: Option<String>,
@@ -143,6 +145,8 @@ impl Desktop {
     ) -> Self {
         Self {
             attached: None,
+            #[cfg(windows)]
+            shell: None,
             control,
             wake: Arc::new(wake),
             target: None,
@@ -157,6 +161,14 @@ impl Desktop {
 
     pub fn pause(&self) -> &Pause {
         &self.pause
+    }
+
+    /// A new Explorer or display configuration starts a fresh, bounded retry sequence.
+    #[cfg(windows)]
+    pub fn take_shell_change(&self) -> bool {
+        self.shell
+            .as_ref()
+            .is_some_and(windows::ShellWatch::take_change)
     }
 
     pub fn set_manual_pause(&mut self, paused: bool) {
@@ -200,6 +212,14 @@ impl Desktop {
         gpu: Option<&egui_wgpu::WgpuSetupExisting>,
     ) -> AppResult<()> {
         self.detach();
+        #[cfg(windows)]
+        let mut native = {
+            if self.shell.is_none() {
+                self.shell = Some(windows::ShellWatch::new(&*self.control, self.wake.clone())?);
+            }
+            Native::attach(self.target.as_deref())?
+        };
+        #[cfg(not(windows))]
         let mut native = Native::attach(&*self.control, self.wake.clone(), self.target.as_deref())?;
         self.target = Some(native.target().to_owned());
         #[cfg(windows)]

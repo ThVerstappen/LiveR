@@ -38,6 +38,7 @@ fn win_error(operation: &str) -> Box<dyn std::error::Error> {
 
 struct Listener {
     wake: Wake,
+    shell_changed: bool,
     foreground: HWND,
     announced: Option<(HWND, Instant)>,
     watched: [HWND; 5],
@@ -47,6 +48,54 @@ struct Listener {
 // Out-of-context WinEvents and both subclasses run on the installing UI thread.
 thread_local! {
     static LISTENER: RefCell<Option<Listener>> = const { RefCell::new(None) };
+}
+
+// TaskbarCreated may arrive long after the last bounded attachment attempt.
+pub(super) struct ShellWatch(HWND);
+
+impl ShellWatch {
+    pub(super) fn new(control: &dyn HasWindowHandle, wake: Wake) -> AppResult<Self> {
+        let RawWindowHandle::Win32(handle) = control.window_handle()?.as_raw() else {
+            return Err("Windows desktop integration needs a Win32 window handle".into());
+        };
+        unsafe { Self::install(handle.hwnd.get() as HWND, wake) }
+    }
+
+    unsafe fn install(control: HWND, wake: Wake) -> AppResult<Self> {
+        if GetWindowThreadProcessId(control, null_mut()) != GetCurrentThreadId()
+            || GetAncestor(control, GA_ROOT) != control
+            || LISTENER.with_borrow(Option::is_some)
+        {
+            return Err("expected one top-level control window on this UI thread".into());
+        }
+        let taskbar = RegisterWindowMessageW(w!("TaskbarCreated"));
+        if taskbar == 0 || SetWindowSubclass(control, Some(window_proc), 1, taskbar as usize) == 0 {
+            return Err(win_error("register control shell notifications"));
+        }
+        LISTENER.replace(Some(Listener {
+            wake,
+            shell_changed: false,
+            foreground: null_mut(),
+            announced: None,
+            watched: [null_mut(); 5],
+            closing: false,
+        }));
+        Ok(Self(control))
+    }
+
+    pub(super) fn take_change(&self) -> bool {
+        LISTENER.with_borrow_mut(|slot| {
+            slot.as_mut()
+                .is_some_and(|s| std::mem::take(&mut s.shell_changed))
+        })
+    }
+}
+
+impl Drop for ShellWatch {
+    fn drop(&mut self) {
+        LISTENER.take();
+        unsafe { RemoveWindowSubclass(self.0, Some(window_proc), 1) };
+    }
 }
 
 fn relevant_event(
@@ -122,6 +171,13 @@ unsafe extern "system" fn window_proc(
         || message == WM_DPICHANGED_AFTERPARENT
         || (taskbar_created != 0 && message as usize == taskbar_created)
     {
+        if taskbar_created != 0 {
+            LISTENER.with_borrow_mut(|slot| {
+                if let Some(listener) = slot {
+                    listener.shell_changed = true;
+                }
+            });
+        }
         notify(|_| true);
     } else if taskbar_created == 0 {
         match message {
@@ -172,7 +228,7 @@ struct ShellLayer {
 }
 
 impl ShellLayer {
-    unsafe fn locate() -> AppResult<Self> {
+    unsafe fn locate(target: Rect) -> AppResult<Self> {
         let root = GetShellWindow();
         let explorer = pid(root);
         if explorer == 0 || class_name(root) != "Progman" {
@@ -195,7 +251,7 @@ impl ShellLayer {
                             worker,
                             explorer,
                         };
-                        if layer.valid() {
+                        if layer.valid(target) {
                             return Ok(layer);
                         }
                     }
@@ -238,7 +294,7 @@ impl ShellLayer {
         }
     }
 
-    unsafe fn valid(&self) -> bool {
+    unsafe fn valid(&self, target: Rect) -> bool {
         GetShellWindow() == self.root
             && [self.root, self.host, self.icons, self.worker]
                 .into_iter()
@@ -250,7 +306,10 @@ impl ShellLayer {
                 self.host == self.root
                     && FindWindowExW(self.root, self.icons, w!("WorkerW"), null()) == self.worker
             } else {
-                GetAncestor(self.worker, GA_ROOT) == self.worker
+                // A freshly restarted Explorer can expose small hidden WorkerW helper windows first.
+                IsWindowVisible(self.worker) != 0
+                    && window_frame(self.worker).is_some_and(|frame| frame.covers(target))
+                    && GetAncestor(self.worker, GA_ROOT) == self.worker
                     && FindWindowExW(null_mut(), self.host, w!("WorkerW"), null()) == self.worker
             }
     }
@@ -397,7 +456,6 @@ struct Composition {
 }
 
 pub(super) struct Native {
-    control: HWND,
     child: HWND,
     layer: ShellLayer,
     monitor: Monitor,
@@ -408,24 +466,10 @@ pub(super) struct Native {
 }
 
 impl Native {
-    pub(super) fn attach(
-        control: &dyn HasWindowHandle,
-        wake: Wake,
-        target: Option<&str>,
-    ) -> AppResult<Self> {
-        let RawWindowHandle::Win32(handle) = control.window_handle()?.as_raw() else {
-            return Err("Windows desktop integration needs a Win32 window handle".into());
-        };
-        let control = handle.hwnd.get() as HWND;
+    pub(super) fn attach(target: Option<&str>) -> AppResult<Self> {
         unsafe {
-            if GetWindowThreadProcessId(control, null_mut()) != GetCurrentThreadId()
-                || GetAncestor(control, GA_ROOT) != control
-                || LISTENER.with_borrow(Option::is_some)
-            {
-                return Err("expected one top-level control window on this UI thread".into());
-            }
             let monitor = Monitor::select(target)?;
-            let layer = ShellLayer::locate()?;
+            let layer = ShellLayer::locate(monitor.frame)?;
             let frame = monitor.frame;
             let parent = layer.parent();
             let mut origin = POINT {
@@ -463,7 +507,6 @@ impl Native {
                 return Err(error);
             }
             let mut native = Self {
-                control,
                 child,
                 layer,
                 monitor,
@@ -473,19 +516,14 @@ impl Native {
                 next_check: None,
             };
             let layer = &native.layer;
-            LISTENER.replace(Some(Listener {
-                wake,
-                foreground: null_mut(),
-                announced: None,
-                watched: [layer.root, layer.host, layer.icons, layer.worker, child],
-                closing: false,
-            }));
-            let taskbar = RegisterWindowMessageW(w!("TaskbarCreated"));
-            if taskbar == 0
-                || SetWindowSubclass(control, Some(window_proc), 1, taskbar as usize) == 0
-            {
-                return Err(win_error("register control shell notifications"));
-            }
+            LISTENER.with_borrow_mut(|slot| {
+                let listener = slot
+                    .as_mut()
+                    .expect("shell watch installed before attachment");
+                listener.watched = [layer.root, layer.host, layer.icons, layer.worker, child];
+                listener.closing = false;
+                listener.announced = None;
+            });
             let after = if layer.nested() {
                 layer.icons
             } else {
@@ -548,7 +586,7 @@ impl Native {
         let layer = &self.layer;
         !LISTENER.with_borrow(|slot| slot.as_ref().is_none_or(|listener| listener.closing))
             && self.owns_child()
-            && layer.valid()
+            && layer.valid(monitor.frame)
             && (!self.shown || IsWindowVisible(self.child) != 0)
             && (!layer.nested() || GetWindow(self.child, GW_HWNDPREV) == layer.icons)
             && Monitor::read(monitor.handle, Some(self.target())).is_some_and(|current| {
@@ -651,13 +689,11 @@ impl Native {
 
 impl Drop for Native {
     fn drop(&mut self) {
-        LISTENER.take();
         self.composition.take();
         unsafe {
             for hook in self.hooks.drain(..) {
                 UnhookWinEvent(hook);
             }
-            RemoveWindowSubclass(self.control, Some(window_proc), 1);
             // An HWND can be recycled after Explorer exits. Only destroy our subclass.
             if GetWindowThreadProcessId(self.child, null_mut()) == GetCurrentThreadId()
                 && RemoveWindowSubclass(self.child, Some(window_proc), 1) != 0
@@ -673,6 +709,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn taskbar_created_wakes_the_control_while_the_wallpaper_is_detached() {
+        let calls = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let counter = calls.clone();
+        unsafe {
+            let hwnd = CreateWindowExW(
+                0,
+                w!("STATIC"),
+                null(),
+                WS_OVERLAPPED,
+                0,
+                0,
+                1,
+                1,
+                null_mut(),
+                null_mut(),
+                null_mut(),
+                null(),
+            );
+            assert!(!hwnd.is_null());
+            let taskbar = RegisterWindowMessageW(w!("TaskbarCreated"));
+            let watch = ShellWatch::install(
+                hwnd,
+                std::sync::Arc::new(move || {
+                    counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                }),
+            )
+            .unwrap();
+            assert!(LISTENER.with_borrow(|slot| slot.as_ref().unwrap().watched[4].is_null()));
+            SendMessageW(hwnd, taskbar, 0, 0);
+            assert!(watch.take_change());
+            assert!(!watch.take_change());
+            drop(watch);
+            SendMessageW(hwnd, taskbar, 0, 0);
+            DestroyWindow(hwnd);
+        }
+        assert_eq!(calls.load(std::sync::atomic::Ordering::Relaxed), 1);
+    }
+
+    #[test]
     fn wallpaper_can_inherit_explorer_dpi_after_a_scale_change() {
         assert!(wallpaper_dpi_matches(120, 120, 96));
         assert!(wallpaper_dpi_matches(120, 120, 144));
@@ -686,6 +761,7 @@ mod tests {
         let requested = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let wake = requested.clone();
         LISTENER.replace(Some(Listener {
+            shell_changed: false,
             wake: std::sync::Arc::new(move || {
                 wake.store(true, std::sync::atomic::Ordering::Relaxed)
             }),
@@ -732,6 +808,7 @@ mod tests {
         let wakeups = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
         let count = wakeups.clone();
         LISTENER.replace(Some(Listener {
+            shell_changed: false,
             wake: std::sync::Arc::new(move || {
                 count.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             }),

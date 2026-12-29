@@ -401,6 +401,15 @@ impl ApplicationHandler<Event> for Runtime {
             }
             Event::Desktop => {
                 session.refreshing.store(false, Ordering::Relaxed);
+                #[cfg(windows)]
+                if session.desktop.take_shell_change()
+                    && session.desktop.pause().target_lost
+                    && session.failures > 0
+                {
+                    session.error = None;
+                    session.failures = 0;
+                    session.retry = None;
+                }
                 session.refresh();
             }
             Event::Sample => {}

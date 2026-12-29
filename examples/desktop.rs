@@ -356,6 +356,14 @@ impl ApplicationHandler<Event> for App {
         if let Some(session) = &mut self.session {
             if matches!(event, Event::Desktop) {
                 self.pending.store(false, Ordering::Relaxed);
+                #[cfg(windows)]
+                if session.desktop.take_shell_change()
+                    && session.desktop.pause().target_lost
+                    && !session.preview
+                {
+                    session.failures = 0;
+                    session.retry_at = Some(Instant::now());
+                }
                 session.refresh();
             }
             session.tick(event_loop);
