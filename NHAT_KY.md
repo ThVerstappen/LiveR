@@ -182,3 +182,9 @@
 - Tái hiện DPI lớp con của Explorer giữ 120 khi DPI màn hình đổi thành 96 hoặc 144. Đã sửa kiểm tra DPI để chấp nhận lớp con khớp cửa sổ chủ, vẫn buộc đúng khung vật lý và thứ tự dưới lớp biểu tượng. Đã thử 125% → 100% → 150% → 125% và 1920×1080 → 1600×900 → 1920×1080.
 - Tìm thấy vòng lặp WM_PAINT trên cửa sổ con chưa hiện sau khi gắn lại, từ 134.970 đến 152.619 lần trong khoảng lấy mẫu 750 ms. Dùng BeginPaint và EndPaint để xử lý đúng vòng vẽ Win32. Không thêm lịch thăm dò khi dừng. Đã qua 5 lần gắn lại cho mỗi loại nền, 3 lần khởi động lại Explorer liên tiếp, buộc đóng và khôi phục video. Mỗi lần chỉ có 1 nền, cài đặt và cấu hình gốc giữ nguyên.
 - Tệp thông báo bổ sung bản quyền trong thư mục con của crate và tên giấy phép gói Debian. Debian đã qua cài trên môi trường mới bằng APT và QA-02/03 trên Sway ảo, chưa đạt QA-01 và QA-04 trên llvmpipe. Chưa thể nghiệm thu phần cứng. Đang đo Windows và chuẩn hóa báo cáo.
+
+## 2026-12-29 20:05 +07:00 — Tín hiệu game khi vừa khởi động
+
+- Bản thử Windows đầu tiên trên desktop trống ghi CPU 1,3958%, RSS đỉnh 199,61 MiB, 8.999 mã DXGI khác nhau, có 159/8.998 khoảng trên 50 ms (1,7671%). Đã giữ tóm tắt riêng vì đây là bản trước khi sửa nhận diện game. Lượt đo không đủ thời gian hoặc bị che màn hình đã loại.
+- Khi mở SuperTuxKart 1.5 toàn màn hình, Windows báo đổi cửa sổ trước lúc GetForegroundWindow cập nhật. Đã tái hiện dưới Win32 và kiểm thử Rust, sửa ở b8e37da để xử lý thông báo hình học mới và kiểm tra lại một lần sau 200 ms khi có chênh lệch. Đã chạy fmt, Clippy, cargo test và toàn bộ target kèm ca GPU, không có thất bại.
+- Script dựng từ chối tệp PE x86. Đã thử lại trên gói Windows a250f1ef…3144c9. Xác nhận nâng cấp M4, kiểm tra chữ Việt, D3D11, khôi phục nền khi ẩn giao diện, từ chối ghi đè lúc chạy, DLL đang khóa và cài lại. Đang đo QA-01–04 trên phiên bản sửa. Còn kiểm tra giao diện và chốt bảng kết quả.

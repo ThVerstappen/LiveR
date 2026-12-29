@@ -1,66 +1,66 @@
-2026-12-29T19:05:42+07:00
+2026-12-29T20:18:50+07:00
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
-   Compiling liver v0.1.0 (/home/qa/liver)
-    Finished `dev` profile [unoptimized] target(s) in 2.52s
+   Compiling liver v0.1.0
+    Finished `dev` profile [unoptimized] target(s) in 2.76s
 cargo test --locked
-   Compiling liver v0.1.0 (/home/qa/liver)
-    Finished `test` profile [unoptimized] target(s) in 4.55s
+   Compiling liver v0.1.0
+    Finished `test` profile [unoptimized] target(s) in 5.33s
      Running unittests src/lib.rs (target/debug/build/liver/43b8b047d5f23292/out/liver-43b8b047d5f23292)
 
 running 50 tests
 test desktop::sway::tests::only_a_focused_window_without_fullscreen_events_needs_geometry_checks ... ok
 test desktop::sway::tests::floating_view_inherits_container_fullscreen_but_not_workspace ... ok
-test desktop::sway::tests::only_visible_focused_views_on_the_target_count_as_fullscreen ... ok
 test desktop::sway::tests::selects_focused_active_output_and_never_substitutes_for_a_lost_target ... ok
 test desktop::sway::tests::title_events_do_not_rescan_the_tree_while_a_game_is_paused ... ok
+test desktop::sway::tests::only_visible_focused_views_on_the_target_count_as_fullscreen ... ok
 test desktop::sway::tests::ipc_framing_rejects_events_and_unbounded_lengths ... ok
-test instance::tests::wayland_session_uses_the_display_path_even_when_swaysock_changes ... ok
 test instance::platform::tests::one_profile_can_wake_two_graphical_sessions_independently ... ok
-test instance::tests::separate_profiles_do_not_wake_each_other ... ok
+test instance::tests::wayland_session_uses_the_display_path_even_when_swaysock_changes ... ok
 test instance::platform::tests::cleanup_preserves_a_file_replacing_the_socket ... ok
+test instance::tests::separate_profiles_do_not_wake_each_other ... ok
 test media::gif::tests::rejects_invalid_canvas_and_frame_before_playback ... ok
 test instance::tests::simultaneous_launches_elect_one_manager_and_wake_it ... ok
-test instance::tests::second_process_wakes_manager_then_exit_allows_relaunch ... ok
-test instance::tests::abandoned_instance_does_not_block_startup ... ok
-test media::gif::tests::reports_a_broken_second_frame_only_when_due ... ok
 test media::local::tests::checks_the_exact_mount_and_rejects_remote_and_unknown_mounts ... ok
-test media::local::tests::rejects_urls_network_and_device_names_before_lookup ... ok
 test media::local::tests::rejects_a_fifo_without_opening_it ... ok
-test media::gif::tests::static_gif_stops_after_one_frame_and_can_be_redrawn ... ok
+test media::local::tests::rejects_urls_network_and_device_names_before_lookup ... ok
 test media::local::tests::rejects_character_devices ... ok
-test media::tests::dimensions_allow_portrait_and_reject_oversized_frames ... ok
 test media::local::tests::resolves_a_relative_file_and_accepts_its_canonical_name ... ok
-test media::tests::animated_gif_retry_resets_the_frame_deadline ... ok
-test media::gif::tests::composites_partial_frames_and_resets_at_loop ... ok
+test instance::tests::abandoned_instance_does_not_block_startup ... ok
+test media::tests::dimensions_allow_portrait_and_reject_oversized_frames ... ok
+test instance::tests::second_process_wakes_manager_then_exit_allows_relaunch ... ok
+test media::gif::tests::reports_a_broken_second_frame_only_when_due ... ok
+test media::gif::tests::static_gif_stops_after_one_frame_and_can_be_redrawn ... ok
 test media::tests::scene_is_idle_until_started_and_after_stop ... ok
 test media::tests::scene_resume_draws_immediately_without_resetting_elapsed_time ... ok
+test media::tests::animated_gif_retry_resets_the_frame_deadline ... ok
 test media::video::tests::checks_coded_dimensions_in_configuration_and_access_units ... ok
 test media::tests::failed_gif_submission_retries_the_same_frame_without_decoding ... ok
-test media::video::tests::rejects_unescaped_annex_b_start_codes_in_avc_units ... ok
 test media::video::tests::rejects_empty_truncated_and_mislabeled_parameter_sets ... ok
+test media::video::tests::rejects_unescaped_annex_b_start_codes_in_avc_units ... ok
 test media::tests::paused_gif_has_no_current_frame_for_reattach_redraw ... ok
-test media::tests::a_late_decode_error_can_restore_the_last_source ... ok
+test media::gif::tests::composites_partial_frames_and_resets_at_loop ... ok
 test policy::tests::anamorphic_video_is_cropped_in_display_coordinates ... ok
+test media::tests::gif_waits_for_each_deadline_and_freezes_on_pause ... ok
 test render::tests::media_pixels_preserve_color_crop_and_orientation ... ignored, requires a wgpu adapter for offscreen pixel readback
 test render::tests::nv12_matrix_and_range_match_sdr_reference_colors ... ok
 test render::tests::scene_time_excludes_paused_duration ... ok
 test settings::tests::active_files_must_be_in_the_library_before_saving ... ok
-test media::tests::gif_waits_for_each_deadline_and_freezes_on_pause ... ok
 test settings::tests::corrupt_files_have_separate_recoverable_backups ... ok
+test media::tests::a_late_decode_error_can_restore_the_last_source ... ok
 test render::tests::builtin_shaders_validate ... ok
 test settings::tests::failed_save_does_not_replace_previous_file_or_leave_a_temp_file ... ok
 test settings::tests::settings_path_is_per_user ... ok
 test settings::tests::unknown_versions_and_read_errors_are_left_in_place ... ok
-test media::video::tests::reads_plane_offsets_padding_and_full_range ... ok
-test media::video::tests::rejects_unsupported_stream_changes ... ok
 test settings::tests::save_leaves_newly_corrupted_settings_at_the_original_path ... ok
 test settings::tests::first_run_and_replacement_preserve_references_to_missing_files ... ok
+test media::video::tests::reads_plane_offsets_padding_and_full_range ... ok
+test media::video::tests::rejects_unsupported_stream_changes ... ok
 test media::tests::still_images_use_the_validated_first_frame_without_playback ... ok
 test media::video::tests::wakes_for_due_frames_and_loops ... ok
 test instance::platform::tests::shutdown_finishes_when_wake_sender_is_broken ... ok
 
-test result: ok. 49 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.02s
+test result: ok. 49 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.03s
 
      Running unittests src/main.rs (target/debug/build/liver/08eae9ad49ea0af3/out/liver-08eae9ad49ea0af3)
 
@@ -71,7 +71,7 @@ test ui::tests::game_removal_announces_the_target_and_cannot_repeat_into_the_nex
 test ui::tests::games_dialog_takes_text_focus_and_keeps_escape_local ... ok
 test ui::tests::holding_close_does_not_reopen_the_games_dialog ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 
      Running tests/foreground.rs (target/debug/build/liver/1c452dadbab74c43/out/foreground-1c452dadbab74c43)
 
@@ -89,7 +89,7 @@ test detect_only_local_supported_files ... ok
 running 1 test
 test reject_invalid_media ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.11s
 
 test reject_invalid_media ... ok
 test pause_stops_work ... ok
@@ -108,14 +108,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 7 tests
 test corrupt_json_is_preserved_and_does_not_cover_the_desktop ... ok
-test failed_save_after_presentation_restores_previous_player ... ok
 test hide_cancels_preview_and_show_keeps_pause_and_games ... ok
-test restore_last_good ... ok
+test failed_save_after_presentation_restores_previous_player ... ok
 test decoder_error_after_first_frame_restores_only_a_known_good_source ... ok
 test missing_wallpaper_waits_for_relink_and_removal_only_forgets_the_reference ... ok
+test restore_last_good ... ok
 test thirty_applies_keep_one_player_and_last_good_settings ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
 
    Doc-tests liver
 
@@ -124,27 +124,27 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 cargo build --locked --release --bin liver
-   Compiling liver v0.1.0 (/home/qa/liver)
-    Finished `release` profile [optimized] target(s) in 11.65s
+   Compiling liver v0.1.0
+    Finished `release` profile [optimized] target(s) in 18.93s
 1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  /home/qa/qaprobe/first-elf
 1f26d7fa7c8f87ffd8fecc3ae88a88ce5e4e4b3d1402df03c58a45ce3927cc36  target/release/liver
-   Compiling liver v0.1.0 (/tmp/tmp.h9LOXBOY1H/project)
-    Finished `release` profile [optimized] target(s) in 0.08s
+   Compiling liver v0.1.0 (/tmp/tmp.PyfYoONbyS/project)
+    Finished `release` profile [optimized] target(s) in 0.16s
 dpkg-shlibdeps: warning: diversions involved - output may be incorrect
  diversion by libc6 from: /lib64/ld-linux-x86-64.so.2
 dpkg-shlibdeps: warning: diversions involved - output may be incorrect
  diversion by libc6 to: /lib64/ld-linux-x86-64.so.2.usr-is-merged
-dpkg-deb: building package 'liver' in '/tmp/tmp.h9LOXBOY1H/target/.liver-deb.1fBV4E/liver.deb'.
-/tmp/tmp.h9LOXBOY1H/target/liver_0.1.0_amd64.deb
-    Finished `release` profile [optimized] target(s) in 0.15s
+dpkg-deb: building package 'liver' in '/tmp/tmp.PyfYoONbyS/target/.liver-deb.Ltei25/liver.deb'.
+/tmp/tmp.PyfYoONbyS/target/liver_0.1.0_amd64.deb
+    Finished `release` profile [optimized] target(s) in 0.23s
 dpkg-shlibdeps: warning: diversions involved - output may be incorrect
  diversion by libc6 from: /lib64/ld-linux-x86-64.so.2
 dpkg-shlibdeps: warning: diversions involved - output may be incorrect
  diversion by libc6 to: /lib64/ld-linux-x86-64.so.2.usr-is-merged
-dpkg-deb: building package 'liver' in '/home/qa/liver/target/.liver-deb.rLUA7q/liver.deb'.
+dpkg-deb: building package 'liver' in '/home/qa/liver/target/.liver-deb.Dj5lfR/liver.deb'.
 /home/qa/liver/target/liver_0.1.0_amd64.deb
 PASS: /home/qa/liver/target/liver_0.1.0_amd64.deb
 target/liver_0.1.0_amd64.deb: OK
 target/release/liver: OK
 THIRD_PARTY_NOTICES.md: OK
-2026-12-29T19:06:24+07:00
+2026-12-29T20:19:42+07:00
