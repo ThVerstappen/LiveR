@@ -1,0 +1,69 @@
+Windows 11 x64. Installed program 5e775df45aaea88ce98dfdf36c3dbd6bdfbde004f135f69070bbd82428fb84db (845eda7).
+Original state 1920x1080 at 60 Hz, 125%, desktop icons hidden. Temporarily showed icons via Explorer IFolderView2, tested the system Recycle Bin icon and cancelled the drag.
+Selected 100%
+layer 1 1920 1080 monitor DPI 96 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 103.13
+Recycle Bin coordinates before 100 (14, 2)
+icon receiver SysListView32 not LiveR True
+drag pointer delta 36 8
+drag cancelled, coordinates unchanged
+desktop menu ['Windows.UI.Core.CoreWindow', 'Windows.UI.Core.CoreWindow'] foreground class XamlExplorerHostIslandWindow_WASDK
+Alt+Tab did not select wallpaper
+layer 1 1920 1080 monitor DPI 96 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 103.36
+Win+D returned to desktop, layer still behind icons
+Selected 150%
+layer 1 1920 1080 monitor DPI 144 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 103.0
+Recycle Bin coordinates before 150 (20, 2)
+icon receiver SysListView32 not LiveR True
+drag pointer delta 36 8
+drag cancelled, coordinates unchanged
+desktop menu ['Microsoft.UI.Content.PopupWindowSiteBridge', 'Microsoft.UI.Content.PopupWindowSiteBridge', 'Windows.UI.Core.CoreWindow', 'Windows.UI.Core.CoreWindow'] foreground class XamlExplorerHostIslandWindow_WASDK
+Alt+Tab did not select wallpaper
+layer 1 1920 1080 monitor DPI 144 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 105.2
+Win+D returned to desktop, layer still behind icons
+Selected 125% (Recommended)
+restored visibility True shell settings True
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 103.67
+layer 1 1600 900 monitor DPI None child DPI 96 host DPI 96 parent Progman above SHELLDLL_DefView elapsed_ms 978.6
+session resolution change ms 1180.41
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 871.66
+resolution and wallpaper settings restored
+starting 3 restarts with a single current Explorer shell
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 127.62
+cycle 1 before 8 decoded 9
+intentional restart delay 16 new process before restart False
+explorer graceful restart codes 0 0 elapsed ms 16431.65
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 1411.32
+cycle 1 new shell PID and new child True wallpaper count 1 after 61 elapsed_ms_including_settle 22724.74 settings unchanged True
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 97.5
+cycle 2 before 64 decoded 65
+explorer graceful restart codes 0 0 elapsed ms 185.24
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 459.81
+cycle 2 new shell PID and new child True wallpaper count 1 after 116 elapsed_ms_including_settle 5529.73 settings unchanged True
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 98.91
+cycle 3 before 119 decoded 120
+explorer graceful restart codes 0 0 elapsed ms 268.6
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 220.93
+cycle 3 new shell PID and new child True wallpaper count 1 after 175 elapsed_ms_including_settle 5720.93 settings unchanged True
+killing LiveR test process only
+abrupt recovery True layers 0
+layer 1 1920 1080 monitor DPI 120 child DPI 120 host DPI 120 parent Progman above SHELLDLL_DefView elapsed_ms 115.99
+restored active source True
+final settings retained True shell available True
+video - close only the LiveR child five times with manager hidden
+0 next 13 14 elapsed_ms 440.0457
+1 next 36 37 elapsed_ms 429.6999
+2 next 60 61 elapsed_ms 446.6779
+3 next 84 85 elapsed_ms 436.1367
+4 next 107 108 elapsed_ms 404.0175
+gif - close only the LiveR child five times with manager hidden
+0 next 10 9 elapsed_ms 566.8072
+1 next 25 23 elapsed_ms 570.0132
+2 next 40 37 elapsed_ms 554.5271
+3 next 56 52 elapsed_ms 606.9395
+4 next 70 65 elapsed_ms 576.9538
+scene - close only the LiveR child five times with manager hidden
+0 next 13 0 elapsed_ms 473.03
+1 next 36 0 elapsed_ms 408.82
+2 next 59 0 elapsed_ms 404.5217
+3 next 82 0 elapsed_ms 431.9952
+4 next 106 0 elapsed_ms 420.569

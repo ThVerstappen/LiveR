@@ -4,7 +4,7 @@
 
 ## Kết quả có thể kiểm tra
 
-- Với mã Rust tại `dfde021`, Rust 1.100.1 và metadata macOS từ [hai gói GStreamer 1.28.10 đã kiểm tra SHA-256 ở M3](../../2026-12-28-m3/macos.txt), bốn lệnh dưới đây trả mã 0. Không dùng `DOCS_RS` để bỏ qua thư viện native. [Đã chạy lại cả bốn lệnh](cross-check.txt) với mã Rust cuối `b8e37da`, đều trả mã 0.
+- Với mã Rust tại `dfde021`, Rust 1.100.1 và metadata macOS từ [hai gói GStreamer 1.28.10 đã kiểm tra SHA-256 ở M3](../../2026-12-28-m3/macos.txt), bốn lệnh dưới đây trả mã 0. Không dùng `DOCS_RS` để bỏ qua thư viện native. [Đã chạy lại cả bốn lệnh](cross-check.txt) với mã Rust cuối `845eda7`, đều trả mã 0.
 - LLVM 22.1.7 đọc được 18 đối tượng Mach-O ARM64 trong `libliver.rlib`. Dùng `rustc --emit=obj` với các thư viện vừa dựng để biên dịch riêng `src/main.rs` thành một đối tượng ARM64 928.352 byte. Chưa liên kết thành chương trình chạy được.
 - Bash kiểm tra cú pháp và ShellCheck 0.11.0 đều đạt. Script từ chối sai chế độ, máy khác Apple silicon, thiếu danh tính ký, danh tính `-` trong chế độ công chứng, thiếu hồ sơ Keychain và đầu vào thiếu hoặc sai mã băm.
 

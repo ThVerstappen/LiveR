@@ -188,3 +188,15 @@
 - Bản thử Windows đầu tiên trên desktop trống ghi CPU 1,3958%, RSS đỉnh 199,61 MiB, 8.999 mã DXGI khác nhau, có 159/8.998 khoảng trên 50 ms (1,7671%). Đã giữ tóm tắt riêng vì đây là bản trước khi sửa nhận diện game. Lượt đo không đủ thời gian hoặc bị che màn hình đã loại.
 - Khi mở SuperTuxKart 1.5 toàn màn hình, Windows báo đổi cửa sổ trước lúc GetForegroundWindow cập nhật. Đã tái hiện dưới Win32 và kiểm thử Rust, sửa ở b8e37da để xử lý thông báo hình học mới và kiểm tra lại một lần sau 200 ms khi có chênh lệch. Đã chạy fmt, Clippy, cargo test và toàn bộ target kèm ca GPU, không có thất bại.
 - Script dựng từ chối tệp PE x86. Đã thử lại trên gói Windows a250f1ef…3144c9. Xác nhận nâng cấp M4, kiểm tra chữ Việt, D3D11, khôi phục nền khi ẩn giao diện, từ chối ghi đè lúc chạy, DLL đang khóa và cài lại. Đang đo QA-01–04 trên phiên bản sửa. Còn kiểm tra giao diện và chốt bảng kết quả.
+
+## 2026-12-29 20:32 +07:00 — Đối chiếu QA trên hai bộ cài
+
+- Windows a250f1ef…3144c9 chạy chuỗi đo 1080p30 và game sau khi sửa tiêu điểm. Lượt phát 300 giây dùng CPU 1,3125%, RAM đỉnh 199,08 MiB, 8.997/9.000 mã DXGI và 1/8.996 khoảng trên 50 ms. Game phía trước đủ 300 giây, CPU LiveR 0,00130%, bộ đếm 41/44 không thay đổi. Khi thu nhỏ game, DXGI ghi khung mới sau 172,151 ms.
+- Đã đối chiếu 33 cặp chuyển focus trên MP4, GIF và WGSL, gồm game toàn màn hình, không viền và dạng cửa sổ đã chọn. Dừng chậm nhất 98,731 ms, tiếp tục theo DXGI chậm nhất 146,241 ms. Game chưa chọn, phim, bỏ dừng tay khi game còn ở trước và tệp lỗi đều đã thử. Sáu lượt benchmark Black Forest ghi 23.623 khung, trung vị thay đổi p95 là −0,128%.
+- Đã chạy lại kiểm thử Debian, dựng đúng ELF và .deb giống từng byte với gói đã đo, đối chiếu 42 tệp nguồn và kiểm tra chéo Apple silicon. Đã gỡ đúng ba WSL riêng sau khi giữ tệp .deb cùng bằng chứng. Hai WSL có sẵn vẫn dừng. Còn đối chiếu vùng số ở biên vòng lặp và kiểm tra phần desktop Windows trên gói sau sửa.
+
+## 2026-12-29 20:46 +07:00 — Khôi phục khi Explorer trở lại muộn
+
+- WIN-01 trên bản a250f1ef đã qua kéo và hủy kéo biểu tượng, menu chuột phải, Alt+Tab và Win+D ở cả 100% và 150%, sau đó trả về 125% và ẩn biểu tượng như ban đầu. Đã nhận dạng đủ năm lần chuyển 1799 → 0000 trong 644 mẫu vùng số.
+- Khi chạy lại WIN-02, Restart Manager trả 351 sau 30 giây. Đã xác nhận tiến trình Explorer cũ còn cửa sổ XAML kích thước 0, dọn đúng tiến trình cũ và kiểm tra Explorer thay thế phản hồi. Khi desktop không còn WorkerW thật, LiveR cũng có thể chọn nhầm cửa sổ trợ giúp ẩn 166 × 47. Đã bổ sung kiểm tra diện tích và khả năng hiển thị trước khi chọn lớp đó.
+- Sửa 845eda7 giữ tín hiệu TaskbarCreated trên cửa sổ điều khiển suốt vòng đời desktop và thử lại có giới hạn khi nhận tín hiệu mới. Đã chạy thử trên Win32, fmt, Clippy và 74 bài của toàn bộ target kể cả GPU. Gói ba683b93…7cf4 cài, nâng cấp, thử khóa DLL, gỡ và cài lại thành công. Ba lượt khởi động lại Explorer liên tiếp có một lượt chờ 16 giây đều khôi phục một nền, không làm thay đổi thiết lập. Đang đo lại bản có thay đổi hành vi này.

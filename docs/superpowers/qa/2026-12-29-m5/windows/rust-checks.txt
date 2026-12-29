@@ -1,0 +1,52 @@
+Rust 1.100.1 x86_64-pc-windows-msvc, GStreamer 1.28.10. LiveR source 845eda7.
+The isolated reject_invalid_media subprocess is counted once in its parent suite.
+cargo fmt --check
+exit=0
+cargo clippy --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized] target(s) in 2.65s
+exit=0
+cargo test --locked
+    Finished `test` profile [unoptimized] target(s) in 14.53s
+test desktop::windows::tests::only_relevant_events_wake_the_renderer ... ok
+test desktop::windows::tests::new_game_geometry_is_not_lost_when_the_foreground_query_lags ... ok
+test desktop::windows::tests::wallpaper_can_inherit_explorer_dpi_after_a_scale_change ... ok
+test desktop::windows::tests::a_child_close_requests_detach_before_window_destruction ... ok
+test desktop::windows::tests::monitor_selection_tracks_the_initial_device_after_primary_changes ... ok
+test desktop::windows::tests::rectangle_uses_physical_coordinates ... ok
+test desktop::windows::tests::taskbar_created_wakes_the_control_while_the_wallpaper_is_detached ... ok
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ignored, requires a wgpu adapter for offscreen pixel readback
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.70s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test pause_stops_work_on_a_live_surface ... ignored, requires a Windows session with a DX12 adapter
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.23s
+test pause_stops_work ... ok
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.98s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test thirty_applies_keep_one_player_and_last_good_settings ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+cargo test --locked --all-targets -- --include-ignored
+    Finished `test` profile [unoptimized] target(s) in 3.50s
+test desktop::windows::tests::new_game_geometry_is_not_lost_when_the_foreground_query_lags ... ok
+test desktop::windows::tests::only_relevant_events_wake_the_renderer ... ok
+test desktop::windows::tests::a_child_close_requests_detach_before_window_destruction ... ok
+test desktop::windows::tests::rectangle_uses_physical_coordinates ... ok
+test desktop::windows::tests::wallpaper_can_inherit_explorer_dpi_after_a_scale_change ... ok
+test desktop::windows::tests::monitor_selection_tracks_the_initial_device_after_primary_changes ... ok
+test desktop::windows::tests::taskbar_created_wakes_the_control_while_the_wallpaper_is_detached ... ok
+test render::tests::media_pixels_preserve_color_crop_and_orientation ... ok
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.05s
+test pause_stops_work_on_a_live_surface ... ok
+test pause_stops_work ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.46s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test thirty_applies_keep_one_player_and_last_good_settings ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test tests::retries_back_off_and_stop_on_windows ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit=0

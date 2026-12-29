@@ -1,0 +1,10 @@
+SignTool 10.0.26100.0, verify /pa
+LiveR-0.1.0-x64-internal.exe 11063054 ba683b93635fd6ed8bdce752c38fee5dfd3a4469fced0a27cad1257d4c2e7cf4 exit=1
+Number of errors: 1
+SignTool Error: No signature found.
+liver.exe 11689472 5e775df45aaea88ce98dfdf36c3dbd6bdfbde004f135f69070bbd82428fb84db exit=1
+SignTool Error: No signature found.
+Number of errors: 1
+Uninstall.exe 64151 39957db4b0dee5a4b78dbd2c059c3be2eabea439efcc1cce3e762e2e75bfe5e0 exit=1
+Number of errors: 1
+SignTool Error: No signature found.

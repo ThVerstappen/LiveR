@@ -1,0 +1,9 @@
+Earlier diagnostic run. Installer e0ca72ff6be6cbe39af8414adcc4a587b6b6df0e5822942f1814a420da62311d, exe 65d34ab7714d568821eaaa33cf46a2b2a440f6bd1041cfaeb5d6ed7b898f9ef2.
+Windows 11 Pro 26H2 build 26300.10251, 1920x1080 60 Hz, i5-10300H, 8 logical CPUs, AC, Intel UHD, D3D11 H.264, installed LiveR release.
+300.000101 s, CPU 1.3958%, RSS peak 199.61 MiB, mean LiveR 3D 32.8055%, VideoDecode 7.3870%.
+DXGI unique frames 8999 / 9000 expected, missing 0.0111%. 159 / 8998 intervals over 50 ms (1.7671%), maximum 66.6662 ms. QA-01 cadence target not met.
+Source SHA-256 dd3668f42af660266fbf86662d0e4752e43f72ef9d731c64ddc568752cff3822.
+The capture uses DXGI swap-chain counters and is not an optical display capture. The host was not a clean Windows image.
+Foreground test note: the first SuperTuxKart startup on this binary did not pause; fixed in b8e37da. No QA-03 result inferred from this attempt.
+
+Intermediate verification on installer a250f1ef8153f804b1d4acd7a19226f28dbae85899f2b914c0144bf8fc3144c9, program a7b545b38a125ad75ad02f71b259ab57bbac4d571945ae42ea428f37367af2ef. CPU 1.31250%, working set peak 199.078 MiB, 8997 DXGI ids, 1/8996 intervals over 50 ms. Later replaced to restore delayed Explorer shell integration. This is a separate observation of cadence variation, not the result for the current installer.

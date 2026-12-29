@@ -1,0 +1,27 @@
+Windows 11 Pro 26H2 build 26300.10251, x64, non-elevated, 2026-12-29 +07:00
+M4 program before test wrapping (dd5eadc) SHA256 1068715e6ff4cb5a8d348ec51c239ca5e0b788247c5d4d01a2f3df3daa2d2325
+Bare M4 program without GStreamer DLLs, PATH limited to Windows and System32, exit 0xC0000135.
+Release without runtime 5e775df45aaea88ce98dfdf36c3dbd6bdfbde004f135f69070bbd82428fb84db exit 0xc0000135. Same PATH and empty folder, no GST variables.
+The host also has development tools. This isolation does not make it a clean Windows image.
+Trial installer 0.0.4 (temporary M4 wrapper for upgrade testing), SHA256 1e2a9223139baf13e871a98c05b47402a9cb6e16be720a2a4d811f05399c827c
+Final internal NSIS setup, SHA256 ba683b93635fd6ed8bdce752c38fee5dfd3a4469fced0a27cad1257d4c2e7cf4
+Installed bin/liver.exe, SHA256 5e775df45aaea88ce98dfdf36c3dbd6bdfbde004f135f69070bbd82428fb84db
+Rust 845eda7, packaging 57bc9cf, notices d020d3f, Rust 1.100.1 MSVC, NSIS 3.13, zlib.
+PowerShell 7, separate APPDATA for playback, no change to the actual user settings file across the test.
+No SDK, pinned private runtime. No system PATH modification, clean playback profile with foreign GST paths.
+Verified exact Unicode display name in HKCU and Start Menu shortcut. Probe survived both update and removal.
+Installed files 36. Total bytes 30805844.
+Output from packaging/windows/test.ps1 -Installer <NSIS setup> -UpgradeFrom <M4 wrapper>
+Upgraded 0.0.4 to 0.1.0
+1.042475s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=30 decoded=30 loops=1 decoder=d3d11h264dec tick=96418362166 dxgi=30 refresh=576264 sync=576264 qpc=96418135959
+1.125660s paused=1 manual=0 fullscreen=0 listed=0 lost=1 frames=33 decoded=34 loops=1 decoder=d3d11h264dec tick=96419194022
+1.467131s paused=0 manual=0 fullscreen=0 listed=0 lost=0 frames=36 decoded=36 loops=1 decoder=d3d11h264dec tick=96422608728 dxgi=2 refresh=576290 sync=576290 qpc=96422468878
+Installed D3D11 loop, isolated plugins, hidden-manager reattachment, locked upgrade, abrupt stop OK
+Locked DLL retained registration and uninstaller OK
+0.1.0
+Reinstall and removal OK
+
+Additional regressions
+A missing private plugin scanner is reported by name before the manager opens.
+Failed build with an invalid target preserved the directory owned by the calling script.
+The packager rejected an x86 input supplied through a simulated Cargo artifact result.

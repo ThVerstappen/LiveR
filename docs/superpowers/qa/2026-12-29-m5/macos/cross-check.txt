@@ -1,13 +1,13 @@
-2026-12-29, Rust source b8e37da, Windows host. Cross checks only. All four commands exited 0.
+2026-12-29, Rust source 845eda7, Windows host. Cross checks only. All four commands exited 0.
 cargo check --locked --offline --target aarch64-apple-darwin --all-targets
     Checking liver v0.1.0
-    Finished `dev` profile [unoptimized] target(s) in 11.39s
+    Finished `dev` profile [unoptimized] target(s) in 17.31s
 cargo clippy --locked --offline --target aarch64-apple-darwin --all-targets -- -D warnings
     Checking liver v0.1.0
-    Finished `dev` profile [unoptimized] target(s) in 6.14s
+    Finished `dev` profile [unoptimized] target(s) in 6.27s
 cargo check --locked --offline --release --target aarch64-apple-darwin --bin liver
     Checking liver v0.1.0
-    Finished `release` profile [optimized] target(s) in 11.66s
+    Finished `release` profile [optimized] target(s) in 7.74s
 cargo build --locked --offline --target aarch64-apple-darwin --lib
    Compiling liver v0.1.0
-    Finished `dev` profile [unoptimized] target(s) in 9.67s
+    Finished `dev` profile [unoptimized] target(s) in 8.82s
