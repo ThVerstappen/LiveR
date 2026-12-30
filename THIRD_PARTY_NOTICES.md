@@ -1,17 +1,23 @@
 # LiveR 0.1.0 · Thông báo về thành phần của bên thứ ba
 
-**Bản thử nội bộ, chưa duyệt phát hành.** LiveR chưa chọn giấy phép. Giấy phép của từng thành phần dưới đây áp dụng cho thành phần đó. Tài liệu này không cấp quyền phân phối LiveR. Danh sách dùng chung cho ba nền tảng, vì vậy chỉ một phần áp dụng cho mỗi gói.
+**Bản phát hành thử công khai v0.1.0.** Mã của LiveR dùng giấy phép MIT, Copyright (c) 2026 Thang Verstappen. Xem `LICENSE` trong mã nguồn. Các thành phần của bên thứ ba giữ giấy phép và thông báo riêng.
 
-## Thư viện và bộ giải mã
+## Phạm vi các gói phát hành
 
-LiveR dùng [GStreamer](https://gstreamer.freedesktop.org/) qua thư viện động. Các crate Rust có giấy phép riêng, khác với thư viện C, plugin và bộ giải mã được tải khi chạy. Xem [hướng dẫn của dự án](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html), [mã nguồn](https://gstreamer.freedesktop.org/src/) và [công thức dựng Cerbero 1.28.10](https://github.com/GStreamer/cerbero/tree/1.28.10/recipes).
+- **Windows 11 x64**. Tệp ZIP gồm `liver.exe`, trình khởi chạy `LiveR.cmd`, hướng dẫn và các tệp giấy phép. Cài riêng Microsoft Visual C++ Redistributable x64 và GStreamer MSVC x86_64. ZIP không có DLL, trình quét plugin, bộ giải mã hay bộ cài NSIS.
+- **Debian 13 amd64**. Gói `.deb` dùng thư viện hệ thống qua APT. Xem `Depends` và `Suggests` cùng bảng kiểm kê Debian bên dưới. Gói không kèm các thư viện `.so`, plugin hay bộ giải mã của hệ thống.
+- **Cả hai tệp thực thi** chứa mã Rust đã biên dịch, gồm thư viện chuẩn, mã từ các crate và phông chữ nhúng. Bảng Cargo cũng ghi các công cụ dựng và đích macOS để đối chiếu mã nguồn. Phiên bản này không phát hành gói macOS.
+- **Mã nguồn**. Tệp `LiveR-0.1.0-source-with-dependencies.tar.gz` kèm `Cargo.lock` và mã phụ thuộc Cargo trong `vendor/`. Giữ các thông báo tại chỗ trong từng thư mục nguồn. Kho nguồn có thể gồm phụ thuộc của đích khác hoặc của công cụ dựng. Danh mục ở đây tập trung vào các đích trong bảng Cargo.
 
-- **Windows 11 x64** dùng [GStreamer 1.28.10 MSVC x86_64](https://gstreamer.freedesktop.org/data/pkg/windows/1.28.10/msvc/), plugin `d3d11` và bộ giải mã `d3d11h264dec` qua Direct3D 11 của hệ thống. Các thư viện riêng cho đường phát này gồm gstcodecs, gstd3d11, gstd3dshader và gstdxva.
+LiveR liên kết động với [GStreamer](https://gstreamer.freedesktop.org/) theo LGPL. Xem [hướng dẫn cấp phép](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html), [toàn văn LGPL 2.1](#c132) và [mã nguồn GStreamer](https://gstreamer.freedesktop.org/src/). Các crate Rust, thư viện C và plugin có thể có điều khoản khác nhau. Có thể thay thư viện động bằng bản tương thích và gỡ lỗi các sửa đổi của mình. Gói phát hành không cấp quyền sáng chế H.264 hay quyền phân phối lại các thành phần độc quyền.
+
+## Hồ sơ bộ chạy nội bộ Windows và dự án macOS
+
+Các phiên bản và tệp dưới đây mô tả bộ cài Windows nội bộ và kịch bản đóng gói macOS trong kho. Chúng không được đóng kèm hai gói nhị phân phát hành thử. Danh mục này không xác nhận quyền phân phối lại các bộ chạy đó.
+
+- **Windows nội bộ** dùng [GStreamer 1.28.10 MSVC x86_64](https://gstreamer.freedesktop.org/data/pkg/windows/1.28.10/msvc/), plugin `d3d11` và bộ giải mã `d3d11h264dec` qua Direct3D 11 của hệ thống. Các thư viện riêng cho đường phát này gồm gstcodecs, gstd3d11, gstd3dshader và gstdxva.
 - **macOS Apple silicon** dự kiến dùng phần arm64 của [GStreamer 1.28.10 universal](https://gstreamer.freedesktop.org/data/pkg/osx/1.28.10/), plugin `applemedia` và `vtdec_hw` qua VideoToolbox. Phụ thuộc gián tiếp gồm gstgl, gstvulkan và MoltenVK. Đây là kết quả đọc gói gốc và lệnh nạp Mach-O. Cần kiểm tra lại sau khi liên kết, đổi đường dẫn nạp và ký trên máy Mac.
-- **Hai gói trên** dùng trình quét `gst-plugin-scanner` cùng các plugin `coreelements`, `app`, `isomp4`, `videoparsersbad` và `videoconvertscale`. Các thư viện chung gồm gstreamer, gstbase, gstapp, gstaudio, gstvideo, gstpbutils, gsttag, gstriff, gstrtp và gstcodecparsers. Không kèm OpenH264, gst-libav, FFmpeg hoặc SDK phát triển.
-- **Debian 13 amd64** dùng thư viện của hệ thống. Gói LiveR không mang theo các tệp .so này. Có thể dùng `vah264dec` hoặc `openh264dec` và dự phòng `avdec_h264` nếu có gstreamer1.0-libav. Xem mục Depends và Suggests của gói cùng bảng bên dưới.
-
-### Thành phần trong bộ chạy Windows và macOS
+- **Hai cấu hình trên** dùng trình quét `gst-plugin-scanner` cùng các plugin `coreelements`, `app`, `isomp4`, `videoparsersbad` và `videoconvertscale`. Các thư viện chung gồm gstreamer, gstbase, gstapp, gstaudio, gstvideo, gstpbutils, gsttag, gstriff, gstrtp và gstcodecparsers. Xem [công thức dựng Cerbero 1.28.10](https://github.com/GStreamer/cerbero/tree/1.28.10/recipes).
 
 | Thành phần | Phiên bản và nguồn | Điều khoản cần đối chiếu |
 |---|---|---|
@@ -26,14 +32,14 @@ LiveR dùng [GStreamer](https://gstreamer.freedesktop.org/) qua thư viện đ�
 
 Phiên bản trên lấy từ chuỗi phiên bản, đường dẫn dựng trong tệp nhị phân và công thức Cerbero. Đối chiếu lại phiên bản zlib, libffi và proxy-libintl trên gói macOS cuối. Trên macOS, `zlib.pc` ghi 1.2.11 nhưng `libz.1.dylib` ghi 1.3.1. `libffi.pc` ghi 3.2.9999, còn đường dẫn dựng của thư viện ghi 3.2.9999.5. Kiểm tra lại khi đổi gói đầu vào.
 
-### Công cụ và thư viện Windows
+### Công cụ và thư viện trong bộ cài Windows nội bộ
 
 - Bộ cài và bộ gỡ dùng [NSIS 3.13](https://nsis.sourceforge.io/License) với zlib. Copyright (C) 1999-2026 Contributors. Áp dụng giấy phép zlib/libpng cho phần NSIS và bộ nén này.
 - Microsoft Visual C++ x64 14.50.35719.0 gồm `msvcp140.dll`, `vcruntime140.dll` và `vcruntime140_1.dll` từ Microsoft.VC145.CRT của Visual Studio Build Tools 2026. Đây là mã độc quyền của Microsoft. Trước khi phân phối, xác minh giấy phép của bên dựng, [danh sách cho phép phân phối](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution), [điều khoản áp dụng](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files) và tính nguyên vẹn của từng tệp.
 
-### Thư viện hệ thống trên Debian 13.8
+## Thư viện hệ thống trên Debian 13.8
 
-Bảng ghi các phiên bản đối chiếu trong môi trường dựng hoặc chạy thử, gồm cả lựa chọn dự phòng. Cột cuối tóm tắt điều khoản chính trong tệp bản quyền của gói Debian. Một số gói có nhiều giấy phép theo từng tệp. Tra cứu bản thực cài bằng `dpkg-query -W` và xem [thông báo bản quyền của Debian](https://www.debian.org/doc/debian-policy/ch-docs.html#copyright-information) tại `/usr/share/doc/<tên-gói>/copyright`. Mã nguồn và các bản vá có trên [Debian Sources](https://sources.debian.org/).
+LiveR có thể dùng `vah264dec` hoặc `openh264dec` và dự phòng `avdec_h264` nếu có gstreamer1.0-libav. Bảng ghi các phiên bản đối chiếu trong môi trường dựng hoặc chạy thử, gồm cả lựa chọn dự phòng. Cột cuối tóm tắt điều khoản chính trong tệp bản quyền của gói Debian. Một số gói có nhiều giấy phép theo từng tệp. Tra cứu bản thực cài bằng `dpkg-query -W` và xem [thông báo bản quyền của Debian](https://www.debian.org/doc/debian-policy/ch-docs.html#copyright-information) tại `/usr/share/doc/<tên-gói>/copyright`. Mã nguồn và các bản vá có trên [Debian Sources](https://sources.debian.org/).
 
 | Gói hệ thống | Phiên bản | Giấy phép chính và lưu ý |
 |---|---|---|
@@ -69,11 +75,11 @@ Bảng ghi các phiên bản đối chiếu trong môi trường dựng hoặc c
 
 LiveR cũng thử đọc Segoe UI của Windows, Arial của macOS hoặc DejaVu Sans của Debian từ máy người dùng. Các tệp phông hệ thống này không nằm trong gói LiveR.
 
-## Việc còn mở trước khi phân phối
+## Dựng lại và thay thế thư viện
 
-1. Chọn điều khoản cho LiveR. Đối chiếu danh sách sau khi đóng gói với mọi thư viện, tài nguyên, mã sinh, phụ thuộc liên kết tĩnh và thông báo bản quyền thực tế. Kiểm tra cả [thư viện chuẩn Rust](https://rust-lang.org/policies/licenses/) theo bản trình biên dịch dùng để dựng gói (Windows dùng rustc 1.100.1, xem `share/doc/rust/COPYRIGHT-library.html` trong sysroot).
-2. Với các thư viện LGPL đi kèm, giữ thông báo và toàn văn giấy phép phù hợp. Chuẩn bị mã nguồn tương ứng gồm bản vá, công thức và hướng dẫn dựng cho đúng tệp phát hành. Xác minh cách người nhận lấy mã, thay thế thư viện bằng bản tương thích và gỡ lỗi phần sửa đổi của mình, kể cả khi có chữ ký. Các liên kết ở đây chỉ dẫn đến nguồn tham khảo. Chưa có bộ mã nguồn tương ứng được bàn giao. Xem [LGPL 2.1, mục 4 và 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
-3. Kiểm tra quyền sử dụng và phân phối H.264 theo thị trường, cách cung cấp và từng bộ giải mã. Bản thử này chưa xác nhận quyền sáng chế, quyền phát hành công khai hay quyền phân phối lại thành phần độc quyền.
+Giải nén gói mã nguồn kèm phụ thuộc, vào thư mục `LiveR-0.1.0/` rồi chạy `cargo build --frozen --release --bin liver` với bộ công cụ và thư viện phát triển GStreamer của nền tảng. Khi thay đổi một crate, sao chép nó ra ngoài `vendor/` và dùng [Cargo patch](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html) như ví dụ Wayland bên dưới. Có thể sửa đổi, liên kết lại và gỡ lỗi ứng dụng với các thư viện đã sửa đổi theo giấy phép tương ứng.
+
+Nếu đóng gói lại kèm thư viện LGPL, người phân phối cần xem xét các nghĩa vụ cho bản thư viện cụ thể, gồm thông báo, giấy phép, mã nguồn tương ứng, bản vá, cách dựng và quyền thay thế thư viện. Xem [LGPL 2.1, mục 4 và 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html). Các liên kết tham khảo về bộ chạy nội bộ không phải là bộ mã nguồn tương ứng của bộ chạy đó.
 
 <!-- cargo-notices -->
 
@@ -89,15 +95,15 @@ Cây Cargo dùng tính năng mặc định của LiveR. Đây là phạm vi rà 
 | `aarch64-apple-darwin` | 163 | 28 | 0 |
 | `x86_64-unknown-linux-gnu` | 192 | 33 | 0 |
 
-Văn bản kèm theo gồm cả thông báo trong thư mục con và phần bản quyền của các định nghĩa giao thức Wayland. Không lấy dữ liệu từ thư mục tests của crate.
+Văn bản kèm theo gồm cả thông báo trong thư mục con, phần bản quyền của các định nghĩa giao thức Wayland và một số điều khoản chỉ ghi trong mã nguồn (mã S). Không lấy dữ liệu từ thư mục tests của crate.
 
 Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách viết cũ dùng dấu /. Với `self_cell` dùng nhánh Apache-2.0. Mã C dẫn đến văn bản bên dưới. Dấu † chỉ crate thiếu tệp giấy phép riêng ở thư mục gốc của bản tải về. Xem ghi chú bổ sung ở phần cuối.
 
 | Crate và phiên bản | W | M | L | Khai báo | Văn bản |
 |---|:-:|:-:|:-:|---|---|
 | [ab_glyph 0.2.33](https://crates.io/crates/ab_glyph/0.2.33) | – | – | N | `Apache-2.0` | [Apache](#apache) |
-| [ab_glyph_rasterizer 0.1.10](https://crates.io/crates/ab_glyph_rasterizer/0.1.10) | – | – | N | `Apache-2.0` | [Apache](#apache) |
-| [accesskit 0.24.1](https://crates.io/crates/accesskit/0.24.1) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), † |
+| [ab_glyph_rasterizer 0.1.10](https://crates.io/crates/ab_glyph_rasterizer/0.1.10) | – | – | N | `Apache-2.0` | [Apache](#apache), [S001](#s001) |
+| [accesskit 0.24.1](https://crates.io/crates/accesskit/0.24.1) | N | N | N | `MIT OR Apache-2.0` | [Apache](#apache), [S002](#s002), [S003](#s003), † |
 | [adler2 2.0.1](https://crates.io/crates/adler2/2.0.1) | N | N | N | `0BSD OR MIT OR Apache-2.0` | [C001](#c001), [C002](#c002), [Apache](#apache) |
 | [ahash 0.8.17](https://crates.io/crates/ahash/0.8.17) | N | N | N | `MIT OR Apache-2.0` | [C003](#c003), [Apache](#apache) |
 | [allocator-api2 0.2.22](https://crates.io/crates/allocator-api2/0.2.22) | N | – | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
@@ -129,13 +135,13 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [clipboard-win 5.5.1](https://crates.io/crates/clipboard-win/5.5.1) | N | – | – | `BSL-1.0` | † |
 | [codespan-reporting 0.13.1](https://crates.io/crates/codespan-reporting/0.13.1) | N | N | N | `Apache-2.0` | [Apache](#apache) |
 | [color 0.3.3](https://crates.io/crates/color/0.3.3) | N | N | N | `Apache-2.0 OR MIT` | [C026](#c026), [Apache](#apache) |
-| [color_quant 1.1.0](https://crates.io/crates/color_quant/1.1.0) | N | N | N | `MIT` | [C027](#c027) |
+| [color_quant 1.1.0](https://crates.io/crates/color_quant/1.1.0) | N | N | N | `MIT` | [C027](#c027), [S004](#s004) |
 | [core-foundation 0.9.4](https://crates.io/crates/core-foundation/0.9.4) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [Apache](#apache) |
 | [core-foundation-sys 0.8.7](https://crates.io/crates/core-foundation-sys/0.8.7) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [Apache](#apache) |
 | [core-graphics 0.23.2](https://crates.io/crates/core-graphics/0.23.2) | – | N | – | `MIT OR Apache-2.0` | [C029](#c029), [C028](#c028), [Apache](#apache) |
 | [core-graphics-types 0.1.3](https://crates.io/crates/core-graphics-types/0.1.3) | – | N | – | `MIT OR Apache-2.0` | [C028](#c028), [Apache](#apache) |
 | [crc32fast 1.5.6](https://crates.io/crates/crc32fast/1.5.6) | N | N | N | `MIT OR Apache-2.0` | [C030](#c030), [Apache](#apache) |
-| [cursor-icon 1.2.0](https://crates.io/crates/cursor-icon/1.2.0) | N | N | N | `MIT OR Apache-2.0 OR Zlib` | [C031](#c031), [C032](#c032), [C033](#c033), [Apache](#apache) |
+| [cursor-icon 1.2.0](https://crates.io/crates/cursor-icon/1.2.0) | N | N | N | `MIT OR Apache-2.0 OR Zlib` | [C031](#c031), [C032](#c032), [C033](#c033), [Apache](#apache), [S005](#s005) |
 | [dispatch 0.2.0](https://crates.io/crates/dispatch/0.2.0) | – | N | – | `MIT` | † |
 | [dispatch2 0.3.1](https://crates.io/crates/dispatch2/0.3.1) | – | N | – | `Zlib OR Apache-2.0 OR MIT` | [Apache](#apache), † |
 | [dlib 0.5.3](https://crates.io/crates/dlib/0.5.3) | – | – | N | `MIT` | [C034](#c034) |
@@ -166,7 +172,7 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [foreign-types-macros 0.2.4](https://crates.io/crates/foreign-types-macros/0.2.4) | – | B | – | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
 | [foreign-types-shared 0.3.1](https://crates.io/crates/foreign-types-shared/0.3.1) | – | N | – | `MIT/Apache-2.0` | [C053](#c053), [Apache](#apache) |
 | [four-cc 0.4.0](https://crates.io/crates/four-cc/0.4.0) | N | N | N | `MIT/Apache-2.0` | [C054](#c054), [Apache](#apache) |
-| [futures-channel 0.3.34](https://crates.io/crates/futures-channel/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
+| [futures-channel 0.3.34](https://crates.io/crates/futures-channel/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache), [S006](#s006) |
 | [futures-core 0.3.34](https://crates.io/crates/futures-core/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
 | [futures-executor 0.3.34](https://crates.io/crates/futures-executor/0.3.34) | N | N | N | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
 | [futures-macro 0.3.34](https://crates.io/crates/futures-macro/0.3.34) | B | B | B | `MIT OR Apache-2.0` | [C055](#c055), [C056](#c056), [Apache](#apache) |
@@ -177,7 +183,7 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [getrandom 0.4.4](https://crates.io/crates/getrandom/0.4.4) | N | N | N | `MIT OR Apache-2.0` | [C057](#c057), [Apache](#apache) |
 | [gif 0.14.2](https://crates.io/crates/gif/0.14.2) | N | N | N | `MIT OR Apache-2.0` | [C058](#c058), [Apache](#apache) |
 | [gio-sys 0.22.11](https://crates.io/crates/gio-sys/0.22.11) | N | N | N | `MIT` | [C059](#c059) |
-| [glib 0.22.11](https://crates.io/crates/glib/0.22.11) | N | N | N | `MIT` | [C060](#c060), [C059](#c059) |
+| [glib 0.22.11](https://crates.io/crates/glib/0.22.11) | N | N | N | `MIT` | [C060](#c060), [C059](#c059), [S007](#s007) |
 | [glib-macros 0.22.11](https://crates.io/crates/glib-macros/0.22.11) | B | B | B | `MIT` | [C060](#c060), [C059](#c059) |
 | [glib-sys 0.22.11](https://crates.io/crates/glib-sys/0.22.11) | N | N | N | `MIT` | [C059](#c059) |
 | [gobject-sys 0.22.9](https://crates.io/crates/gobject-sys/0.22.9) | N | N | N | `MIT` | [C059](#c059) |
@@ -200,7 +206,7 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [heck 0.5.0](https://crates.io/crates/heck/0.5.0) | B | B | B | `MIT OR Apache-2.0` | [C066](#c066), [Apache](#apache) |
 | [hex-slice 0.1.4](https://crates.io/crates/hex-slice/0.1.4) | N | N | N | `MIT` | † |
 | [hexf-parse 0.2.1](https://crates.io/crates/hexf-parse/0.2.1) | N | N | N | `CC0-1.0` | † |
-| [image 0.25.10](https://crates.io/crates/image/0.25.10) | N | N | N | `MIT OR Apache-2.0` | [C047](#c047), [Apache](#apache) |
+| [image 0.25.10](https://crates.io/crates/image/0.25.10) | N | N | N | `MIT OR Apache-2.0` | [C047](#c047), [Apache](#apache), [S008](#s008) |
 | [indexmap 2.15.0](https://crates.io/crates/indexmap/2.15.0) | N | N | N | `Apache-2.0 OR MIT` | [C067](#c067), [Apache](#apache) |
 | [itertools 0.15.0](https://crates.io/crates/itertools/0.15.0) | N | N | N | `MIT OR Apache-2.0` | [C038](#c038), [Apache](#apache) |
 | [itoa 1.0.19](https://crates.io/crates/itoa/1.0.19) | N | N | N | `MIT OR Apache-2.0` | [C002](#c002), [Apache](#apache) |
@@ -208,7 +214,7 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [kurbo 0.13.2](https://crates.io/crates/kurbo/0.13.2) | N | N | N | `Apache-2.0 OR MIT` | [C048](#c048), [Apache](#apache) |
 | [libc 0.2.192](https://crates.io/crates/libc/0.2.192) | N | N | N | `MIT OR Apache-2.0` | [C069](#c069), [Apache](#apache) |
 | [libloading 0.8.9](https://crates.io/crates/libloading/0.8.9) | N | – | N | `ISC` | [C070](#c070) |
-| [libm 0.2.16](https://crates.io/crates/libm/0.2.16) | N | N | N | `MIT` | [C071](#c071) |
+| [libm 0.2.16](https://crates.io/crates/libm/0.2.16) | N | N | N | `MIT` | [C071](#c071), [S009](#s009), [S010](#s010), [S011](#s011), [S012](#s012), [S013](#s013) |
 | [linebender_resource_handle 0.1.1](https://crates.io/crates/linebender_resource_handle/0.1.1) | N | N | N | `Apache-2.0 OR MIT` | [C072](#c072), [C026](#c026), [Apache](#apache) |
 | [linux-raw-sys 0.12.1](https://crates.io/crates/linux-raw-sys/0.12.1) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C073](#c073), [C074](#c074), [C002](#c002), [Apache](#apache) |
 | [linux-raw-sys 0.4.15](https://crates.io/crates/linux-raw-sys/0.4.15) | – | – | N | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | [C073](#c073), [C074](#c074), [C002](#c002), [Apache](#apache) |
@@ -222,7 +228,7 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [moxcms 0.8.2](https://crates.io/crates/moxcms/0.8.2) | N | N | N | `BSD-3-Clause OR Apache-2.0` | [C083](#c083), [C084](#c084), [Apache](#apache) |
 | [mp4ra-rust 0.6.0](https://crates.io/crates/mp4ra-rust/0.6.0) | N | N | N | `MIT/Apache-2.0` | [Apache](#apache), † |
 | [mpeg4-audio-const 0.3.0](https://crates.io/crates/mpeg4-audio-const/0.3.0) | N | N | N | `MIT/Apache-2.0` | [C054](#c054), [Apache](#apache) |
-| [muldiv 1.0.1](https://crates.io/crates/muldiv/1.0.1) | N | N | N | `MIT` | [C085](#c085) |
+| [muldiv 1.0.1](https://crates.io/crates/muldiv/1.0.1) | N | N | N | `MIT` | [C085](#c085), [S014](#s014) |
 | [naga 29.0.4](https://crates.io/crates/naga/29.0.4) | N | N | N | `MIT OR Apache-2.0` | [C086](#c086), [Apache](#apache) |
 | [no_std_io2 0.9.4](https://crates.io/crates/no_std_io2/0.9.4) | N | N | N | `Apache-2.0 OR MIT` | [C087](#c087), [Apache](#apache) |
 | [nohash-hasher 0.2.0](https://crates.io/crates/nohash-hasher/0.2.0) | N | N | N | `Apache-2.0 OR MIT` | [C088](#c088), [Apache](#apache) |
@@ -358,10 +364,10 @@ Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách vi
 | [windows-targets 0.52.6](https://crates.io/crates/windows-targets/0.52.6) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
 | [windows-threading 0.2.1](https://crates.io/crates/windows-threading/0.2.1) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
 | [windows_x86_64_msvc 0.52.6](https://crates.io/crates/windows_x86_64_msvc/0.52.6) | N | – | – | `MIT OR Apache-2.0` | [C143](#c143), [C144](#c144), [Apache](#apache) |
-| [winit 0.30.13](https://crates.io/crates/winit/0.30.13) | N | N | N | `Apache-2.0` | [Apache](#apache) |
+| [winit 0.30.13](https://crates.io/crates/winit/0.30.13) | N | N | N | `Apache-2.0` | [Apache](#apache), [S015](#s015) |
 | [winnow 1.0.5](https://crates.io/crates/winnow/1.0.5) | B | B | B | `MIT` | [C145](#c145) |
 | [x11-dl 2.21.0](https://crates.io/crates/x11-dl/2.21.0) | – | – | N | `MIT` | [C002](#c002) |
-| [x11rb 0.13.2](https://crates.io/crates/x11rb/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C146](#c146), [Apache](#apache) |
+| [x11rb 0.13.2](https://crates.io/crates/x11rb/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C146](#c146), [Apache](#apache), [S016](#s016) |
 | [x11rb-protocol 0.13.2](https://crates.io/crates/x11rb-protocol/0.13.2) | – | – | N | `MIT OR Apache-2.0` | [C146](#c146), [Apache](#apache) |
 | [xcursor 0.3.12](https://crates.io/crates/xcursor/0.3.12) | – | – | N | `MIT` | [C147](#c147) |
 | [xkbcommon-dl 0.4.2](https://crates.io/crates/xkbcommon-dl/0.4.2) | – | – | N | `MIT` | [C148](#c148) |
@@ -7794,20 +7800,854 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ````
 
+## Thông báo trong mã nguồn Rust
+
+### S001
+
+ab_glyph_rasterizer 0.1.10 · src/raster.rs · 1–18
+
+````text
+// Forked/repurposed from `font-rs` code: https://github.com/raphlinus/font-rs
+// Copyright 2015 Google Inc. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// Modifications copyright (C) 2020 Alex Butler
+//
+// Cubic bezier drawing adapted from stb_truetype: https://github.com/nothings/stb
+````
+
+### S002
+
+accesskit 0.24.1 · src/lib.rs · 1–9
+
+````text
+// Copyright 2021 The AccessKit Authors. All rights reserved.
+// Licensed under the Apache License, Version 2.0 (found in
+// the LICENSE-APACHE file) or the MIT license (found in
+// the LICENSE-MIT file), at your option.
+
+// Derived from Chromium's accessibility abstraction.
+// Copyright 2018 The Chromium Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE.chromium file.
+````
+
+### S003
+
+accesskit 0.24.1 · src/geometry.rs · 1–10
+
+````text
+// Copyright 2023 The AccessKit Authors. All rights reserved.
+// Licensed under the Apache License, Version 2.0 (found in
+// the LICENSE-APACHE file) or the MIT license (found in
+// the LICENSE-MIT file), at your option.
+
+// Derived from kurbo.
+// Copyright 2018 The kurbo Authors.
+// Licensed under the Apache License, Version 2.0 (found in
+// the LICENSE-APACHE file) or the MIT license (found in
+// the LICENSE-MIT file), at your option.
+````
+
+### S004
+
+color_quant 1.1.0 · src/lib.rs · 2–49
+
+````text
+NeuQuant Neural-Net Quantization Algorithm by Anthony Dekker, 1994.
+See "Kohonen neural networks for optimal colour quantization"
+in "Network: Computation in Neural Systems" Vol. 5 (1994) pp 351-367.
+for a discussion of the algorithm.
+See also http://members.ozemail.com.au/~dekker/NEUQUANT.HTML
+
+Incorporated bugfixes and alpha channel handling from pngnq
+http://pngnq.sourceforge.net
+
+Copyright (c) 2014 The Piston Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+NeuQuant Neural-Net Quantization Algorithm
+------------------------------------------
+
+Copyright (c) 1994 Anthony Dekker
+
+NEUQUANT Neural-Net quantization algorithm by Anthony Dekker, 1994.
+See "Kohonen neural networks for optimal colour quantization"
+in "Network: Computation in Neural Systems" Vol. 5 (1994) pp 351-367.
+for a discussion of the algorithm.
+See also  http://members.ozemail.com.au/~dekker/NEUQUANT.HTML
+
+Any party obtaining a copy of these files from the author, directly or
+indirectly, is granted, free of charge, a full and unrestricted irrevocable,
+world-wide, paid up, royalty-free, nonexclusive right and license to deal
+in this software and documentation files (the "Software"), including without
+limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons who receive
+copies from any such party to do so, with the only requirement being
+that this copyright notice remain intact.
+````
+
+### S005
+
+cursor-icon 1.2.0 · src/lib.rs · 34–102
+
+````text
+// This file contains a portion of the CSS Basic User Interface Module Level 3
+// specification. In particular, the names for the cursor from the #cursor
+// section and documentation for some of the variants were taken.
+//
+// The original document is https://www.w3.org/TR/css-ui-3/#cursor.
+// Copyright © 2018 W3C® (MIT, ERCIM, Keio, Beihang)
+//
+// These documents were used under the terms of the following license. This W3C
+// license as well as the W3C short notice apply to the `CursorIcon` enum's
+// variants and documentation attached to them.
+
+// --------- BEGINNING OF W3C LICENSE
+// --------------------------------------------------------------
+//
+// License
+//
+// By obtaining and/or copying this work, you (the licensee) agree that you have
+// read, understood, and will comply with the following terms and conditions.
+//
+// Permission to copy, modify, and distribute this work, with or without
+// modification, for any purpose and without fee or royalty is hereby granted,
+// provided that you include the following on ALL copies of the work or portions
+// thereof, including modifications:
+//
+// - The full text of this NOTICE in a location viewable to users of the
+//   redistributed or derivative work.
+// - Any pre-existing intellectual property disclaimers, notices, or terms and
+//   conditions. If none exist, the W3C Software and Document Short Notice
+//   should be included.
+// - Notice of any changes or modifications, through a copyright statement on
+//   the new code or document such as "This software or document includes
+//   material copied from or derived from [title and URI of the W3C document].
+//   Copyright © [YEAR] W3C® (MIT, ERCIM, Keio, Beihang)."
+//
+// Disclaimers
+//
+// THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS
+// OR WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO, WARRANTIES
+// OF MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF
+// THE SOFTWARE OR DOCUMENT WILL NOT INFRINGE ANY THIRD PARTY PATENTS,
+// COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+//
+// COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR
+// CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
+//
+// The name and trademarks of copyright holders may NOT be used in advertising
+// or publicity pertaining to the work without specific, written prior
+// permission. Title to copyright in this work will at all times remain with
+// copyright holders.
+//
+// --------- END OF W3C LICENSE
+// --------------------------------------------------------------------
+
+// --------- BEGINNING OF W3C SHORT NOTICE
+// ---------------------------------------------------------
+//
+// winit: https://github.com/rust-windowing/cursor-icon
+//
+// Copyright © 2023 World Wide Web Consortium, (Massachusetts Institute of
+// Technology, European Research Consortium for Informatics and Mathematics,
+// Keio University, Beihang). All Rights Reserved. This work is distributed
+// under the W3C® Software License [1] in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE.
+//
+// [1] http://www.w3.org/Consortium/Legal/copyright-software
+//
+// --------- END OF W3C SHORT NOTICE
+// --------------------------------------------------------------
+````
+
+### S006
+
+futures-channel 0.3.34 · src/mpsc/queue.rs · 1–26
+
+````text
+/* Copyright (c) 2010-2011 Dmitry Vyukov. All rights reserved.
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ *    1. Redistributions of source code must retain the above copyright notice,
+ *       this list of conditions and the following disclaimer.
+ *
+ *    2. Redistributions in binary form must reproduce the above copyright
+ *       notice, this list of conditions and the following disclaimer in the
+ *       documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY DMITRY VYUKOV "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+ * SHALL DMITRY VYUKOV OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+ * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * The views and conclusions contained in the software and documentation are
+ * those of the authors and should not be interpreted as representing official
+ * policies, either expressed or implied, of Dmitry Vyukov.
+ */
+````
+
+### S007
+
+glib 0.22.11 · src/lib.rs · 63–66
+
+````text
+// Hack for the time being to retrieve the current function's name as a string.
+// Based on the stdext cratelicensed under the MIT license.
+//
+// Copyright (c) 2020 Igor Aleksanov
+````
+
+### S008
+
+image 0.25.10 · src/lib.rs · 293–298
+
+````text
+// The inspiration for the macro and implementation is from
+// <https://github.com/GuillaumeGomez/doc-comment>
+//
+// MIT License
+//
+// Copyright (c) 2018 Guillaume Gomez
+````
+
+### S009
+
+libm 0.2.16 · src/math/acos.rs · 1–11
+
+````text
+/* origin: FreeBSD /usr/src/lib/msun/src/e_acos.c */
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunSoft, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
+````
+
+### S010
+
+libm 0.2.16 · src/math/exp.rs · 1–10
+
+````text
+/* origin: FreeBSD /usr/src/lib/msun/src/e_exp.c */
+/*
+ * ====================================================
+ * Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
+````
+
+### S011
+
+libm 0.2.16 · src/math/k_tan.rs · 1–9
+
+````text
+// origin: FreeBSD /usr/src/lib/msun/src/k_tan.c */
+//
+// ====================================================
+// Copyright 2004 Sun Microsystems, Inc.  All Rights Reserved.
+//
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+````
+
+### S012
+
+libm 0.2.16 · src/math/exp2.rs · 1–25
+
+````text
+// origin: FreeBSD /usr/src/lib/msun/src/s_exp2.c */
+//-
+// Copyright (c) 2005 David Schultz <das@FreeBSD.ORG>
+// All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions
+// are met:
+// 1. Redistributions of source code must retain the above copyright
+//    notice, this list of conditions and the following disclaimer.
+// 2. Redistributions in binary form must reproduce the above copyright
+//    notice, this list of conditions and the following disclaimer in the
+//    documentation and/or other materials provided with the distribution.
+//
+// THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+// ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+// ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+// OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+// HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+// LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+// OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+// SUCH DAMAGE.
+````
+
+### S013
+
+libm 0.2.16 · src/math/cbrt.rs · 1–5
+
+````text
+/* SPDX-License-Identifier: MIT */
+/* origin: core-math/src/binary64/cbrt/cbrt.c
+ * Copyright (c) 2021-2022 Alexei Sibidanov.
+ * Ported to Rust in 2025 by Trevor Gross.
+ */
+````
+
+### S014
+
+muldiv 1.0.1 · src/lib.rs · 1–3
+
+````text
+// Copyright (C) 2016,2017 Sebastian Dröge <sebastian@centricular.com>
+//
+// Licensed under the MIT license, see the LICENSE file or <http://opensource.org/licenses/MIT>
+````
+
+### S015
+
+winit 0.30.13 · src/keyboard.rs · 3–70
+
+````text
+// This file contains a substantial portion of the UI Events Specification by the W3C. In
+// particular, the variant names within `Key` and `KeyCode` and their documentation are modified
+// versions of contents of the aforementioned specification.
+//
+// The original documents are:
+//
+// ### For `Key`
+// UI Events KeyboardEvent key Values
+// https://www.w3.org/TR/2017/CR-uievents-key-20170601/
+// Copyright © 2017 W3C® (MIT, ERCIM, Keio, Beihang).
+//
+// ### For `KeyCode`
+// UI Events KeyboardEvent code Values
+// https://www.w3.org/TR/2017/CR-uievents-code-20170601/
+// Copyright © 2017 W3C® (MIT, ERCIM, Keio, Beihang).
+//
+// These documents were used under the terms of the following license. This W3C license as well as
+// the W3C short notice apply to the `Key` and `KeyCode` enums and their variants and the
+// documentation attached to their variants.
+
+// --------- BEGINNING OF W3C LICENSE --------------------------------------------------------------
+//
+// License
+//
+// By obtaining and/or copying this work, you (the licensee) agree that you have read, understood,
+// and will comply with the following terms and conditions.
+//
+// Permission to copy, modify, and distribute this work, with or without modification, for any
+// purpose and without fee or royalty is hereby granted, provided that you include the following on
+// ALL copies of the work or portions thereof, including modifications:
+//
+// - The full text of this NOTICE in a location viewable to users of the redistributed or derivative
+//   work.
+// - Any pre-existing intellectual property disclaimers, notices, or terms and conditions. If none
+//   exist, the W3C Software and Document Short Notice should be included.
+// - Notice of any changes or modifications, through a copyright statement on the new code or
+//   document such as "This software or document includes material copied from or derived from
+//   [title and URI of the W3C document]. Copyright © [YEAR] W3C® (MIT, ERCIM, Keio, Beihang)."
+//
+// Disclaimers
+//
+// THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS OR WARRANTIES,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO, WARRANTIES OF MERCHANTABILITY OR FITNESS FOR
+// ANY PARTICULAR PURPOSE OR THAT THE USE OF THE SOFTWARE OR DOCUMENT WILL NOT INFRINGE ANY THIRD
+// PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+//
+// COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES
+// ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
+//
+// The name and trademarks of copyright holders may NOT be used in advertising or publicity
+// pertaining to the work without specific, written prior permission. Title to copyright in this
+// work will at all times remain with copyright holders.
+//
+// --------- END OF W3C LICENSE --------------------------------------------------------------------
+
+// --------- BEGINNING OF W3C SHORT NOTICE ---------------------------------------------------------
+//
+// winit: https://github.com/rust-windowing/winit
+//
+// Copyright © 2021 World Wide Web Consortium, (Massachusetts Institute of Technology, European
+// Research Consortium for Informatics and Mathematics, Keio University, Beihang). All Rights
+// Reserved. This work is distributed under the W3C® Software License [1] in the hope that it will
+// be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE.
+//
+// [1] http://www.w3.org/Consortium/Legal/copyright-software
+//
+// --------- END OF W3C SHORT NOTICE ---------------------------------------------------------------
+````
+
+### S016
+
+x11rb 0.13.2 · src/cursor/find_cursor.rs · 3–8
+
+````text
+// Based on libxcb-cursor's load_cursor.c which has:
+//
+//   Copyright © 2013 Michael Stapelberg
+//   Copyright © 2002 Keith Packard
+//
+// and is licensed under MIT/X Consortium License
+````
+
 <!-- native-licenses -->
+
+## Thư viện chuẩn Rust trong hai tệp thực thi
+
+Mã ứng dụng được dựng từ `845eda7`. Bảng này ghi các bản Rust và SHA-256 của `share/doc/rust/COPYRIGHT-library.html` trong từng sysroot. Hai tệp đều nêu cùng các ngoại lệ trong cây nguồn. Xem [chính sách giấy phép Rust](https://rust-lang.org/policies/licenses/) và [danh sách người đóng góp](https://thanks.rust-lang.org/).
+
+| Đích | rustc và tệp khóa của thư viện chuẩn | SHA-256 của thông báo Rust |
+|---|---|---|
+| Windows x64 MSVC | [1.100.1 · 20ddd0171](https://github.com/rust-lang/rust/blob/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/Cargo.lock) | `626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799` |
+| Linux x64 GNU | [1.101.0 · 4fe83d837](https://github.com/rust-lang/rust/blob/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/Cargo.lock) | `6ff267b906703be75054cd9148037ad347f3afa78f189108e60bd9933a0e3766` |
+
+- Thư viện chuẩn nói chung dùng [Apache-2.0](#apache) hoặc [MIT](#c069). Copyright The Rust Project Developers. `library/backtrace` ghi thêm Copyright 2014 Alex Crichton. `library/std/src/sync/mpmc` ghi thêm Copyright 2019 The Crossbeam Project Developers.
+- Dữ liệu `library/core/src/unicode` dùng Unicode-3.0, Copyright © 1991-2024 Unicode, Inc. Xem toàn văn bên dưới. `mod.rs` dùng giấy phép chung của Rust.
+- Phần có ngoại lệ LLVM ghi Copyright 2003-2019 University of Illinois at Urbana-Champaign và The Rust Project Developers. Xem [Apache-2.0 với ngoại lệ LLVM](#c074), [MIT](#c002) và thông báo `compiler-builtins` bên dưới. Ngoại lệ riêng cho `fuchsia.rs` thuộc đích Fuchsia.
+- Các crate của thư viện chuẩn có tệp khóa riêng. Những phiên bản cần đối chiếu cho hai đích này gồm `cfg-if 1.0.4`, `rustc-demangle 0.1.28` (Copyright (c) 2014 Alex Crichton), `hashbrown 0.17.1` (Copyright (c) 2016 Amanieu d'Antras), `libc 0.2.189` và `0.2.191` (Copyright (c) The Rust Project Developers), `addr2line 0.27.1` (Copyright (c) 2016-2018 The gimli Developers), `gimli 0.34.0` (Copyright (c) 2015 The Rust Project Developers) và `object 0.39.1` (Copyright (c) 2015 The Gimli Developers). Các crate này cho phép dùng [Apache-2.0](#apache) hoặc [MIT](#c002).
+- `memchr 2.8.3` dùng [MIT](#c018) hoặc [Unlicense](#c019). Xem thêm `foldhash 0.2.0` [Zlib](#c050), `adler2 2.0.1` [0BSD](#c001) và `miniz_oxide 0.9.1` [MIT](#c080). Đây là phạm vi đối chiếu, gồm cả mã có thể bị trình liên kết loại bỏ.
+
+### Unicode-3.0 · Rust
+
+````text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2024 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+````
+
+### compiler-builtins · Rust
+
+[Giấy phép trong Rust 1.100.1](https://github.com/rust-lang/rust/blob/1.100.1/library/compiler-builtins/LICENSE.txt) và [Rust 1.101.0](https://github.com/rust-lang/rust/blob/1.101.0/library/compiler-builtins/LICENSE.txt) giống nhau. Phần `libm` dùng cùng [văn bản](#c071) với `libm 0.2.16`.
+
+````text
+The compiler-builtins crate is available for use under both the MIT license
+and the Apache-2.0 license with the LLVM exception (MIT AND Apache-2.0 WITH
+LLVM-exception).
+
+The libm crate is available for use under the MIT license.
+
+As a contributor, you agree that your code may be used under any of the
+following: the MIT license, the Apache-2.0 license, or the Apache-2.0 license
+with the LLVM exception. In other words, original (non-derivative) work is
+licensed under MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception. This is
+the default license for all other source in this repository.
+
+Text of the relevant licenses is provided below:
+
+------------------------------------------------------------------------------
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+------------------------------------------------------------------------------
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+    1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+    2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+    3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+    4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+    5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+    6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+    7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+    8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+    9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+    END OF TERMS AND CONDITIONS
+
+    APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+
+---- LLVM Exceptions to the Apache 2.0 License ----
+
+As an exception, if, as a result of your compiling your source code, portions
+of this Software are embedded into an Object form of such source code, you
+may redistribute such embedded portions in such Object form without complying
+with the conditions of Sections 4(a), 4(b) and 4(d) of the License.
+
+In addition, if you combine or link compiled forms of this Software with
+software that is licensed under the GPLv2 ("Combined Software") and if a
+court of competent jurisdiction determines that the patent provision (Section
+3), the indemnity provision (Section 9) or other Section of the License
+conflicts with the conditions of the GPLv2, you may retroactively and
+prospectively choose to deem waived or otherwise exclude such Section(s) of
+the License, but only in their entirety and only with respect to the Combined
+Software.
+------------------------------------------------------------------------------
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above Apache-2.0 WITH LLVM-exception AND MIT
+license:
+
+* compiler-builtins is derived from LLVM's compiler-rt (https://llvm.org/).
+  Work derived from compiler-rt prior to 2019-01-19 is usable under the MIT
+  license, with the following copyright:
+
+      Copyright (c) 2009-2016 by the contributors listed in CREDITS.TXT
+
+  The relevant CREDITS.TXT is located at
+  https://github.com/llvm/llvm-project/blob/main/compiler-rt/CREDITS.TXT.
+
+* Work derived from compiler-rt after 2019-01-19 is usable under the
+  Apache-2.0 license with the LLVM exception.
+
+* The bundled `math` module is from the libm crate, usable under the MIT
+  license. For further details and copyrights, see see libm/LICENSE.txt at
+  https://github.com/rust-lang/compiler-builtins.
+
+Additionally, some source files may contain comments with specific copyrights
+or licenses.
+````
 
 ## Mã và giao thức kèm theo crate
 
 - `cfg_aliases` chứa mã từ `tectonic_cfg_support` theo MIT. `rfd` có mã định danh cửa sổ cho XDG Desktop Portal của Bilal Elmoussaoui theo MIT. `tracing-core` có phần spin của Mathijs van de Nes theo MIT, chỉ dùng trong một số cấu hình.
-- Các crate Wayland khai báo giấy phép riêng cho mã Rust. Bảng cũng dẫn đến thông báo từ `protocols/COPYING`, các thẻ bản quyền XML và `plasma-wayland-protocols/COPYING.LIB`. Định nghĩa giao thức Plasma có các điều khoản riêng, gồm LGPL-2.1-or-later, MIT-CMU, MIT và BSD-3-Clause. `fullscreen-shell.xml` không có thẻ bản quyền riêng. Cần xác định chính xác mã sinh nào được liên kết và điều khoản tương ứng trước khi phân phối.
+- Xem [W3C về con trỏ](#s005) và [W3C về bàn phím](#s015) cho các tên và mô tả được hai crate điều chỉnh từ đặc tả W3C. Xem thêm [NeuQuant](#s004) và [hàng đợi của Dmitry Vyukov](#s006).
+- Các thông báo [MIT](#c002) trong mã gồm `stdext` trong `glib` (Copyright (c) 2020 Igor Aleksanov), `doc-comment` trong `image` (Copyright (c) 2018 Guillaume Gomez), `muldiv` (Copyright (C) 2016,2017 Sebastian Dröge) và CORE-MATH trong `libm` (Copyright (c) 2021-2022 Alexei Sibidanov). Xem cả [nguồn con trỏ X11](#s016).
+- `tiny-skia` và `tiny-skia-path` dùng [BSD-3-Clause](#c114). Các tệp dẫn xuất ghi thêm Copyright 2006, 2008, 2009, 2011 The Android Open Source Project, Copyright 2011, 2012, 2014, 2016, 2018 Google Inc. và Copyright 2020 Yevhenii Reizner.
+
+### Wayland và Plasma trên Debian
+
+`wayland-protocols-plasma 0.3.12` dùng MIT cho mã Rust. Các định nghĩa XML có điều khoản riêng, gồm [LGPL-2.1-or-later](#c132), MIT-CMU, MIT và BSD-3-Clause. Xem [thông báo của từng giao thức](#c138). `winit 0.30.13` nhập giao diện `blur`. Bản Linux có dữ liệu `org_kde_kwin_blur`, `org_kde_kwin_blur_manager` và ký hiệu của nhiều kiểu khách Plasma. `blur.xml` ghi Copyright 2015 Martin Gräßlin và Copyright 2015 Marco Martin, LGPL-2.1-or-later. Bản `fullscreen-shell.xml` trong Plasma không có thẻ bản quyền riêng. Tệp `TODOKF6.md` chỉ tới giao thức Wayland thượng nguồn, xem [thông báo của bản upstream](#c129).
+
+Mã nguồn đi kèm có tệp `vendor/wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/`, `src/protocol_macro.rs` của cùng crate và `wayland-scanner` để sinh giao diện. Ví dụ sau tạo một bản riêng để sửa, sinh lại mã và liên kết lại LiveR. Chạy tại thư mục gốc của gói mã nguồn. `--offline` cho phép Cargo cập nhật tệp khóa cục bộ khi đổi từ nguồn registry sang đường dẫn.
+
+```sh
+cp -R vendor/wayland-protocols-plasma-0.3.12 local-plasma
+# Sửa tệp trong local-plasma rồi dựng lại.
+cargo build --offline --release --bin liver --config 'patch.crates-io.wayland-protocols-plasma.path="local-plasma"'
+```
 
 ## Ghi chú bổ sung cho các gói Rust có dấu †
 
-Các tệp thiếu ở thư mục gốc có thể nằm trong kho nguồn của dự án. Bảng trên đã dẫn tới toàn văn Apache-2.0 cho các gói có lựa chọn này. Phần còn lại cần đối chiếu lại với tác giả và các tệp nguồn ở đúng phiên bản trước khi phát hành.
+Dấu † chỉ vị trí thiếu tệp giấy phép riêng ở gốc crate tải về. Với các crate có lựa chọn Apache-2.0, bản phát hành dùng [Apache-2.0](#apache) và giữ các điều khoản bổ sung theo tệp, kể cả phông chữ và phần dẫn xuất Chromium của AccessKit.
 
-- `clipboard-win` do Douman phát triển và dùng Boost Software License 1.0. Toàn văn nằm trong mục của `error-code` cùng giấy phép.
-- `hexf-parse` của Kang Seonghoon dùng [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Văn bản bên dưới lấy từ `/usr/share/common-licenses/CC0-1.0` của Debian 13.
-- `hex-slice` ghi Ceri Storey và `dispatch` ghi Steven Sheldon trong siêu dữ liệu tác giả. Cả hai khai báo MIT. Chưa xác nhận được dòng bản quyền riêng cho hai bản crate này. Xem [mẫu MIT](https://opensource.org/license/mit) và [mã nguồn dispatch](https://github.com/SSheldon/rust-dispatch/tree/82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748).
+- `clipboard-win 5.5.1` của Douman dùng [Boost Software License 1.0](#c045).
+- `hexf-parse 0.2.1` của Kang Seonghoon dùng [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Văn bản bên dưới lấy từ `/usr/share/common-licenses/CC0-1.0` của Debian 13.
+- `hex-slice 0.1.4` ghi tác giả Ceri Storey và giấy phép [MIT](#c002) trong [Cargo.toml.orig](https://docs.rs/crate/hex-slice/0.1.4/source/Cargo.toml.orig). Bản crate không ghi dòng bản quyền riêng. Giữ tên tác giả theo khai báo gốc và toàn văn giấy phép MIT ở C002.
+- Chỉ trên macOS, [`dispatch 0.2.0`](https://github.com/SSheldon/rust-dispatch/tree/82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748) ghi tác giả Steven Sheldon, giấy phép [MIT](#c002). Chưa xác nhận dòng bản quyền riêng cho bản này.
+
+### AccessKit · LICENSE.chromium
+
+[`accesskit 0.24.1`](https://github.com/AccessKit/accesskit/blob/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/common/src/lib.rs) ghi Copyright 2018 The Chromium Authors. All rights reserved. Xem [LICENSE.chromium ở cùng bản nguồn](https://github.com/AccessKit/accesskit/blob/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE.chromium).
+
+````text
+// Copyright 2015 The Chromium Authors. All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are
+// met:
+//
+//    * Redistributions of source code must retain the above copyright
+// notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above
+// copyright notice, this list of conditions and the following disclaimer
+// in the documentation and/or other materials provided with the
+// distribution.
+//    * Neither the name of Google Inc. nor the names of its
+// contributors may be used to endorse or promote products derived from
+// this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+````
+
+### Ghi chú về mã nguồn macOS
+
 - Các phiên bản `block2`, `objc-sys`, `objc2`, `objc2-encode`, `objc2-foundation` và `objc2-app-kit` ghi MIT trong bảng có nguồn từ dự án objc2. Bên dưới là [LICENSE.txt của dự án](https://github.com/madsmtm/objc2/blob/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt) ở bản nguồn của block2 0.5.1 và objc-sys 0.3.5. Xem thêm [ghi chú của dự án ở bản objc2 0.6.5](https://github.com/madsmtm/objc2/blob/d7d2fa23ceaa5e6096c923b081040e5d81b3b9df/LICENSE.md) về mã sinh từ Apple SDK và điều khoản Xcode. Cần rà lại từng phiên bản khi dựng trên macOS.
 
 ### objc2 · LICENSE.txt
@@ -7962,9 +8802,9 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 ````
 
-## Văn bản kèm bộ chạy và bộ cài
+## Văn bản tham khảo cho bộ chạy và bộ cài nội bộ
 
-Các văn bản lấy từ gói nguồn đã nêu trong bảng thành phần. Với mỗi hệ điều hành chỉ áp dụng những phần tương ứng. Giấy phép Apache-2.0 dùng cho MoltenVK có trong phần văn bản Rust.
+Các văn bản lấy từ gói nguồn đã nêu trong bảng thành phần. Việc giữ các văn bản tại đây không có nghĩa các tệp nhị phân tương ứng có trong bản phát hành công khai. Giấy phép Apache-2.0 dùng cho MoltenVK có trong phần văn bản Rust.
 
 ### NSIS 3.13 · phần zlib/libpng trong COPYING
 

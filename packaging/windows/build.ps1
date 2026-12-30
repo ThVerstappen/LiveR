@@ -38,7 +38,7 @@ try {
     $payload = Join-Path $stage 'payload'
     New-Item -ItemType Directory -Path "$payload\bin","$payload\lib\gstreamer-1.0" -Force | Out-Null
     Copy-Item -LiteralPath $exe -Destination "$payload\bin"
-    Copy-Item -LiteralPath 'THIRD_PARTY_NOTICES.md' -Destination $payload
+    Copy-Item -LiteralPath 'LICENSE','THIRD_PARTY_NOTICES.md' -Destination $payload
     foreach ($line in Get-Content -LiteralPath "$PSScriptRoot\runtime.sha256") {
         if ($line -notmatch '^([a-f0-9]{64})  (bin|crt|lib(?:exec)?/gstreamer-1\.0)/([\w.-]+\.(?:dll|exe))$') {
             throw "Invalid runtime manifest entry: $line"

@@ -49,7 +49,7 @@ app="$work/image/LiveR.app"
 contents="$app/Contents"
 mkdir -p "$contents"/{MacOS,Frameworks,PlugIns,Helpers,Resources}
 cp "$pkg/Info.plist" "$contents/"
-cp THIRD_PARTY_NOTICES.md "$contents/Resources/"
+cp LICENSE THIRD_PARTY_NOTICES.md "$contents/Resources/"
 cp "$CARGO_TARGET_DIR/$target/release/liver" "$contents/MacOS/liver"
 
 while read -r _ source; do

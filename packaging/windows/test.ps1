@@ -101,6 +101,9 @@ if ($UpgradeFrom) {
 }
 $display = (Get-ItemProperty $key).DisplayName
 if ($display -cne 'LiveR (thử nghiệm nội bộ)') { throw 'Incorrect UTF-8 display name' }
+if ((Get-FileHash "$install\LICENSE").Hash -ne (Get-FileHash "$PSScriptRoot\..\..\LICENSE").Hash) {
+    throw 'Missing or incorrect LiveR license'
+}
 $sandbox = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([IO.Path]::GetRandomFileName()))
 $profileDir = New-Item -ItemType Directory -Path "$sandbox\LiveR"
 $video = @{Video = (Resolve-Path "$PSScriptRoot\..\..\tests\fixtures\short.mp4").Path}

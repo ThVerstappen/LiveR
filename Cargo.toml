@@ -2,6 +2,8 @@
 name = "liver"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+repository = "https://github.com/ThVerstappen/LiveR"
 
 [dependencies]
 egui = "0.34.3"

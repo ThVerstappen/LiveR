@@ -19,6 +19,24 @@ TARGETS = ("x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-unknown-lin
 START = "<!-- cargo-notices -->"
 END = "<!-- native-licenses -->"
 
+# Some third-party notices exist only in source comments. Review these ranges on upgrade.
+SOURCE_NOTICES = {
+    ("ab_glyph_rasterizer", "0.1.10"): [("raster.rs", 1, 18)],
+    ("accesskit", "0.24.1"): [("lib.rs", 1, 9), ("geometry.rs", 1, 10)],
+    ("color_quant", "1.1.0"): [("lib.rs", 2, 49)],
+    ("cursor-icon", "1.2.0"): [("lib.rs", 34, 102)],
+    ("futures-channel", "0.3.34"): [("mpsc/queue.rs", 1, 26)],
+    ("glib", "0.22.11"): [("lib.rs", 63, 66)],
+    ("image", "0.25.10"): [("lib.rs", 293, 298)],
+    ("libm", "0.2.16"): [
+        ("math/acos.rs", 1, 11), ("math/exp.rs", 1, 10), ("math/k_tan.rs", 1, 9),
+        ("math/exp2.rs", 1, 25), ("math/cbrt.rs", 1, 5),
+    ],
+    ("muldiv", "1.0.1"): [("lib.rs", 1, 3)],
+    ("winit", "0.30.13"): [("keyboard.rs", 3, 70)],
+    ("x11rb", "0.13.2"): [("cursor/find_cursor.rs", 3, 8)],
+}
+
 
 def cargo(command, *args):
     return subprocess.check_output(
@@ -70,6 +88,8 @@ def protocol_notices(crate):
 
 def generate():
     packages, roles = inventory()
+    if missing := SOURCE_NOTICES.keys() - roles.keys():
+        raise ValueError(f"Review inline license notices for changed dependencies: {sorted(missing)}")
     rows = [
         "## Gói Rust theo nền tảng",
         "",
@@ -85,7 +105,7 @@ def generate():
         rows.append(f"| `{target}` | " + " | ".join(counts) + " |")
     rows.extend([
         "",
-        "Văn bản kèm theo gồm cả thông báo trong thư mục con và phần bản quyền của các định nghĩa giao thức Wayland. Không lấy dữ liệu từ thư mục tests của crate.",
+        "Văn bản kèm theo gồm cả thông báo trong thư mục con, phần bản quyền của các định nghĩa giao thức Wayland và một số điều khoản chỉ ghi trong mã nguồn (mã S). Không lấy dữ liệu từ thư mục tests của crate.",
         "",
         "Giữ nguyên biểu thức giấy phép do crate khai báo, gồm cả cách viết cũ dùng dấu /. Với `self_cell` dùng nhánh Apache-2.0. Mã C dẫn đến văn bản bên dưới. Dấu † chỉ crate thiếu tệp giấy phép riêng ở thư mục gốc của bản tải về. Xem ghi chú bổ sung ở phần cuối.",
         "",
@@ -93,6 +113,7 @@ def generate():
         "|---|:-:|:-:|:-:|---|---|",
     ])
     texts = {}
+    excerpts = []
     apache = None
     for n, v in sorted(roles):
         p = packages[n, v]
@@ -118,6 +139,13 @@ def generate():
                 refs.append(texts.setdefault(body, f"C{len(texts) + 1:03}"))
         if "Apache-2.0" in p["license"] and p["license"] != "Apache-2.0 WITH LLVM-exception":
             refs.append("Apache")
+        for path, first, last in SOURCE_NOTICES.get((n, v), []):
+            lines = (crate / "src" / path).read_text(encoding="utf-8").splitlines()[first - 1:last]
+            body = "\n".join(line.rstrip() for line in lines)
+            assert len(lines) == last - first + 1 and "copyright" in body.lower(), (n, v, path)
+            code = f"S{len(excerpts) + 1:03}"
+            excerpts.append((code, f"{n} {v} · src/{path} · {first}–{last}", body))
+            refs.append(code)
         refs = [f"[{code}](#{code.lower()})" for code in refs]
         if not any(f.parent == crate for f in files):
             refs.append("†")
@@ -127,6 +155,9 @@ def generate():
     rows.extend(["", "## Văn bản từ các gói Rust", "", "### Apache", "", "````text", apache, "````", ""])
     for body, code in texts.items():
         rows.extend([f"### {code}", "", "````text", body, "````", ""])
+    rows.extend(["## Thông báo trong mã nguồn Rust", ""])
+    for code, source, body in excerpts:
+        rows.extend([f"### {code}", "", source, "", "````text", body, "````", ""])
     return "\n".join(rows)
 
 

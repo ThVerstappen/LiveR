@@ -1,6 +1,15 @@
 # LiveR 0.1.0 · Báo cáo M5
 
-**Chỉ dùng nội bộ. Chưa phát hành công khai.** [Kế hoạch M5](superpowers/plans/2026-12-27-liver.md#m5--bộ-cài-và-quyết-định-phát-hành) yêu cầu ít nhất hai hệ điều hành đạt đủ kiểm tra chức năng, hiệu năng, chữ ký áp dụng và quyền phân phối. Chưa có hệ điều hành nào qua toàn bộ các điều kiện đó.
+**Báo cáo kiểm thử các gói nội bộ ngày 29/12/2026.** [Bản thử nghiệm công khai v0.1.0](https://github.com/ThVerstappen/LiveR/releases/tag/v0.1.0) dùng tệp thực thi Windows dựng lại từ cùng mã Rust với đường dẫn máy dựng đã được thay thế. ZIP yêu cầu cài GStreamer riêng. Gói Debian giữ nguyên tệp thực thi đã đo và cập nhật thông báo giấy phép. Để kiểm tra tệp tải về, dùng `SHA256SUMS` trên trang phát hành. Các mã băm trong bảng dưới đây chỉ áp dụng cho gói nội bộ.
+
+[Kế hoạch M5](superpowers/plans/2026-12-27-liver.md#m5--bộ-cài-và-quyết-định-phát-hành) yêu cầu ít nhất hai hệ điều hành đạt đủ kiểm tra chức năng, hiệu năng, chữ ký áp dụng và quyền phân phối. Chưa có hệ điều hành nào qua toàn bộ các điều kiện đó.
+
+## Kiểm tra riêng bản thử nghiệm công khai ngày 30/12/2026
+
+- **Windows 11 x64.** Dựng ngoại tuyến bằng Rust 1.100.1 MSVC và GStreamer 1.28.10. Tệp `bin/liver.exe` có SHA-256 `505b475d6532dabae28b3a3d175fd8ddd1e737da6b7c2a7222736faee362badd`. ZIP chỉ có tệp này, `LiveR.cmd`, `README.txt`, `LICENSE` và `THIRD_PARTY_NOTICES.md`. Đã thử trên máy dựng với bộ **Only runtime** tách từ [bộ cài chính thức](https://gstreamer.freedesktop.org/data/pkg/windows/1.28.10/msvc/). Tất cả 32 tệp được chép tại chỗ khớp bản gốc. Đã kiểm tra thông báo thiếu runtime, mở lần hai giữ cùng tiến trình, cảnh dựng sẵn, GIF và MP4 phát lặp bằng D3D11. Khi bỏ plugin D3D11 khỏi một bản sao thử, LiveR chuyển sang OpenH264. Hai bài kiểm tra điểm ảnh và tạm dừng trên bề mặt DX12 đã chạy riêng và đạt.
+- **Debian 13 amd64.** Hai lần đóng gói độc lập cho cùng mã băm. Tệp `/usr/bin/liver` có SHA-256 `2d1c76d1e53150b62e661f7f0215f89ba37b0840306c4dda3104d506a3a06afb`. Gói chỉ cài tệp thực thi, mục trình đơn và thông báo bản quyền. Đã thử cài, gỡ và cài lại qua APT trên Debian 13.8 sạch trong WSL2. Sway 1.10.1 với Vulkan llvmpipe hiển thị được cả ba nguồn, giải mã MP4 qua OpenH264, tạm dừng khi toàn màn hình và khôi phục nền khi thoát.
+
+Đây là kiểm tra chức năng của hai gói chưa ký. Chưa đo lại toàn bộ QA-01–04 trên hai gói công khai. Các số hiệu năng bên dưới thuộc các gói nội bộ.
 
 | Hệ điều hành | Đã kiểm tra | Còn thiếu trước khi phát hành |
 |---|---|---|
@@ -92,8 +101,8 @@ python packaging/notices/generate.py --check
 
 Mã băm của hai gói nằm trong `target/SHA256SUMS`. Từ `target/` trên máy tập hợp, dùng `sha256sum -c SHA256SUMS` nếu có cả hai tệp, hoặc so từng tệp với bảng ở đầu báo cáo. Bản dựng NSIS có thể thay đổi mã băm theo dấu thời gian. Bảng xác định hai tệp đã kiểm thử.
 
-## Điều kiện còn thiếu trước khi phân phối
+## Điều kiện còn thiếu trước khi phát hành ổn định
 
-1. Đối chiếu [danh mục 276 phiên bản crate và các thành phần native](../THIRD_PARTY_NOTICES.md). Chưa chọn giấy phép LiveR. Còn phải xác minh thông báo bản quyền, nguồn tương ứng và quyền thay thế thư viện LGPL, CRT, H.264, mã sinh từ giao thức và SDK. Không suy ra quyền phân phối từ việc ứng dụng chạy được. Xem [hướng dẫn của GStreamer](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html).
+1. Mã LiveR dùng [giấy phép MIT](../LICENSE). Các [thành phần bên thứ ba](../THIRD_PARTY_NOTICES.md) giữ giấy phép riêng. Trước khi phân phối bộ chạy kèm ứng dụng, kiểm tra lại thông báo bản quyền, nguồn tương ứng, quyền thay thế thư viện LGPL và các điều khoản liên quan tới CRT, H.264, mã sinh từ giao thức và SDK. Xem [hướng dẫn của GStreamer](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html).
 2. Thử bản ký trên máy Windows sạch, máy Mac Apple silicon và Debian/Sway có GPU thật. Kiểm tra ngủ/thức, ngắt màn hình vật lý, nội dung ở biên vòng lặp và từng bài [QA-01–04](superpowers/specs/2026-12-27-liver-qa.md) trên đúng bộ cài của mỗi đích. Đo lại nếu thay tệp chạy, trình điều khiển hoặc bộ giải mã.
-3. Chỉ công bố hỗ trợ cho cấu hình đã qua đủ các bài nghiệm thu. Cả ba hệ hiện ở mức thử nghiệm nội bộ.
+3. Chỉ công bố hỗ trợ cho cấu hình đã qua đủ các bài nghiệm thu. Windows và Debian có gói thử công khai. macOS mới có mã nguồn và quy trình đóng gói.
